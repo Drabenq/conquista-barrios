@@ -11,7 +11,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
   const comp = (m,x,y,z,rx,ry,rz,s=1) => m.compose(v1.set(x,y,z), qu.setFromEuler(eu.set(rx,ry,rz,'YXZ')), v2.set(s,s,s));
   const tanda = (geo, n, ma = mat, sombra = true) => { const i = new T.InstancedMesh(geo, ma, n); i.instanceMatrix.setUsage(T.DynamicDrawUsage); i.frustumCulled = false; i.castShadow = sombra; i.count = 0; esc.add(i); return i; };
 
-  function iniciar({suelo, palos, tipo, color}) {
+  function iniciar({suelo, palos, tipo, color, traje}) {
     if (esc) esc.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.propio) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
     esc = new T.Scene(); const fondo = new T.Color(`rgb(${color.map(v => v*.6|0)})`).convertSRGBToLinear(); esc.background = fondo; esc.fog = new T.Fog(fondo, 38, 74);
     esc.add(new T.HemisphereLight('#e9efff', '#7a6a4a', .85)); sol = new T.DirectionalLight('#ffdca0', 1.2); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target);
@@ -32,7 +32,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     const fx = M/2, fz = M*.15, lena = tanda(unir([0,1,2,3].map(i => [C(.09,.09,1.1,5), '#4b3322', [0,.14,0], [1.35,i*.8,0]])), 1); comp(m4,fx,0,fz,0,0,0); lena.setMatrixAt(0,m4); lena.count = 1;
     llama = propio(new T.Mesh(K(.36,1.1,6), new T.MeshBasicMaterial({color:'#ffae3b'}))); llama.position.set(fx,.65,fz); luzFuego = new T.PointLight('#ff9340', 1.3, 13); luzFuego.position.set(fx,1.6,fz); esc.add(luzFuego);
     // Personajes: una tanda por pieza, así 60 figuras son pocas llamadas de dibujo
-    P = {}; for (const k in FORMAS) { if (k !== 'heroe' && !TIPOS[k]) continue; const f = FORMAS[k], c = k === 'heroe' ? 1 : 46; P[k] = {f, n:0, c, esc:(k === 'heroe' ? 58 : TIPOS[k].alto)*U/2, cuerpo:tanda(f.cuerpo,c), pierna:tanda(f.pierna,c*2), brazoD:tanda(f.brazoD,c), brazoI:tanda(f.brazoI,c)}; for (const p of ['cuerpo','pierna','brazoD','brazoI']) { const i = P[k][p]; for (let j = 0; j < i.instanceMatrix.count; j++) i.setColorAt(j, col.setRGB(1,1,1)); i.instanceColor.setUsage(T.DynamicDrawUsage); } }
+    P = {}; for (const k in FORMAS) { if (k !== 'heroe' && !TIPOS[k]) continue; const f = k === 'heroe' ? FORMAS[traje]||FORMAS.heroe : FORMAS[k], c = k === 'heroe' ? 1 : 46; P[k] = {f, n:0, c, esc:(k === 'heroe' ? 58 : TIPOS[k].alto)*U/2, cuerpo:tanda(f.cuerpo,c), pierna:tanda(f.pierna,c*2), brazoD:tanda(f.brazoD,c), brazoI:tanda(f.brazoI,c)}; for (const p of ['cuerpo','pierna','brazoD','brazoI']) { const i = P[k][p]; for (let j = 0; j < i.instanceMatrix.count; j++) i.setColorAt(j, col.setRGB(1,1,1)); i.instanceColor.setUsage(T.DynamicDrawUsage); } }
     const luz = (c,o,extra) => new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:T.DoubleSide, depthWrite:false, ...extra}), plano = g => g.rotateX(-Math.PI/2);
     pools = {
       flecha: tanda(unir([[B(.06,.06,.9), '#7a5430'], [K(.09,.25,5), '#eef2f0', [0,0,.52], [1.57,0,0]], [B(.2,.02,.2), '#f7f4e6', [0,0,-.4]]]), 40), bot: tanda(new T.OctahedronGeometry(.27), 60, new T.MeshLambertMaterial({emissive:'#443a20'})), par: tanda(B(1,1,1), 170, new T.MeshBasicMaterial(), false),

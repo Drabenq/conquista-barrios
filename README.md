@@ -3,7 +3,7 @@
 Prototipo de un juego medieval sobre mapas reales. El mapa se descubre viajando en la vida real.
 
 - **Jugar:** https://drabenq.github.io/conquista-barrios/
-- **Estado:** fase 1.7, regiones y recursos
-- **Reglas y casos de prueba:** [fase 1](FASE-1.md), [1.5](FASE-1.5.md), [1.6](FASE-1.6.md) y [1.7](FASE-1.7.md)
+- **Estado:** fase 2, castillo y conquista
+- **Reglas y casos de prueba:** [fase 1](FASE-1.md), [1.5](FASE-1.5.md), [1.6](FASE-1.6.md), [1.7](FASE-1.7.md) y [2](FASE-2.md)
 
 Hecho con HTML, JavaScript y Leaflet. Mapa y calles: © colaboradores de OpenStreetMap.

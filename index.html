@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 2.2</title>
+<title>Conquista de barrios: fase 2.3</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -100,6 +100,9 @@ button:disabled{opacity:.6;cursor:default}
 #palanca{position:fixed;z-index:850;right:16px;bottom:calc(var(--panel,150px) + 34px);width:112px;height:112px;border-radius:50%;background:rgba(23,56,47,.55);border:2px solid rgba(247,244,230,.75);touch-action:none;cursor:grab}
 #palanca i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--papel)}
 
+#mini{position:fixed;z-index:850;right:10px;top:calc(68px + env(safe-area-inset-top));width:108px;height:108px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:3px solid var(--papel);background:var(--bosque);box-shadow:0 2px 8px #0006}
+#mini canvas{display:block;width:100%;height:100%}
+
 /* Firma de Emprendher */
 .emp-firma{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:26px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;color:rgba(255,255,255,.85)}
 .emp-marca{display:inline-flex;align-items:center;gap:9px;text-decoration:none;transition:opacity .2s}
@@ -121,6 +124,7 @@ button:disabled{opacity:.6;cursor:default}
   <button class="red" id="bMenu" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 
+<button id="mini" aria-label="Alejar o acercar el mapa" hidden><canvas width="216" height="216"></canvas></button>
 <div id="palanca" role="application" aria-label="Palanca para mover al personaje" hidden><i></i></div>
 
 <p id="msg" role="status"></p>
@@ -202,10 +206,10 @@ const R = {
   velCalle: 24,           // m/s por la calle
   velManzana: 14,         // m/s a campo traviesa
   velRio: 6,              // m/s cruzando el arroyo
-  alcance: 9,             // m para juntar un recurso
+  alcance: 7,             // m para juntar un recurso
   tiempoJuntar: 0.9,      // s por recurso
   rebrote: 15*60e3,       // ms hasta que vuelve a crecer
-  altoPj: 8,              // m que mide el personaje en el mapa
+  altoPj: 3.4,             // m que mide el personaje en el mapa
   esperaPiedra: 4*3600e3, // ms entre usos de la piedra de hogar hacia tu ubicación
   castillo: {madera:30}, guardia: {madera:5,comida:3}, caballero: {hierro:4,comida:5},
   guarnicion: .4,         // parte de los bandidos que no se puede vencer a distancia
@@ -300,10 +304,10 @@ const CARRO = `<svg viewBox="0 0 92 56"><ellipse cx="46" cy="52" rx="40" ry="3.5
 <g fill="none" stroke="#3b2a20"><circle cx="13" cy="44" r="7.500" stroke-width="3"/><circle cx="34" cy="44" r="7.500" stroke-width="3"/><path d="M13 37v14M6 44h14M34 37v14M27 44h14" stroke-width="1.500"/></g></svg>`;
 
 function crearMapa(){
-  mapa = L.map('mapa', {zoomControl:false, zoomAnimation:false, fadeAnimation:false, inertia:false, minZoom:11, maxZoom:20, doubleClickZoom:false}).setView(S.pos, 19);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:20, maxNativeZoom:19, className:'gps', attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(mapa);
+  mapa = L.map('mapa', {zoomControl:false, zoomAnimation:false, fadeAnimation:false, inertia:false, minZoom:11, maxZoom:21, doubleClickZoom:false}).setView(S.pos, 20);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:21, maxNativeZoom:19, className:'gps', attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(mapa);
   mapa.attributionControl.setPrefix(false);
-  terreno = new Terreno({minZoom:17, maxZoom:20, keepBuffer:1, updateWhenIdle:false}).addTo(mapa);
+  terreno = new Terreno({minZoom:17, maxZoom:21, keepBuffer:1, updateWhenIdle:false}).addTo(mapa);
   document.fonts?.ready.then(()=>terreno.redraw());
   niebla = new Niebla().addTo(mapa);
   linea = L.polyline([], {color:'#b52f27', weight:4, dashArray:'2 10', interactive:false}).addTo(mapa);
@@ -314,7 +318,7 @@ function crearMapa(){
 }
 function icono(){
   const v = S.modo==='viaje', mpp = 156543*Math.cos(S.pos[0]*Math.PI/180)/2**mapa.getZoom(),
-    h = v ? 47 : Math.round(Math.max(24, Math.min(64, R.altoPj/mpp))), w = v ? 77 : Math.round(h*48/60), izq = pj.getElement()?.classList.contains('izq');
+    h = v ? 47 : Math.round(Math.max(20, Math.min(64, R.altoPj/mpp))), w = v ? 77 : Math.round(h*48/60), izq = pj.getElement()?.classList.contains('izq');
   pj.setIcon(L.divIcon({className:'pj', html: v?CARRO:PIE, iconSize:[w,h], iconAnchor:[w/2,Math.round(h*.93)]}));
   pj.getElement()?.classList.toggle('izq', !!izq); andando(v || ruta.length>0);
 }
@@ -386,7 +390,7 @@ function armarMundo(els, c){
       const [ax,ay]=P[i-1],[bx,by]=P[i],L=Math.hypot(bx-ax,by-ay); if(L<.5) continue;
       const n=Math.ceil(L/30);
       for(let k=0;k<n;k++){ const s={ax:ax+(bx-ax)*k/n,ay:ay+(by-ay)*k/n,bx:ax+(bx-ax)*(k+1)/n,by:ay+(by-ay)*(k+1)/n,w,nombre,rio}; m.seg.poner(s,(s.ax+s.bx)/2,(s.ay+s.by)/2,42); }
-      if (nombre&&L>=35) { const x=(ax+bx)/2,y=(ay+by)/2,l=puestos.get(nombre)||[]; if(l.every(q=>Math.hypot(q[0]-x,q[1]-y)>95)){ l.push([x,y]); puestos.set(nombre,l); let a=Math.atan2(by-ay,bx-ax); if(a>Math.PI/2)a-=Math.PI; if(a<=-Math.PI/2)a+=Math.PI; m.carteles.push({x,y,a,t:nombre}); } }
+      if (nombre&&L>=35) { const x=(ax+bx)/2,y=(ay+by)/2,l=puestos.get(nombre)||[]; { let a=Math.atan2(by-ay,bx-ax); if(a>Math.PI/2)a-=Math.PI; if(a<=-Math.PI/2)a+=Math.PI; const cabe=(X,Y,d)=>l.every(q=>Math.hypot(q[0]-X,q[1]-Y)>d); if(cabe(x,y,95)){ l.push([x,y]); m.carteles.push({x,y,a,t:nombre}); } const k=Math.floor(L/38); for(let n=0;k>1&&n<k;n++){ const X=ax+(bx-ax)*(n+.5)/k,Y=ay+(by-ay)*(n+.5)/k; if(cabe(X,Y,28)){ l.push([X,Y]); m.carteles.push({x:X,y:Y,a,t:nombre,cerca:1}); } } puestos.set(nombre,l); } }
     }
   }
   const borde=(x,y,min=0)=>{ let d=99; for(const s of m.seg.en(x,y)) if(s.w>min) d=Math.min(d,aSeg(x,y,s)-s.w/2); return d; };
@@ -396,7 +400,7 @@ function armarMundo(els, c){
   for (let i=Math.floor(m.lim[0]/8);i<m.lim[2]/8;i++) for (let j=Math.floor(m.lim[1]/8);j<m.lim[3]/8;j++) {
     const x=(i+.15+azar(i,j,21)*.7)*8,y=(j+.15+azar(i,j,22)*.7)*8,b=borde(x,y); if(b<1) continue;
     const h=azar(i,j,20),z=azar(i,j,23),c=clima(x,y),pl=m.enPlaza(x,y),rec=b>2.6?(pl?(h<.08?'madera':null):brota(c,h)):null;
-    if (rec) m.planta.poner({x,y,z,k:i+','+j,rec},x,y,6);
+    if (rec) m.planta.poner({x,y,z,k:i+','+j,rec},x,y,12);
     else if (h>.66&&c.hum>.4) m.planta.poner({x,y,z,t:pl?'plaza':tipo(c)},x,y,2);
   }
   return m;
@@ -421,6 +425,9 @@ function pintar(t, co, mapa_){
     if (op>.02) { x.globalAlpha=op; x.lineWidth=.5*e; for(let n=0;n<3;n++){ const y=Y((j+(n+.5)/3)*CE); x.strokeStyle=n%2?'#e3c266':'#b58f35'; x.beginPath(); x.moveTo(X(i*CE),y); x.lineTo(X((i+1)*CE),y); x.stroke(); } x.globalAlpha=1; }
     const h=azar(i,j,30); if(h<.5&&op<.5){ x.fillStyle=h<.25?'#ffffff1f':'#1d2a1020'; x.beginPath(); x.ellipse(X((i+azar(i,j,31))*CE),Y((j+azar(i,j,32))*CE),(1+h*3.5)*e,(1+h*2)*e,h*9,0,7); x.fill(); }
   }
+  if (co.z>=20) for(let i=Math.floor(x0/3)-1;i<=x1/3+1;i++) for(let j=Math.floor(y0/3)-1;j<=y1/3+1;j++) { // matas de pasto
+    const h=azar(i,j,33); if(h>.55) continue; const a=X((i+azar(i,j,34))*3), b=Y((j+azar(i,j,35))*3), c=clima(i*3,j*3); if(c.hum<.36&&c.roca<.62) continue;
+    x.strokeStyle=c.roca>.67?'#6f6a55':h<.28?'#4d6b30':'#b4c777'; x.lineWidth=.16*e; x.beginPath(); for(const d of [-.35,0,.35]){ x.moveTo(a+d*.5*e,b); x.lineTo(a+d*1.3*e,b-(.55+h)*e); } x.stroke(); }
   for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.fillStyle=TERRENO.plaza[1]; x.fill(); }
   for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.strokeStyle='#e4dcc0'; x.lineWidth=1.6*e; x.setLineDash([1.6*e,1.9*e]); x.stroke(); x.setLineDash([]); }
   for (const v of m.rios) if(toca(v.b)){ trazo(v.P); x.strokeStyle='#d6c48d'; x.lineWidth=(v.w+3)*e; x.stroke(); }
@@ -436,14 +443,14 @@ function pintar(t, co, mapa_){
   const ps=[...m.planta.caja(x0-M,y0-M,x1+M,y1+M)].sort((a,b)=>b.y-a.y||a.x-b.x);
   for (const o of ps) { const a=X(o.x),b=Y(o.y),z=o.z;
     if (!o.rec) { if(!cerca) continue; const c=o.t; bola(a,b,(.4+z*.6)*e,c==='cantera'||c==='mina'?'#7f7867':'#6b8a3e'); if(c==='pradera'||c==='plaza') bola(a,b,.35*e,['#f4efdc','#d96a4a','#f0cf5a'][Math.floor(z*3)]); continue; }
-    const v=agotado(o), s=(1+z*.35)*e; x.fillStyle='#1d2a1040'; x.beginPath(); x.ellipse(a+.3*s,b+.7*s,(v?1:2.2)*s,(v?.6:1.2)*s,0,0,7); x.fill();
+    const v=agotado(o), s=(1+z*.35)*e*(o.rec==='madera'?1.6:o.rec==='piedra'||o.rec==='hierro'?1.15:.8); x.fillStyle='#1d2a1040'; x.beginPath(); x.ellipse(a+.3*s,b+.7*s,(v?1:2.2)*s,(v?.6:1.2)*s,0,0,7); x.fill();
     if (o.rec==='madera') { if(v){ bola(a,b,.8*s,'#6b4a2b'); bola(a,b,.5*s,'#d1a56c'); } else { x.fillStyle='#6b4a2b'; x.fillRect(a-.35*s,b-.6*s,.7*s,1.6*s); bola(a,b-1.5*s,2.3*s,'#2f5230'); bola(a-.5*s,b-2*s,1.6*s,'#46713b'); bola(a-.9*s,b-2.5*s,.7*s,'#6a9449'); } }
     else if (o.rec==='trigo') { if(v){ x.fillStyle='#a58238'; x.fillRect(a-s,b,2*s,.4*s); } else { x.fillStyle='#f0cf6a'; x.beginPath(); x.moveTo(a-1.3*s,b-2.2*s); x.lineTo(a+1.3*s,b-2.2*s); x.lineTo(a+.5*s,b-.6*s); x.lineTo(a+1.1*s,b+.8*s); x.lineTo(a-1.1*s,b+.8*s); x.lineTo(a-.5*s,b-.6*s); x.fill(); x.fillStyle='#a8552c'; x.fillRect(a-.7*s,b-.9*s,1.4*s,.5*s); } }
     else if (o.rec==='hierbas') { if(v) bola(a,b,.5*s,'#5f7d38'); else { for(const [i,j] of [[-.8,0],[.8,0],[0,-.7]]) bola(a+i*s,b+j*s,.85*s,'#3f7440'); for(const [i,j] of [[-.9,-.4],[.7,-.3],[0,-1.200],[.1,0]]) bola(a+i*s,b+j*s,.33*s,'#e9e2ff'); } }
     else { const f=o.rec==='hierro'; if(v){ bola(a-.4*s,b,.5*s,'#7f7867'); bola(a+.5*s,b+.2*s,.35*s,'#7f7867'); } else { x.fillStyle=f?'#5b4f4a':'#7d7a70'; x.beginPath(); x.moveTo(a-1.8*s,b+.7*s); x.lineTo(a-1.3*s,b-1.1*s); x.lineTo(a-.1*s,b-1.900*s); x.lineTo(a+1.3*s,b-1*s); x.lineTo(a+1.800*s,b+.7*s); x.fill(); x.fillStyle=f?'#7d6b62':'#b7b3a4'; x.beginPath(); x.moveTo(a-1.3*s,b-1.1*s); x.lineTo(a-.1*s,b-1.900*s); x.lineTo(a+.3*s,b-.5*s); x.lineTo(a-.9*s,b-.1*s); x.fill(); if(f) for(const [i,j] of [[-.6,-.8],[.8,-.4],[.2,.2]]) bola(a+i*s,b+j*s,.33*s,'#e08a4a'); } }
   }
   x.textAlign='center'; x.textBaseline='middle';
-  for (const c of m.carteles) { const a=X(c.x),b=Y(c.y); if(a<-260||a>L_+260||b<-260||b>L_+260) continue; const z=c.hito?15:Math.max(12,Math.min(16,3.6*e)); x.font=`700 ${z}px "Alegreya Sans",sans-serif`; x.save(); x.translate(a,b);
+  for (const c of m.carteles) { if(c.cerca&&co.z<20) continue; const a=X(c.x),b=Y(c.y); if(a<-260||a>L_+260||b<-260||b>L_+260) continue; const z=c.hito?15:Math.max(12,Math.min(17,3.6*e)); x.font=`700 ${z}px "Alegreya Sans",sans-serif`; x.save(); x.translate(a,b);
     if(c.hito){ const w=x.measureText(c.t).width/2+12; x.fillStyle='#b52f27'; x.beginPath(); x.moveTo(-w-9,-13); x.lineTo(w+9,-13); x.lineTo(w,0); x.lineTo(w+9,13); x.lineTo(-w-9,13); x.lineTo(-w,0); x.closePath(); x.fill(); x.fillStyle='#fff'; } else { x.rotate(-c.a); x.strokeStyle='#f7ecccdd'; x.lineWidth=3.5; x.strokeText(c.t,0,0); x.fillStyle='#3d2a14'; }
     x.fillText(c.t,0,.5); x.restore(); }
 }
@@ -612,8 +619,9 @@ async function subir(){
 }
 function bajar(m){ S.modo='pie'; S.ult=null; sigue=true; dejarVigilar(); entrarModo(); guardar(); decir(m||'Tu personaje bajó acá. Tocá el mapa o usá la palanca para moverte.'); }
 function entrarModo(){
-  const v=S.modo==='viaje'; icono(); andando(v); mapa.setView(S.pos, v?15:19, {animate:false}); niebla.dibujar(); marcar(); zona(true); hud();
-  $('bModo').textContent = v?'Bajar del carruaje':'Subir al carruaje'; $('bPiedra').hidden=$('bCastillo').hidden=$('palanca').hidden=$('bolsa').hidden=v; junta=null;
+  setTimeout(minimapa);
+  const v=S.modo==='viaje'; icono(); andando(v); mapa.setView(S.pos, v?15:20, {animate:false}); niebla.dibujar(); marcar(); zona(true); hud();
+  $('bModo').textContent = v?'Bajar del carruaje':'Subir al carruaje'; $('bPiedra').hidden=$('bCastillo').hidden=$('palanca').hidden=$('mini').hidden=$('bolsa').hidden=v; junta=null;
   $('abajo').offsetHeight && document.documentElement.style.setProperty('--panel',$('abajo').offsetHeight+'px');
   if (v) vigilar(); else cargarCalles();
 }
@@ -669,12 +677,27 @@ const marca = (p,html,w,h,z=0) => L.marker(p,{interactive:false,keyboard:false,z
 function marcar(){
   if (!mapa) return; marcas ??= L.layerGroup().addTo(mapa); marcas.clearLayers(); patrulla=[];
   const z=mapa.getZoom(), b=mapa.getBounds().pad(.2); if(z<14) return;
-  const k=z>=18?1:z>=16?.75:.55, cz=S.castillo&&zonaDe(S.castillo.p), rol=(c,n,rad)=>{ if(z>=17) for(let i=0;i<n;i++) patrulla.push({m:marca(aLL(...c),GUARDIA,20,30,50),c,rad,f:i/n*6.28}); };
+  const px=m=>m*2**z/(156543*Math.cos(S.pos[0]*Math.PI/180)), tam=(m,min,max)=>Math.max(min,Math.min(max,px(m))), g0=tam(3.2,16,60), cz=S.castillo&&zonaDe(S.castillo.p);
+  const rol=(c,n,rad)=>{ if(z>=18) for(let i=0;i<n;i++) patrulla.push({m:marca(aLL(...c),GUARDIA,g0*.67,g0,50),c,rad,f:i/n*6.28}); };
   for (const id of conocidas) { const c=centroHex(...partes(id)),p=aLL(...c); if(!b.contains(p)||id===cz) continue;
-    const g=S.zonas?.[id]?.g||0, f=bandidos(id); if(mia(id)){ marca(p,ESTANDARTE(+g),40*k,52*k); rol(c,Math.min(2,g),16); } else if(f) marca(p,CAMPO(+f),52*k,52*k); }
-  if (S.castillo&&b.contains(S.castillo.p)) { const w=Math.max(44,z>=19?110:z>=18?80:56); marca(S.castillo.p,CASTILLO,w,w*.9,20); rol(aM(S.castillo.p),Math.min(4,S.zonas[cz]?.g||0),24); }
+    const g=S.zonas?.[id]?.g||0, f=bandidos(id), h=z>=16?1:.75; if(mia(id)){ const k=tam(7,40*h,110); marca(p,ESTANDARTE(+g),k*.77,k); rol(c,Math.min(3,g),11); } else if(f) { const k=tam(12,42*h,190); marca(p,CAMPO(+f),k,k); } }
+  if (S.castillo&&b.contains(S.castillo.p)) { const w=tam(30,56,480); marca(S.castillo.p,CASTILLO,w,w*.9,20); rol(aM(S.castillo.p),Math.min(6,S.zonas[cz]?.g||0),23); }
 }
-function patrullar(t){ for(const p of patrulla){ const a=p.f+t/9000; p.m.setLatLng(aLL(p.c[0]+Math.cos(a)*p.rad,p.c[1]+Math.sin(a)*p.rad)); } }
+/* Minimapa: 280 m alrededor del personaje */
+function minimapa(){
+  if (!S||S.modo!=='pie'||combate) return; const x=$('mini').firstElementChild.getContext('2d'), n=216, R_=280, e=n/2/R_, [cx,cy]=aM(S.pos), X=a=>n/2+(a-cx)*e, Y=b=>n/2-(b-cy)*e, pt=p=>{ const [a,b]=aM(p); return [X(a),Y(b)]; };
+  x.globalCompositeOperation='source-over'; x.clearRect(0,0,n,n); x.fillStyle=x.strokeStyle='#d9cfa0'; x.lineCap=x.lineJoin='round';
+  const i=pt(S.inicio); x.beginPath(); x.arc(i[0],i[1],R.radioInicial*e,0,7); x.fill(); x.lineWidth=2*R.franja*e;
+  for (const v of S.viajes) { x.beginPath(); v.forEach((p,k)=>{ const a=pt(p); if(!k) x.moveTo(...a); x.lineTo(...a); }); x.stroke(); }
+  x.globalCompositeOperation='source-atop';
+  if (mundo) { const c=mundo.seg.caja(cx-R_,cy-R_,cx+R_,cy+R_); for (const p of mundo.plazas) { x.fillStyle='#6f9a4a'; x.beginPath(); p.P.forEach(q=>x.lineTo(X(q[0]),Y(q[1]))); x.fill(); }
+    for (const rio of [1,0]) { x.strokeStyle=rio?'#4f93a8':'#8a6b3f'; for (const w of [0,10]) { x.lineWidth=rio?5:w?4.5:2.5; x.beginPath(); for (const s of c) if(!!s.rio===!!rio&&s.w>4.5&&(s.w>10)===(w>0)) { x.moveTo(X(s.ax),Y(s.ay)); x.lineTo(X(s.bx),Y(s.by)); } x.stroke(); } } }
+  const punto=(a,b,r,c)=>{ x.fillStyle=c; x.strokeStyle='#fff'; x.lineWidth=2.5; x.beginPath(); x.arc(X(a),Y(b),r,0,7); x.fill(); x.stroke(); };
+  for (const id of conocidas) { const [a,b]=centroHex(...partes(id)); if(Math.hypot(a-cx,b-cy)>R_+150) continue; if(mia(id)){ x.fillStyle='#b52f2755'; x.beginPath(); for(let k=0;k<6;k++) x.lineTo(X(a+HX*Math.cos(k*Math.PI/3+Math.PI/6)),Y(b+HX*Math.sin(k*Math.PI/3+Math.PI/6))); x.fill(); } else if(bandidos(id)) punto(a,b,7,'#241a13'); }
+  x.globalCompositeOperation='source-over'; if (S.castillo) { let [a,b]=aM(S.castillo.p); const d=Math.hypot(a-cx,b-cy), m=R_*.86; if(d>m){ a=cx+(a-cx)*m/d; b=cy+(b-cy)*m/d; } const u=X(a),v=Y(b); x.fillStyle='#b52f27'; x.strokeStyle='#fff'; x.lineWidth=3; x.fillRect(u-9,v-8,18,16); x.strokeRect(u-9,v-8,18,16); }
+  punto(cx,cy,8,'#2f6fd0'); x.globalCompositeOperation='destination-over'; x.fillStyle='#17382f'; x.fillRect(0,0,n,n);
+}
+function patrullar(t){ for(const p of patrulla){ const a=p.f+t/14000; p.m.setLatLng(aLL(p.c[0]+Math.cos(a)*p.rad,p.c[1]+Math.sin(a)*p.rad)); } }
 function cambio(){ niebla.dibujar(); marcar(); bolsa(); zona(true); hud(); guardar(); }
 
 /* ===== Panel de la zona ===== */
@@ -937,8 +960,9 @@ function hoja(t,p,ops,menu){
 const cerrar=()=>$('fondo').hidden=true;
 $('fondo').onclick=e=>{ if(e.target===$('fondo')) cerrar(); };
 addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
-$('bCentrar').onclick=()=>{ sigue=true; mapa.setView(S.pos,S.modo==='viaje'?15:19,{animate:false}); };
+$('bCentrar').onclick=()=>{ sigue=true; mapa.setView(S.pos,S.modo==='viaje'?15:20,{animate:false}); };
 $('bPiedra').onclick=piedra;
+$('mini').onclick=()=>{ sigue=true; mapa.setView(S.pos,mapa.getZoom()>=20?17:20,{animate:false}); };
 $('bCastillo').onclick=castillo;
 $('bZona').onclick=actuar;
 $('bModo').onclick=()=>{
@@ -948,7 +972,7 @@ $('bModo').onclick=()=>{
 };
 $('bMenu').onclick=()=>{
   $('datos').innerHTML=[[num(km2(),2),'km² descubiertos'],[num(S.metros/1000),'km viajados'],[misZonas().length,'zonas tuyas']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
-  hoja(S.nombre, ficha()+'\n'+(demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'Prototipo de la fase 2.2: combate en 3D.'),[['Volver al juego','pri'],
+  hoja(S.nombre, ficha()+'\n'+(demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'Prototipo de la fase 2.3: mundo a escala.'),[['Volver al juego','pri'],
     ...(demo?[['Salir de la demo','sec',()=>{ try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]]:[]),
     [en2D()?'Combate en 2D: pasar a 3D':'Combate en 3D: pasar a 2D (más liviano)','sec',()=>{ try{ localStorage.setItem('conquista-2d',en2D()?'0':'1'); }catch(e){} decir(en2D()?'El combate ahora es en 2D.':'El combate ahora es en 3D.'); }],
     ['Borrar partida y empezar de nuevo','lin',()=>hoja('¿Borrar la partida?','Se pierde todo el mapa descubierto. No se puede deshacer.',[['Conservar partida','pri'],['Borrar','lin',()=>{ S=null; try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]])]],true);
@@ -959,7 +983,7 @@ function jugar(){
   const alto=()=>document.documentElement.style.setProperty('--panel',$('abajo').offsetHeight+'px'); alto(); addEventListener('resize',alto);
   decir(S.modo==='viaje'?'Seguís en el carruaje. Dejá la pantalla prendida.':'Tocá el mapa o usá la palanca para moverte.');
   pasarTiempo(true); if(!en2D()) setTimeout(cargar3D,5000);
-  setInterval(cargarCalles,3000); setInterval(()=>{ if(S&&S.modo==='pie') hud(); },500); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
+  setInterval(cargarCalles,3000); setInterval(()=>{ if(S&&S.modo==='pie'){ hud(); minimapa(); } },400); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
 }
 const nombre=()=>$('nombre').value.trim()||'Sin nombre';
 $('bCrear').onclick=async()=>{

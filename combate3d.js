@@ -32,7 +32,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     const fx = M/2, fz = M*.15, lena = tanda(unir([0,1,2,3].map(i => [C(.09,.09,1.1,5), '#4b3322', [0,.14,0], [1.35,i*.8,0]])), 1); comp(m4,fx,0,fz,0,0,0); lena.setMatrixAt(0,m4); lena.count = 1;
     llama = propio(new T.Mesh(K(.36,1.1,6), new T.MeshBasicMaterial({color:'#ffae3b'}))); llama.position.set(fx,.65,fz); luzFuego = new T.PointLight('#ff9340', 1.3, 13); luzFuego.position.set(fx,1.6,fz); esc.add(luzFuego);
     // Personajes: una tanda por pieza, así 60 figuras son pocas llamadas de dibujo
-    P = {}; for (const k in FORMAS) { const f = FORMAS[k], c = k === 'heroe' ? 1 : 46; P[k] = {f, n:0, c, esc:(k === 'heroe' ? 58 : TIPOS[k].alto)*U/2, cuerpo:tanda(f.cuerpo,c), pierna:tanda(f.pierna,c*2), brazoD:tanda(f.brazoD,c), brazoI:tanda(f.brazoI,c)}; for (const p of ['cuerpo','pierna','brazoD','brazoI']) { const i = P[k][p]; for (let j = 0; j < i.instanceMatrix.count; j++) i.setColorAt(j, col.setRGB(1,1,1)); i.instanceColor.setUsage(T.DynamicDrawUsage); } }
+    P = {}; for (const k in FORMAS) { if (k !== 'heroe' && !TIPOS[k]) continue; const f = FORMAS[k], c = k === 'heroe' ? 1 : 46; P[k] = {f, n:0, c, esc:(k === 'heroe' ? 58 : TIPOS[k].alto)*U/2, cuerpo:tanda(f.cuerpo,c), pierna:tanda(f.pierna,c*2), brazoD:tanda(f.brazoD,c), brazoI:tanda(f.brazoI,c)}; for (const p of ['cuerpo','pierna','brazoD','brazoI']) { const i = P[k][p]; for (let j = 0; j < i.instanceMatrix.count; j++) i.setColorAt(j, col.setRGB(1,1,1)); i.instanceColor.setUsage(T.DynamicDrawUsage); } }
     const luz = (c,o,extra) => new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:T.DoubleSide, depthWrite:false, ...extra}), plano = g => g.rotateX(-Math.PI/2);
     pools = {
       flecha: tanda(unir([[B(.06,.06,.9), '#7a5430'], [K(.09,.25,5), '#eef2f0', [0,0,.52], [1.57,0,0]], [B(.2,.02,.2), '#f7f4e6', [0,0,-.4]]]), 40), bot: tanda(new T.OctahedronGeometry(.27), 60, new T.MeshLambertMaterial({emissive:'#443a20'})), par: tanda(B(1,1,1), 170, new T.MeshBasicMaterial(), false),
@@ -52,7 +52,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     if ((o.atq||0) > (o.atqA??9)+.12) o.an = .3; o.atqA = o.atq||0; o.an = Math.max(0,(o.an||0)-dt);
     const w = Math.sin(o.paso)*.85*o.marcha, b = Math.abs(Math.cos(o.paso))*.09*o.marcha, g = o.an > 0 ? 1-o.an/.3 : -1, carga = o.carga > 0 ? 1-o.carga/.62 : -1;
     let der = -.5-w*.5, lado = 0, torso = 0; if (carga >= 0) { der = carga < .88 ? -2.9*Math.min(1,carga*2.2) : -.3; torso = carga < .88 ? -.16 : .4; } else if (g >= 0) { der = g < .3 ? -2.5 : -2.5+2.5*Math.min(1,(g-.3)/.35); lado = (o.lado||1)*Math.sin(g*3.14)*.55; torso = .14; }
-    const extra = op.giro||0, cae = op.cae||0; comp(base, o.x*U, b*s-(op.hunde||0), o.y*U, torso*.6-cae, o.yaw+lado+extra, 0, s);
+    const extra = op.giro||0, cae = op.cae||0; comp(base, o.x*U, b*s-(op.hunde||0)+(op.alto||0), o.y*U, torso*.6-cae, o.yaw+lado+extra, 0, s);
     const pon = (malla,j,x,y,rx,rz=0) => { art.compose(v1.set(x,y,0), qu.setFromEuler(eu.set(rx,0,rz)), v2.set(1,1,1)); m4.multiplyMatrices(base,art); malla.setMatrixAt(j,m4); malla.setColorAt(j,col); };
     const f = o.luz > 0 || op.luz ? 2.6 : 1; col.setRGB(f, op.luz ? 1.1 : f, op.luz ? 1.1 : f);
     pon(p.cuerpo,i,0,0,0); pon(p.pierna,i*2,-.17*a,.58,w); pon(p.pierna,i*2+1,.17*a,.58,-w);
@@ -73,7 +73,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     const ya = new Set([...g.en,...g.al]); for (const [o] of vistos) if (!ya.has(o)) { vistos.delete(o); if (o.muerto) caidos.push({o,t:0}); } for (const o of ya) vistos.set(o,1);
     for (const e of g.en) figura(e.tipo,e,dt,h,{enemigo:1, mira:e.carga > 0 ? Math.atan2(e.cx-e.x,e.cy-e.y) : undefined}); for (const a of g.al) figura(a.tipo,a,dt,h);
     caidos = caidos.filter(c => (c.t += dt) < 1.5); for (const {o,t:s} of caidos) { o.luz = o.carga = 0; o.x += (o.ex||0)*dt; o.y += (o.ey||0)*dt; o.ex = (o.ex||0)*.9; o.ey = (o.ey||0)*.9; figura(o.tipo,o,dt,null,{mira:o.yaw, cae:Math.min(1.5,s*5.5), hunde:Math.max(0,s-.8)*1.3-.12}); }
-    h.luz = 0; figura('heroe',h,dt,null,{mira:h.giro > 0 || g.fin < 0 ? undefined : h.an > 0 ? Math.atan2(Math.cos(h.dir),Math.sin(h.dir)) : undefined, giro:h.giro > 0 ? t*24 : 0, luz:h.heridaT > .16, cae:g.fin < 0 ? Math.min(1.5,(1.1-g.finT)*4) : 0});
+    h.luz = 0; figura('heroe',h,dt,null,{mira:h.giro > 0 || g.fin < 0 ? undefined : h.an > 0 ? Math.atan2(Math.cos(h.dir),Math.sin(h.dir)) : undefined, giro:h.giro > 0 ? t*24 : 0, alto:h.salto > 0 ? Math.sin(h.salto/.42*Math.PI)*3.6 : 0, luz:h.heridaT > .16, cae:g.fin < 0 ? Math.min(1.5,(1.1-g.finT)*4) : 0});
     for (const k in P) { const p = P[k]; for (const [m,n] of [[p.cuerpo,p.n],[p.pierna,p.n*2],[p.brazoD,p.n],[p.brazoI,p.n]]) { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
     // Proyectiles, botín, chispas y efectos
     const llenar = (m,l,f) => { const n = Math.min(l.length,m.instanceMatrix.count); for (let i = 0; i < n; i++) { f(l[i],i); m.setMatrixAt(i,m4); if (m.instanceColor) m.setColorAt(i,col); } m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };

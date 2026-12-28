@@ -8,10 +8,9 @@
 |---|---|
 | Zonas | Hexágonos de 250 m, unas dos manzanas de lado |
 | Castillo | En una plaza real, 30 de madera. No se puede perder |
-| Guardia | 5 de madera y 3 de comida. Fuerza 1 |
-| Caballero | 4 de hierro y 5 de comida. Fuerza 3 |
+| Guardia | 5 de madera y 3 de comida. Pelea a tu lado |
+| Caballero | 4 de hierro y 5 de comida. Pelea a tu lado, mucho más fuerte |
 | Comida | Trigo o hierbas |
-| Tu personaje | Fuerza 5, no muere |
 | Tropas que te acompañan | 10, más 2 por zona, hasta 40 |
 | Conquistar | Celular a menos de 150 m del personaje. En carruaje, con un toque |
 | Atacar a distancia | Se puede hasta dejar el 40% de los bandidos. Da botín, no la zona |
@@ -20,7 +19,7 @@
 | Ataques de bandidos | Cada 8 h, 15% de chance por zona, después de 24 h de conquistada |
 
 ## Batalla
-Carga vence a flanqueo, flanqueo vence a muro y muro vence a carga. La pista de los exploradores acierta la mayoría de las veces.
+Reemplazada por el combate en tiempo real. Ver [FASE-2.1.md](FASE-2.1.md).
 
 ## Casos de prueba
 | # | Acción | Resultado esperado |

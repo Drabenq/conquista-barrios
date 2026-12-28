@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 2.5</title>
+<title>Conquista de barrios: fase 2.6</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -239,6 +239,9 @@ const R = {
   esperaPiedra: 4*3600e3, // ms entre usos de la piedra de hogar hacia tu ubicación
   castillo: {madera:30}, guardia: {madera:5,comida:3}, caballero: {hierro:4,comida:5},
   guarnicion: .4,         // parte de los bandidos que no se puede vencer a distancia
+  estandarte: 2,          // guardias que deja plantar un estandarte desde el carruaje
+  disputa: 2*3600e3,      // ms que la zona queda en disputa
+  arraigoMax: 5,          // un punto de defensa por día, hasta este tope
   recupera: 24*3600e3,    // ms hasta que un campamento recupera su fuerza
   radioCalles: 900        // m de mapa que se cargan alrededor del personaje
 };
@@ -333,7 +336,7 @@ function crearMapa(){
   mapa = L.map('mapa', {zoomControl:false, zoomAnimation:false, fadeAnimation:false, inertia:false, minZoom:11, maxZoom:21, doubleClickZoom:false}).setView(S.pos, 20);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:21, maxNativeZoom:19, className:'gps', attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(mapa);
   mapa.attributionControl.setPrefix(false);
-  terreno = new Terreno({minZoom:17, maxZoom:21, keepBuffer:1, updateWhenIdle:false}).addTo(mapa);
+  terreno = new Terreno({minZoom:11, maxZoom:21, keepBuffer:1, updateWhenIdle:false}).addTo(mapa);
   document.fonts?.ready.then(()=>terreno.redraw());
   niebla = new Niebla().addTo(mapa);
   linea = L.polyline([], {color:'#b52f27', weight:4, dashArray:'2 10', interactive:false}).addTo(mapa);
@@ -488,19 +491,84 @@ function pintar(t, co, mapa_, suelo3){
     if(c.hito){ const w=x.measureText(c.t).width/2+12; x.fillStyle='#b52f27'; x.beginPath(); x.moveTo(-w-9,-13); x.lineTo(w+9,-13); x.lineTo(w,0); x.lineTo(w+9,13); x.lineTo(-w-9,13); x.lineTo(-w,0); x.closePath(); x.fill(); x.fillStyle='#fff'; } else { x.rotate(-c.a); x.strokeStyle='#f7ecccdd'; x.lineWidth=3.5; x.strokeText(c.t,0,0); x.fillStyle='#3d2a14'; }
     x.fillText(c.t,0,.5); x.restore(); }
 }
+/* ===== Mapa de lejos: siempre dibujado, en cualquier zoom. El terreno sale de clima(); los caminos llegan por cuadros de unos 2 km ===== */
+const CU=.02, vial=new Map(); let vialOcupado=false, vialEspera=0;
+const cuadroDe = p => Math.floor(p[0]/CU)+','+Math.floor(p[1]/CU);
+function cuadrosEn(x0,y0,x1,y1){ const a=aLL(x0,y0),b=aLL(x1,y1),l=[]; for(let i=Math.floor(a[0]/CU);i<=Math.floor(b[0]/CU);i++) for(let j=Math.floor(a[1]/CU);j<=Math.floor(b[1]/CU);j++) l.push(i+','+j); return l; }
+function armarVial(els){
+  const v={calles:[],rios:[],plazas:[],carteles:[]}, puestos=new Map();
+  for (const e of els) { const t=e.tags||{};
+    if (e.type==='node') { if(t.name){ const p=aM([e.lat,e.lon]); v.carteles.push({x:p[0],y:p[1],t:'Posta de '+t.name,hito:1}); } continue; }
+    if (!e.geometry) continue; const P=e.geometry.filter(Boolean).map(g=>aM([g.lat,g.lon])); if(P.length<2) continue; const b=caja(P);
+    if (t.leisure||(t.place&&!t.highway)) { if(t.leisure!=='park'&&!t.name) continue; v.plazas.push({P,b}); if(t.name) v.carteles.push({x:(b[0]+b[2])/2,y:(b[1]+b[3])/2,t:t.name,hito:1}); continue; }
+    if (t.railway) { v.rios.push({P,b}); continue; }
+    const w=t.highway?.startsWith('motorway')?18:ANCHO[(t.highway||'').replace('_link','')]||8; v.calles.push({P,b,w});
+    if (t.name) for (let i=1;i<P.length;i++) { const [ax,ay]=P[i-1],[bx,by]=P[i],L=Math.hypot(bx-ax,by-ay); if(L<40) continue; const x=(ax+bx)/2,y=(ay+by)/2,l=puestos.get(t.name)||[]; if(l.some(q=>Math.hypot(q[0]-x,q[1]-y)<(w>=13?420:210))) continue; l.push([x,y]); puestos.set(t.name,l); let a=Math.atan2(by-ay,bx-ax); if(a>Math.PI/2)a-=Math.PI; if(a<=-Math.PI/2)a+=Math.PI; v.carteles.push({x,y,a,t:t.name,w}); }
+  }
+  return v;
+}
+async function cargarVial(){
+  if (vialOcupado||!S||!mapa||ver3||combate||document.hidden||mapa.getZoom()<13||Date.now()<vialEspera) return;
+  const conocidos=new Set(), b=mapa.getBounds().pad(.15), A=aM([b.getSouth(),b.getWest()]), B=aM([b.getNorth(),b.getEast()]), v=S.viajes.at(-1), quiero=[cuadroDe(S.pos)];
+  if (S.modo==='viaje'&&v?.length>1) { const p=v.at(-1),q=v[Math.max(0,v.length-6)],d=dist(p,q); if(d>40) quiero.push(cuadroDe([p[0]+(p[0]-q[0])/d*1300,p[1]+(p[1]-q[1])/d*1300])); } // el cuadro hacia donde vas
+  for (const id of conocidas) conocidos.add(cuadroDe(aLL(...centroHex(...partes(id)))));
+  const cen=mapa.getCenter(), dc=k=>{ const [i,j]=k.split(',').map(Number); return dist([cen.lat,cen.lng],[(i+.5)*CU,(j+.5)*CU]); };
+  quiero.push(...cuadrosEn(A[0],A[1],B[0],B[1]).filter(k=>conocidos.has(k)).sort((p,q)=>dc(p)-dc(q)));
+  const k=quiero.find(k=>!vial.has(k)); if(!k) return; vialOcupado=true;
+  const [i,j]=k.split(',').map(Number), f=n=>(n*CU).toFixed(2), bb=`(${f(i)},${f(j)},${f(i+1)},${f(j+1)})`, q=`[out:json][timeout:25];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|pedestrian)$"]${bb};way["railway"="rail"]${bb};way["leisure"~"^(park|garden)$"]${bb};way["place"="square"]${bb};node["railway"="station"]${bb};);out tags geom qt;`;
+  let ok=null; for (const u of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']) {
+    const url=u+'?data='+encodeURIComponent(q), ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),25000);
+    try { const c=self.caches?await caches.open('vial-v1').catch(()=>null):null; let r=await c?.match(url); if(!r){ r=await fetch(url,{signal:ctl.signal}); if(!r.ok) throw 0; } const copia=r.clone(), d=await r.json(); if(!d.elements||(d.remark&&!d.elements.length)) throw 0; c?.put(url,copia).catch(()=>{}); ok=armarVial(d.elements); } catch(e){}
+    clearTimeout(t); if(ok) break; }
+  vialOcupado=false; if(!ok){ vialEspera=Date.now()+20000; return; }
+  vial.set(k,ok); if(vial.size>40) vial.delete(vial.keys().next().value); terreno.repintarTodo();
+}
+/* Símbolos de mapa antiguo */
+function simbolo(x,t,a,b,z,h){
+  const tri=(px,py,w,al,c)=>{ x.fillStyle=c; x.beginPath(); x.moveTo(px-w,py); x.lineTo(px,py-al); x.lineTo(px+w,py); x.fill(); };
+  if (t==='bosque') { x.fillStyle='#4a3220'; x.fillRect(a-1,b-2,2,5); if(h<.5){ tri(a,b,z*.55,z*1.25,'#2f5733'); tri(a,b-z*.45,z*.4,z*.95,'#437541'); } else { x.fillStyle='#365f35'; x.beginPath(); x.arc(a,b-z*.5,z*.55,0,7); x.fill(); x.fillStyle='#548048'; x.beginPath(); x.arc(a-z*.13,b-z*.63,z*.32,0,7); x.fill(); } }
+  else if (t==='mina'||t==='cantera') { tri(a,b,z*.95,z*1.35,t==='mina'?'#5d5048':'#827c6d'); x.fillStyle=t==='mina'?'#87776b':'#b3ad9c'; x.beginPath(); x.moveTo(a,b-z*1.35); x.lineTo(a-z*.95,b); x.lineTo(a-z*.1,b); x.lineTo(a-z*.22,b-z*.6); x.fill(); if(t==='mina'){ x.fillStyle='#e8924f'; x.fillRect(a+z*.18,b-z*.42,z*.2,z*.2); } }
+  else if (t==='trigal') { x.strokeStyle='#8f6a20'; x.lineWidth=1.2; x.beginPath(); for(const d of [-.4,0,.4]){ x.moveTo(a+d*z*.6,b); x.lineTo(a+d*z*1.1,b-z*.8); } x.stroke(); x.fillStyle='#f0cf6a'; for(const d of [-.4,0,.4]){ x.beginPath(); x.arc(a+d*z*1.1,b-z*.85,z*.14,0,7); x.fill(); } }
+  else { x.strokeStyle='#58722f'; x.lineWidth=1.2; x.beginPath(); for(const d of [-.4,0,.4]){ x.moveTo(a+d*z*.4,b); x.lineTo(a+d*z,b-z*.55); } x.stroke(); if(t==='pradera'&&h<.4){ x.fillStyle=h<.2?'#fff6dc':'#d96a4a'; x.beginPath(); x.arc(a+z*.4,b-z*.6,z*.15,0,7); x.fill(); } }
+}
+function pintarLejos(t, co, mapa_, suelo3){
+  const q=Math.min(2,devicePixelRatio||1), L_=256; t.width=t.height=L_*q; const x=t.getContext('2d'), un=(a,b)=>{ const l=mapa_.unproject([a*L_,b*L_],co.z); return aM([l.lat,l.lng]); }, [x0,y1]=un(co.x,co.y), [x1,y0]=un(co.x+1,co.y+1), e=L_/(x1-x0), ey=L_/(y1-y0), X=a=>(a-x0)*e, Y=b=>(y1-b)*ey;
+  const cs=cuadrosEn(x0,y0,x1,y1), listos=cs.length>60?[]:cs.map(k=>vial.get(k)).filter(Boolean), completo=suelo3||listos.length===cs.length; x.scale(q,q);
+  const F=20, p=document.createElement('canvas'); p.width=p.height=F+2; const c=p.getContext('2d'), im=c.createImageData(F+2,F+2), pa=(x1-x0)/F, cn=new Array((F+2)**2);
+  for(let j=0;j<F+2;j++) for(let i=0;i<F+2;i++){ const cl=clima(x0+(i-.5)*pa,y1-(j-.5)*pa), k=suelo(cl), n=j*(F+2)+i; cn[n]=cl; im.data[n*4]=k[0]; im.data[n*4+1]=k[1]; im.data[n*4+2]=k[2]; im.data[n*4+3]=255; }
+  c.putImageData(im,0,0); x.globalAlpha=completo?1:.86; x.drawImage(p,1,1,F,F,0,0,L_,L_); x.globalAlpha=1; // si todavía faltan caminos, se insinúan los del mapa común
+  const toca=b=>b[0]-30<x1&&b[2]+30>x0&&b[1]-30<y1&&b[3]+30>y0, trazo=(P,cerrar)=>{ x.beginPath(); P.forEach((a,i)=>i?x.lineTo(X(a[0]),Y(a[1])):x.moveTo(X(a[0]),Y(a[1]))); if(cerrar) x.closePath(); }, junto=k=>listos.flatMap(v=>v[k].filter(o=>!o.b||toca(o.b)));
+  if (!suelo3&&co.z<=18) { const g=24*2**(17-co.z), z=co.z>=17?9:8; // símbolos en una grilla fija del mundo
+    for(let j=Math.floor(y1/g)+1;j>=Math.floor(y0/g)-1;j--) for(let i=Math.floor(x0/g)-1;i<=x1/g+1;i++){ const h=azar(i,j,150+co.z); if(h>.5) continue; const u=(i+.15+azar(i,j,151)*.7)*g,v=(j+.15+azar(i,j,152)*.7)*g,ti=tipo(clima(u,v)); if(h>(ti==='bosque'?.5:ti==='mina'||ti==='cantera'?.3:ti==='trigal'?.32:.2)) continue; simbolo(x,ti,X(u),Y(v),z*(.85+azar(i,j,153)*.4),azar(i,j,154)); } }
+  x.lineCap=x.lineJoin='round';
+  for (const o of junto('plazas')) { trazo(o.P,1); x.fillStyle='#6f9a4a'; x.fill(); x.strokeStyle='#efe6c8'; x.lineWidth=1.2; x.stroke(); }
+  const rios=junto('rios'), an=Math.max(2.5,9*e); for (const [co2,w] of [['#c9b67f',an+2.5],['#4f93a8',an]]) for (const o of rios){ trazo(o.P); x.strokeStyle=co2; x.lineWidth=w; x.stroke(); }
+  const min=co.z>=15?0:co.z>=14?11:13, cl=junto('calles').filter(o=>o.w>=min).sort((a,b)=>a.w-b.w), gr=o=>Math.max(o.w>=16?3.4:o.w>=11?2.5:co.z>=16?1.9:1.2,o.w*e);
+  for (const o of cl) { trazo(o.P); x.strokeStyle='#7a5a32'; x.lineWidth=gr(o)+(o.w>=11||co.z>=16?1.6:.9); x.stroke(); } for (const o of cl) { trazo(o.P); x.strokeStyle=o.w>=11?'#ecd6a2':'#d9bd84'; x.lineWidth=gr(o); x.stroke(); }
+  if (suelo3) return; x.textAlign='center'; x.textBaseline='middle';
+  for (const o of listos.flatMap(v=>v.carteles)) { if(o.hito?co.z<(o.t.startsWith('Posta')?14:16):o.w>=13?co.z<15:co.z<17) continue; const a=X(o.x),b=Y(o.y); if(a<-200||a>L_+200||b<-200||b>L_+200) continue; x.font=`700 ${o.hito?14:13}px "Alegreya Sans",sans-serif`; x.save(); x.translate(a,b);
+    if(o.hito){ const w=x.measureText(o.t).width/2+9; x.fillStyle='#b52f27'; x.beginPath(); x.moveTo(-w-7,-11); x.lineTo(w+7,-11); x.lineTo(w,0); x.lineTo(w+7,11); x.lineTo(-w-7,11); x.lineTo(-w,0); x.fill(); x.fillStyle='#fff'; } else { x.rotate(-o.a); x.strokeStyle='#f7ecccee'; x.lineWidth=3.5; x.strokeText(o.t,0,0); x.fillStyle='#3d2a14'; } x.fillText(o.t,0,.5); x.restore(); }
+}
+/* De cerca y con el detalle cargado usa el dibujo completo; si no, el de lejos */
+function pintarMapa(t, co, mapa_, suelo3){
+  if (mundo&&co.z>=18) { const un=(a,b)=>{ const l=mapa_.unproject([a*256,b*256],co.z); return aM([l.lat,l.lng]); }, a=un(co.x,co.y), b=un(co.x+1,co.y+1), l=mundo.lim; if(a[0]>=l[0]&&b[0]<=l[2]&&b[1]>=l[1]&&a[1]<=l[3]) return pintar(t,co,mapa_,suelo3); }
+  pintarLejos(t,co,mapa_,suelo3);
+}
+
 /* Suelo para el 3D: el mismo mapa sin plantas, con lo no descubierto a oscuras */
 const Z3 = 20;
 const esquina3 = (a,b) => { const l=mapa.unproject([a*256,b*256],Z3); return aM([l.lat,l.lng]); };
 const tesela3 = (x,y) => { const p=mapa.project(aLL(x,y),Z3); return [p.x/256,p.y/256]; };
 function pintarSuelo(t, a, b){
-  pintar(t,{x:a,y:b,z:Z3},mapa,true); const n=t.width, [x0,y1]=esquina3(a,b), [x1]=esquina3(a+1,b), e=n/(x1-x0), pt=p=>{ const [u,v]=aM(p); return [(u-x0)*e,(y1-v)*e]; }, f=document.createElement('canvas'); f.width=f.height=n; const x=f.getContext('2d');
+  pintarMapa(t,{x:a,y:b,z:Z3},mapa,true); const n=t.width, [x0,y1]=esquina3(a,b), [x1]=esquina3(a+1,b), e=n/(x1-x0), pt=p=>{ const [u,v]=aM(p); return [(u-x0)*e,(y1-v)*e]; }, f=document.createElement('canvas'); f.width=f.height=n; const x=f.getContext('2d');
   x.fillStyle='#17382f'; x.fillRect(0,0,n,n); x.lineCap=x.lineJoin='round'; const i=pt(S.inicio);
   for (const [k,c,op] of [[1.2,'#f7f4e6','source-over'],[0,'#000','destination-out']]) { x.globalCompositeOperation=op; x.fillStyle=x.strokeStyle=c; x.beginPath(); x.arc(i[0],i[1],(R.radioInicial+k)*e,0,7); x.fill(); x.lineWidth=2*(R.franja+k)*e; for(const v of S.viajes){ x.beginPath(); v.forEach((p,j)=>{ const q=pt(p); if(!j) x.moveTo(...q); x.lineTo(...q); }); x.stroke(); } }
   const g=t.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.drawImage(f,0,0);
 }
 const Terreno = L.GridLayer.extend({
-  createTile(co){ const t=document.createElement('canvas'); pintar(t,co,this._map); return t; },
-  repintar(o){ for(const k in this._tiles){ const {el,coords:c}=this._tiles[k], l=this._map.project(aLL(o.x,o.y),c.z); if(Math.abs(l.x/256-c.x-.5)<.75&&Math.abs(l.y/256-c.y-.5)<.75) pintar(el,c,this._map); } }
+  createTile(co){ const t=document.createElement('canvas'); pintarMapa(t,co,this._map); return t; },
+  repintarTodo(){ for(const k in this._tiles) pintarMapa(this._tiles[k].el,this._tiles[k].coords,this._map); },
+  repintar(o){ for(const k in this._tiles){ const {el,coords:c}=this._tiles[k], l=this._map.project(aLL(o.x,o.y),c.z); if(Math.abs(l.x/256-c.x-.5)<.75&&Math.abs(l.y/256-c.y-.5)<.75) pintarMapa(el,c,this._map); } }
 });
 
 /* Dónde está parado el personaje */
@@ -549,7 +617,7 @@ async function cargarCalles(){
     clearTimeout(t); if (ok) break;
   }
   pidiendo=false;
-  if (ok) { red=ok.red; mundo=ok.mundo; terreno.redraw(); vista(); m3?.renovar(); hud(); }
+  if (ok) { red=ok.red; mundo=ok.mundo; terreno.repintarTodo(); vista(); m3?.renovar(); hud(); }
   else { reintento=Date.now()+30000; if(!mundo) decir('No se pudieron cargar las tierras. Reintento en 30 segundos.'); }
 }
 function pegar(p){ let m=null; for(const s of red.seg){ const a=red.P.get(s[0]),b=red.P.get(s[1]); if(Math.abs(a[0]-p[0])>.004) continue; const r=proy(p,a,b); if(!m||r.d<m.d) m={...r,s}; } return m; }
@@ -702,7 +770,11 @@ function fuerzaBase(id){ const [q,r]=partes(id); if(id===zonaDe(S.inicio)||azar(
 function bandidos(id){ if(mia(id)) return 0; const z=S.zonas?.[id]; return z && (z.inv||Date.now()-z.t<R.recupera) ? z.f : fuerzaBase(id); }
 const RINDE = {bosque:'madera',claro:'trigo',trigal:'trigo',pradera:'hierbas',cantera:'piedra',mina:'hierro'};
 const rinde = id => RINDE[tipo(clima(...centroHex(...partes(id))))];
-const misZonas = () => Object.keys(S.zonas||{}).filter(mia);
+const enDisputa = id => mia(id)&&(S.zonas[id].fin||0)>0;   // estandarte plantado, todavía sin asegurar
+const misZonas = () => Object.keys(S.zonas||{}).filter(id=>mia(id)&&!enDisputa(id));
+const arraigo = id => mia(id)&&!enDisputa(id)?Math.min(R.arraigoMax,Math.floor((Date.now()-S.zonas[id].t)/864e5)):0;
+const saqueadores = () => misZonas().length ? Math.min(14,2+Math.floor(misZonas().length/3)) : 0; // resisten en tierra libre; la primera zona es gratis
+const faltaT = ms => { const m=Math.max(1,Math.ceil(ms/60000)); return m>=60?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):m+' min'; };
 
 function dibujarZonas(x, m, s){ // se pinta por debajo de la niebla
   const a=m.containerPointToLatLng([0,0]), b=m.containerPointToLatLng([s.x,s.y]), A=aM([a.lat,a.lng]), B=aM([b.lat,b.lng]), e=s.x/(B[0]-A[0]);
@@ -711,9 +783,9 @@ function dibujarZonas(x, m, s){ // se pinta por debajo de la niebla
   const [, r1]=hexDe(A[0],A[1]), [, r0]=hexDe(A[0],B[1]), L_=[];
   for(let r=r0-1;r<=r1+1;r++){ const q0=Math.floor(A[0]/250-r/2)-1,q1=Math.ceil(B[0]/250-r/2)+1; for(let q=q0;q<=q1;q++) if(conocidas.has(q+','+r)) L_.push([q,r]); }
   const via=(q,r,k)=>{ const c=centroHex(q,r); x.beginPath(); for(let i=0;i<6;i++){ const t=Math.PI/3*i+Math.PI/6; x.lineTo((c[0]+HX*k*Math.cos(t)-A[0])*e,(A[1]-c[1]-HX*k*Math.sin(t))*e); } x.closePath(); };
-  for (const [q,r] of L_) { const id=q+','+r, yo=mia(id), f=yo?0:bandidos(id); via(q,r,.975);
-    x.setLineDash(yo||f?[]:[7,8]); x.strokeStyle=yo?'#b52f27':f?'#2b2320cc':'#fffbe899'; x.lineWidth=yo?5:f?2.5:1.5; x.stroke(); x.setLineDash([]);
-    if(yo||f){ x.fillStyle=yo?'#b52f2726':'#2b232026'; x.fill(); } }
+  for (const [q,r] of L_) { const id=q+','+r, yo=mia(id), dis=enDisputa(id), f=yo?0:bandidos(id); via(q,r,.975);
+    x.setLineDash(dis?[10,8]:yo||f?[]:[7,8]); x.strokeStyle=dis?'#e8791f':yo?'#b52f27':f?'#2b2320cc':'#fffbe899'; x.lineWidth=yo?5:f?2.5:1.5; x.stroke(); x.setLineDash([]);
+    if(yo||f){ x.fillStyle=dis?'#e8791f2e':yo?'#b52f2726':'#2b232026'; x.fill(); } }
 }
 
 /* ===== Marcas en el mapa: campamentos, estandartes, castillo y patrullas ===== */
@@ -752,15 +824,21 @@ function cambio(){ m3?.sucio(); niebla.dibujar(); marcar(); bolsa(); zona(true);
 /* ===== Acciones sobre la zona ===== */
 function zona(forzar){ const id=zonaDe(S.pos); if(!forzar&&id===ultimaZona) return; ultimaZona=id; contexto(); }
 async function actuar(){
-  const id=zonaDe(S.pos); if(mia(id)) return guarnicion(id);
+  const id=zonaDe(S.pos); if(mia(id)&&!enDisputa(id)) return guarnicion(id);
+  if(S.modo==='viaje'&&!bandidos(id)) return plantar(id);
   if(ocupado) return; let ahi=S.modo==='viaje', err='', lej=0;
   if (!ahi) { ocupado=true; contexto(); try { const f=await ubicacion(); if(f.ac>R.precisionMax) err='La señal de GPS es floja. Probá cerca de una ventana o al aire libre.'; else { lej=dist(f.p,S.pos); ahi=lej<=R.margenSubir||zonaDe(f.p)===id; } } catch(e){ err=String(e); } ocupado=false; contexto(); }
   const f=bandidos(id);
-  if (!f) { if(ahi) conquistar(id); else hoja('Tenés que estar ahí',err||'Las zonas se conquistan en persona. Esta está a '+lejos(lej)+' de vos.\nAcercate en la vida real, o reclamala al pasar en el modo viaje.',[['Entendido','pri']]); return; }
+  if (!f) { const n=saqueadores(); if(ahi) n?pelear(id,n,true,0):conquistar(id); else hoja('Tenés que estar ahí',err||'Las zonas se conquistan en persona. Esta está a '+lejos(lej)+' de vos.\nAcercate en la vida real, o plantá un estandarte al pasar en el modo viaje.',[['Entendido','pri']]); return; }
   if (ahi) return pelear(id,f,true,0);
   const piso=Math.ceil(fuerzaBase(id)*R.guarnicion) || Math.ceil(f*R.guarnicion);
   if (f<=piso) return hoja('Solo queda la guarnición','Los '+f+' que quedan resisten en el campamento. Para vencerlos y tomar la zona tenés que estar físicamente ahí.'+(err?'\n'+err:''),[['Entendido','pri']]);
   hoja('Atacar a distancia','No estás físicamente en esta zona. Podés debilitarla y ganar botín, pero no tomarla.'+(err?'\n'+err:''),[['Atacar igual','pri',()=>pelear(id,f-piso,false,piso)],['Cancelar','lin']]);
+}
+function plantar(id){
+  const n=R.estandarte; S.tropa??={g:0,c:0}; S.zonas??={};
+  if(S.tropa.g<n) return hoja('Te faltan guardias','Un estandarte solo no alcanza: tenés que dejar '+n+' guardias que lo cuiden. Te acompañan '+S.tropa.g+'.',[['Ir a Castillo','pri',castillo,false,'Entrenás guardias con madera y comida','castillo'],['Seguir viaje','lin']]);
+  S.tropa.g-=n; S.zonas[id]={d:'yo',g:n,t:Date.now(),cob:Date.now(),fin:Date.now()+(demo?60e3:R.disputa)}; cambio(); son('conquista'); decir('Estandarte plantado. Si tus '+n+' guardias aguantan '+(demo?'1 minuto':faltaT(R.disputa))+', la zona es tuya.',6000);
 }
 function conquistar(id){ S.zonas??={}; S.zonas[id]={d:'yo',g:0,t:Date.now(),cob:Date.now()}; cambio(); son('conquista'); decir('¡La zona es tuya! Da 1 de '+RECURSOS[rinde(id)].toLowerCase()+' por hora.'); }
 
@@ -855,7 +933,7 @@ function figuras(){ for(const k in DIBUJO) if(!FIG[k]){ const [,,w,h]=DIBUJO[k].
 let tres=null, m3=null, bajando=null, alejado=false, ver3=false, antes3=0;
 const en2D = () => { try{ return localStorage.getItem('conquista-2d')==='1'; }catch(e){ return false; } };
 const guion = u => new Promise((si,no)=>{ const e=document.createElement('script'); e.src=u; e.onload=si; e.onerror=no; document.head.append(e); });
-function cargar3D(){ return bajando ??= guion('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js').then(()=>Promise.all(['piezas3d.js?v=6','combate3d.js?v=6','mapa3d.js?v=6'].map(guion))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
+function cargar3D(){ return bajando ??= guion('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js').then(()=>Promise.all(['piezas3d.js?v=6','combate3d.js?v=6','mapa3d.js?v=7'].map(guion))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,enDisputa,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
 /* Elige entre mapa 3D (a pie y de cerca) y mapa plano */
 function vista(){
   const v=!!(m3&&mundo&&S&&S.modo==='pie'&&!alejado&&!en2D()); $('m3d').hidden=$('osm').hidden=!v; $('palanca').hidden=v||!S||S.modo==='viaje'; if(!v) $('rotulos').replaceChildren();
@@ -951,10 +1029,10 @@ function terminar(id, f, ahi, piso, huye){
   S.nivel??=1; S.xp=(S.xp||0)+g.xp; let subio=0; while(S.xp>=xpPara(S.nivel)){ S.xp-=xpPara(S.nivel); S.nivel++; subio++; } const nueva=HAB.filter(h=>subio&&h[2]>S.nivel-subio&&h[2]<=S.nivel).map(h=>h[0]); if(gano) S.victorias=(S.victorias||0)+1; son(gano?'gana':'pierde');
   let it=''; if(gano&&(f>=6||Math.random()<.25)){ const o=botinItem(f), a=S.equipo?.[o.k], nom=o.n+' ('+RAREZA[o.r][0]+'), +'+o.v+' '+PIEZA[o.k][2]; S.equipo??={}; if(!a||o.v>a.v){ S.equipo[o.k]=o; it='Te equipaste: '+nom+(a?' (antes +'+a.v+')':'')+'.'; } else { const n=1+o.r; S.bolsa.hierro=(S.bolsa.hierro||0)+n; it='Encontraste '+nom+', peor que lo que usás. La fundiste: +'+n+' de hierro.'; } }
   S.zonas??={}; const inv=S.zonas[id]?.inv?{inv:1}:{};
-  if(gano&&ahi) S.zonas[id]={d:'yo',g:0,t:Date.now(),cob:Date.now()}; else S.zonas[id]={...inv,f:(gano?0:Math.max(1,Math.ceil(f*(1-g.muertos/g.total))))+piso,t:Date.now()};
+  const era=mia(id); if(gano&&ahi) S.zonas[id]={d:'yo',g:S.zonas[id]?.d==='yo'?S.zonas[id].g||0:0,t:Date.now(),cob:Date.now()}; else if(!era) S.zonas[id]={...inv,f:(gano?0:Math.max(1,Math.ceil(f*(1-g.muertos/g.total))))+piso,t:Date.now()};
   cambio(); const lis=(o,n)=>Object.entries(o).filter(e=>e[1]).map(([k,v])=>v+' '+n(k)).join(', ');
   hoja(gano?(ahi?'¡Zona conquistada!':'¡Victoria!'):huye?'Te retiraste':'Caíste en batalla',[
-    subio&&'¡Subiste al nivel '+S.nivel+'! Más vida y más daño.', nueva.length&&'Nueva habilidad: '+nueva.join(' y ')+'.', it, gano&&!ahi&&'Quedan '+piso+' en la guarnición. Para tomar la zona tenés que ir.', !gano&&'Los que quedaron se reagrupan en el campamento.',
+    subio&&'¡Subiste al nivel '+S.nivel+'! Más vida y más daño.', nueva.length&&'Nueva habilidad: '+nueva.join(' y ')+'.', it, gano&&!ahi&&'Quedan '+piso+' en la guarnición. Para tomar la zona tenés que ir.', !gano&&(era?'Tu estandarte sigue en pie, pero la zona continúa en disputa.':'Los que quedaron se instalan en la zona.'),
     'Vencidos: '+g.muertos+' de '+g.total+(g.mejor>2?'. Mejor racha: '+g.mejor:'')+'.', 'Botín: '+(lis(g.recogido,k=>'de '+RECURSOS[k].toLowerCase())||'nada')+'.', (g.bajas.g||g.bajas.c)&&'Cayeron: '+lis({guardias:g.bajas.g,caballeros:g.bajas.c},k=>k)+'.'
   ].filter(Boolean).join('\n'),[['Seguir','pri'],...(!gano&&!huye?[['Pelear de nuevo','sec',()=>pelear(id,bandidos(id)-piso,ahi,piso)]]:[]),...(gano&&ahi&&S.tropa.g?[['Dejar guardias','sec',()=>guarnicion(id)]]:[])]);
 }
@@ -994,18 +1072,21 @@ function castillo(){
 function guarnicion(id){
   const z=S.zonas[id], cas=S.castillo&&id===zonaDe(S.castillo.p), max=cas?20:10; S.tropa??={g:0,c:0};
   const mover=n=>()=>{ z.g=(z.g||0)+n; S.tropa.g-=n; cambio(); guarnicion(id); }, cab=Math.min(S.tropa.g,max-(z.g||0)), vuelve=Math.min(z.g||0,Math.max(0,tope()-S.tropa.g-S.tropa.c)), no=S.tropa.g?'No entran más':'No te quedan guardias. Entrená en Castillo';
-  hoja(cas?'Defensa del castillo':'Defender esta zona',(z.g||0)+' de '+max+' guardias en el lugar. '+S.tropa.g+' van con vos.\n'+(cas?'El castillo no se puede perder; los guardias lo patrullan.':'Los bandidos atacan cuando no estás. Sin guardias, la zona se pierde.'),[
+  hoja(cas?'Defensa del castillo':'Defender esta zona',(z.g||0)+' de '+max+' guardias en el lugar. '+S.tropa.g+' van con vos.\n'+(cas?'':enDisputa(id)?'En disputa: faltan '+faltaT(z.fin-Date.now())+'.\n':'Arraigo '+arraigo(id)+' de '+R.arraigoMax+': por cada día que la tenés, la gente te defiende como un guardia más.\n')+(cas?'El castillo no se puede perder; los guardias lo patrullan.':'Los bandidos atacan cuando no estás. Sin guardias, la zona se pierde.'),[
     ['Dejar 1 guardia','pri',mover(1),cab<1,cab<1?no:'','escudo'],...(cab>1?[['Dejar '+Math.min(5,cab),'sec',mover(Math.min(5,cab)),false,'','escudo']]:[]),...(vuelve?[['Llevarme '+vuelve,'lin',mover(-vuelve),false,'Vuelven a pelear con vos','ir']]:[])]);
 }
 
 /* ===== El tiempo pasa: rinde de zonas y ataques de bandidos ===== */
 function pasarTiempo(alEntrar){
   if (!S||combate) return; const ya=Date.now(), suma={}, avisos=[]; S.bolsa??={};
+  for (const id of Object.keys(S.zonas||{})) { const z=S.zonas[id]; if(!enDisputa(id)||z.fin>ya) continue; const [q,r]=partes(id), h=azar(q+Math.floor(z.t/1000)%9973,r,97), f=h<.45?1+Math.floor(h/.45*4):0; // al terminar la disputa puede haber un ataque
+    if (f>(z.g||0)) { S.zonas[id]={f,t:ya,inv:1}; avisos.push('Los bandidos voltearon un estandarte tuyo: atacaron '+f+' y había '+(z.g||0)+' guardias.'); }
+    else { if(f>1) z.g--; const fin=z.fin; delete z.fin; z.t=z.cob=fin; avisos.push('Aseguraste una zona de '+RECURSOS[rinde(id)].toLowerCase()+(f>1?'. Cayó 1 guardia al defenderla.':'.')); } }
   for (const id of misZonas()) { const z=S.zonas[id], h=Math.floor((ya-z.cob)/3600e3); if(h<1) continue; const n=Math.min(12,h),k=rinde(id); S.bolsa[k]=(S.bolsa[k]||0)+n; suma[k]=(suma[k]||0)+n; z.cob= h>12?ya:z.cob+h*3600e3; }
   const P=8*3600e3, k1=Math.floor(ya/P); S.ronda??=k1;
   for (let k=Math.max(S.ronda+1,k1-8);k<=k1;k++) for (const id of misZonas()) { const z=S.zonas[id],[q,r]=partes(id);
     if (S.castillo&&id===zonaDe(S.castillo.p) || k*P-z.t<24*3600e3 || azar(q*31+k,r*17+k,95)>=.15) continue;
-    const f=2+Math.floor(azar(q+k,r-k,96)*6); if((z.g||0)>=f){ const b=Math.ceil(f*.3); z.g-=b; avisos.push('Tu guarnición resistió un ataque de '+f+' bandidos y perdió '+b+'.'); } else { S.zonas[id]={f,t:ya,inv:1}; avisos.push('Los bandidos tomaron una zona de '+RECURSOS[rinde(id)].toLowerCase()+'.'); } }
+    const f=2+Math.floor(azar(q+k,r-k,96)*6); const ar=Math.min(R.arraigoMax,Math.floor((k*P-z.t)/864e5)); if((z.g||0)+ar>=f){ const b=Math.min(z.g||0,Math.ceil(f*.3)); z.g=(z.g||0)-b; avisos.push('Una zona tuya resistió un ataque de '+f+' bandidos'+(b?' y perdió '+b+(b>1?' guardias.':' guardia.'):'.')); } else { S.zonas[id]={f,t:ya,inv:1}; avisos.push('Los bandidos tomaron una zona de '+RECURSOS[rinde(id)].toLowerCase()+'.'); } }
   S.ronda=k1; const s=Object.entries(suma).map(([k,n])=>n+' de '+RECURSOS[k].toLowerCase()).join(', ');
   if (!s&&!avisos.length) return; cambio();
   if (avisos.length||alEntrar) { if($('fondo').hidden) hoja('Noticias de tus tierras',[s&&'Tus zonas dieron '+s+'.',...avisos.slice(0,5),avisos.length>5&&'Y '+(avisos.length-5)+' ataques más.'].filter(Boolean).join('\n'),[['Seguir','pri']]); }
@@ -1083,6 +1164,7 @@ function objetivo(primera){
   if(hechos){ guiaT=0; if(!primera){ S.bolsa??={}; S.bolsa.madera=(S.bolsa.madera||0)+5*hechos; S.bolsa.trigo=(S.bolsa.trigo||0)+3*hechos; bolsa(); son('nivel'); decir('¡Objetivo cumplido! Ganaste '+5*hechos+' de madera y '+3*hechos+' de trigo.'); guardar(); } }
   let t=m[0]; if(m[3]==='plaza'&&mundo&&!plazaCerca()) t='Viajá para descubrir una plaza donde fundar tu castillo';
   if(m[3]==='libre'&&S.modo==='pie'&&bandidos(zonaDe(S.pos))) t='Acá hay bandidos. Seguí la flecha y reclamá una zona libre';
+  $('obj').hidden=S.modo==='viaje'&&!m[0].includes('Viajar');
   $('oT').textContent=t; $('oN').textContent=m[2]>1?(m[2]===1000?'':Math.floor(Math.min(v,m[2]))+' / '+m[2]):''; $('oB').style.width=100*Math.min(1,v/m[2])+'%';
   if(performance.now()-guiaT>1200&&S.modo==='pie'&&mundo){ guiaT=performance.now(); guiaP=null; const [x,y]=aM(S.pos);
     if(m[3]==='madera'){ let d=140; for(const o of mundo.planta.caja(x-d,y-d,x+d,y+d)) if(o.rec==='madera'&&!agotado(o)){ const k=Math.hypot(o.x-x,o.y-y); if(k<d&&libre(aLL(o.x,o.y))){ d=k; guiaP={x:o.x,y:o.y,alto:14}; } } }
@@ -1099,9 +1181,11 @@ const dificultad = f => { const k=f/poder(); return k<.7?'fácil':k<1.2?'parejo'
 function contexto(){
   const id=zonaDe(S.pos), z=S.zonas?.[id], f=bandidos(id), c=centroHex(...partes(id)), [x,y]=aM(S.pos), d=Math.hypot(c[0]-x,c[1]-y), v=S.modo==='viaje'; let a=null;
   const reclamar=['Reclamar esta zona','Da 1 de '+RECURSOS[rinde(id)].toLowerCase()+' por hora','bandera',actuar], atacar=['Atacar campamento','Fuerza '+f+' · '+dificultad(f),'espada',actuar];
-  if(v) a=mia(id)?null:f?atacar:reclamar;
+  const sq=saqueadores(); if(sq&&!f){ reclamar[1]='Echá a '+Math.round(6+sq*2.1)+' saqueadores · '+dificultad(sq); reclamar[2]='espada'; }
+  if(v) a=mia(id)?null:f?atacar:['Plantar estandarte',(S.tropa?.g||0)<R.estandarte?'Necesitás '+R.estandarte+' guardias para dejar':'Deja '+R.estandarte+' de tus '+S.tropa.g+' guardias','bandera',actuar];
   else if(!S.castillo&&mundo?.enPlaza(x,y)&&alcanza(R.castillo)) a=['Fundar castillo acá','Cuesta '+precio(R.castillo),'castillo',fundar];
-  else if(mia(id)){ if(S.castillo&&dist(S.pos,S.castillo.p)<20) a=['Entrenar tropas','Tu castillo','castillo',castillo]; else if(d<18) a=['Dejar guardias',(z.g||0)+' defendiendo esta zona','escudo',()=>guarnicion(id)]; }
+  else if(enDisputa(id)) a=['Asegurar la zona','En disputa: faltan '+faltaT(z.fin-Date.now()),'espada',actuar];
+  else if(mia(id)){ if(S.castillo&&dist(S.pos,S.castillo.p)<20) a=['Entrenar tropas','Tu castillo','castillo',castillo]; else if(d<18) a=['Dejar guardias',(z.g||0)+' defendiendo · arraigo '+arraigo(id),'escudo',()=>guarnicion(id)]; }
   else if(f) a=d<34?atacar:['Ir al campamento','Bandidos a '+lejos(d)+' · '+dificultad(f),'ir',()=>caminar(aLL(c[0],c[1]-13))];
   else a=reclamar;
   if(ocupado) a=['Ubicándote…','Buscando tu GPS','bandera',()=>{}]; accion=a; const b=$('bZona'); b.hidden=!a; if(!a) return; const k=a.slice(0,3).join('|'); if(b.dataset.k===k) return; b.dataset.k=k; b.className=a[2]==='ir'?'sec':'pri'; b.innerHTML=ico(a[2])+'<span><b></b><small></small></span>'; b.querySelector('b').textContent=a[0]; b.querySelector('small').textContent=a[1];
@@ -1141,8 +1225,8 @@ function viajar(){
 $('bModo').onclick=viajar;
 const ayuda = () => hoja('Cómo se juega','Tu barrio real es el tablero. Conquistalo zona por zona.',[
   ['Moverte','dato',null,true,'Arrastrá el dedo, o tocá un punto y tu personaje va solo','bota'],['Juntar recursos','dato',null,true,'Quedate quieto al lado de árboles, rocas, trigo o flores','madera'],
-  ['Conquistar','dato',null,true,'Tenés que estar en ese lugar en la vida real','bandera'],['Pelear','dato',null,true,'Contra bandidos podés pelear a distancia y ganar botín','espada'],
-  ['Defender','dato',null,true,'Dejá guardias: los bandidos atacan cuando no estás','escudo'],['Descubrir','dato',null,true,'Tocá Viajar en el colectivo o el tren y se abre el mapa','viajar'],['Entendido','pri']]);
+  ['Conquistar','dato',null,true,'Andá al lugar y vencé a los saqueadores, o plantá un estandarte al pasar viajando','bandera'],['Pelear','dato',null,true,'Contra bandidos podés pelear a distancia y ganar botín','espada'],
+  ['Defender','dato',null,true,'Dejá guardias. Cada día que tenés una zona, se defiende mejor','escudo'],['Descubrir','dato',null,true,'Tocá Viajar en el colectivo o el tren y se abre el mapa','viajar'],['Entendido','pri']]);
 $('bMenu').onclick=()=>{
   son('clic'); $('datos').innerHTML=[[num(km2(),2),'km² descubiertos'],[num(S.metros/1000),'km viajados'],[misZonas().length,'zonas tuyas']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
   hoja('Menú',demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'',[
@@ -1154,11 +1238,11 @@ $('bMenu').onclick=()=>{
 };
 function jugar(){
   $('inicio').hidden=true; for(const i of ['arriba','abajo','obj','bolsa']) $(i).hidden=false;
-  recontar(); bolsa(); crearMapa(); objetivo(true); setInterval(rebrotar,20000); setInterval(pasarTiempo,60000); entrarModo();
+  recontar(); bolsa(); crearMapa(); objetivo(true); setInterval(rebrotar,20000); setInterval(()=>pasarTiempo(),20000); entrarModo();
   const alto=()=>document.documentElement.style.setProperty('--panel',$('abajo').offsetHeight+'px'); alto(); addEventListener('resize',alto);
   if(S.modo==='viaje') decir('Seguís en el carruaje. Dejá la pantalla prendida.');
   pasarTiempo(true); if(!en2D()) setTimeout(cargar3D,300);
-  setInterval(cargarCalles,3000); setInterval(()=>{ if(S&&!combate){ hud(); if(S.modo==='pie') minimapa(); } },400); setInterval(()=>{ if(S&&ver3&&!combate&&!document.hidden&&Math.random()<.5&&!m3.noche()) son('pajaro'); },5200); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
+  setInterval(cargarCalles,3000); setInterval(cargarVial,1200); setInterval(()=>{ if(S&&!combate){ hud(); if(S.modo==='pie') minimapa(); } },400); setInterval(()=>{ if(S&&ver3&&!combate&&!document.hidden&&Math.random()<.5&&!m3.noche()) son('pajaro'); },5200); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
 }
 const nombre=()=>$('nombre').value.trim()||'Sin nombre';
 $('bCrear').onclick=async()=>{

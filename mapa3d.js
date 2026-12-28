@@ -105,8 +105,8 @@ window.Mapa3D = function (lienzo, D) {
       const c = clima(x,y), tr = c.hum < .36 && c.roca < .64; if (!tr && h > (c.roca > .67 ? .07 : .3)) continue; let ok = !(S.castillo && Math.hypot(ax(x)-castX,az(y)-castZ) < 19) && !casas.some(k => Math.abs(k.x-x) < 5.5 && Math.abs(k.y-y) < 6.5); if (ok) for (const s of w.seg.en(x,y)) { const dx = s.bx-s.ax, dy = s.by-s.ay, l = dx*dx+dy*dy, t = l ? Math.max(0,Math.min(1,((x-s.ax)*dx+(y-s.ay)*dy)/l)) : 0; if (Math.hypot(x-s.ax-t*dx,y-s.ay-t*dy) < s.w/2+1) { ok = false; break; } } if (!ok || w.enPlaza(x,y) && h > .1 || !D.libre(D.aLL(x,y))) continue;
       poner(tr ? M.espiga : M.pasto,ax(x),0,az(y),0,h*40,0,.75+azar(a,b,123)*.5); }
     // Zonas: bordes, estandartes y campamentos
-    const pos = [], cl = [], rojo = lin('#d0342a'), negro = lin('#241a13'), claro = lin('#fff8dc'), cid = S.castillo && D.zonaDe(S.castillo.p);
-    for (const id of D.conocidas()) { const [u,v] = centroHex(...partes(id)); if (Math.hypot(u-X,v-Y) > alcance+150) continue; const mia = D.mia(id), f = mia ? 0 : D.bandidos(id), co = mia ? rojo : f ? negro : claro, gr = mia ? .8 : f ? .5 : .22, e = [];
+    const naranja = lin('#e8791f'), pos = [], cl = [], rojo = lin('#d0342a'), negro = lin('#241a13'), claro = lin('#fff8dc'), cid = S.castillo && D.zonaDe(S.castillo.p);
+    for (const id of D.conocidas()) { const [u,v] = centroHex(...partes(id)); if (Math.hypot(u-X,v-Y) > alcance+150) continue; const mia = D.mia(id), f = mia ? 0 : D.bandidos(id), co = mia ? (D.enDisputa(id) ? naranja : rojo) : f ? negro : claro, gr = mia ? .8 : f ? .5 : .22, e = [];
       for (let k = 0; k < 6; k++) { const t = Math.PI/3*k+Math.PI/6; e.push([ax(u)+Math.cos(t)*(HX-1.2),az(v)-Math.sin(t)*(HX-1.2),ax(u)+Math.cos(t)*(HX-1.2-gr*1.6),az(v)-Math.sin(t)*(HX-1.2-gr*1.6)]); }
       for (let k = 0; k < 6; k++) { const a = e[k], b = e[(k+1)%6]; for (const [p,q] of [[a[0],a[1]],[b[0],b[1]],[b[2],b[3]],[a[0],a[1]],[b[2],b[3]],[a[2],a[3]]]) { pos.push(p,.09,q); cl.push(co.r,co.g,co.b); } }
       if (Math.hypot(u-X,v-Y) > alcance+15 || id === cid) continue; const g0 = S.zonas?.[id]?.g||0;

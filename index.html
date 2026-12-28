@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 1.6</title>
+<title>Conquista de barrios: fase 1.7</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -164,11 +164,11 @@ const R = {
   velMax: 130,            // km/h; más rápido no cuenta
   precisionMax: 100,      // m; una señal peor se ignora
   saltoMax: 1000,         // m sin señal que se rellenan; si es más, ese tramo no se desbloquea
-  velCalle: 9,            // m/s por la calle
-  velManzana: 5,          // m/s a campo traviesa
-  velRio: 2.5,            // m/s cruzando el arroyo
+  velCalle: 24,           // m/s por la calle
+  velManzana: 14,         // m/s a campo traviesa
+  velRio: 6,              // m/s cruzando el arroyo
   alcance: 9,             // m para juntar un recurso
-  tiempoJuntar: 1.3,      // s por recurso
+  tiempoJuntar: 0.9,      // s por recurso
   rebrote: 15*60e3,       // ms hasta que vuelve a crecer
   altoPj: 8,              // m que mide el personaje en el mapa
   esperaPiedra: 4*3600e3, // ms entre usos de la piedra de hogar hacia tu ubicación
@@ -304,23 +304,24 @@ function armarRed(ways, centro){
 }
 /* ===== Mundo medieval: caminos reales; cada manzana es un terreno con su recurso ===== */
 let mundo = null;
-const KX = () => mlng(S.inicio[0]);
+const KX = () => mlng(Math.round(S.inicio[0])); // igual para todos los jugadores de la zona
 const aM = p => [p[1]*KX(), p[0]*MLAT];           // [lat,lng] a metros
 const aLL = (x,y) => [y/MLAT, x/KX()];
 const azar = (a,b,n=0) => { let h=Math.imul(Math.round(a)|0,374761393)^Math.imul(Math.round(b)|0,668265263)^Math.imul(n+1,1274126177); h=Math.imul(h^h>>>13,1274126177); return ((h^h>>>16)>>>0)/4294967296; };
 const ANCHO = {trunk:17,primary:16,secondary:13,tertiary:11,residential:8,unclassified:8,living_street:7,pedestrian:7,service:4,track:4,footway:2,path:2,cycleway:2,steps:2};
-/* Terrenos: [nombre, color del suelo, recurso, probabilidad de cada punto de recurso, peso al sortear manzanas] */
-const TERRENO = {
-  bosque:  ['Bosque',  '#5c7a3e','madera', .62, .27],
-  trigal:  ['Trigal',  '#cfa94a','trigo',  .30, .18],
-  cantera: ['Cantera', '#a39c86','piedra', .34, .14],
-  mina:    ['Mina',    '#8a7362','hierro', .24, .09],
-  pradera: ['Pradera', '#8aa651','hierbas',.26, .18],
-  claro:   ['Claro',   '#9bab5c',null,     0,   .14],
-  plaza:   ['Plaza',   '#7f9f56',null,     0,   0]
-};
+/* Terrenos: [nombre, color del suelo]. Salen de dos mapas suaves: humedad (seco a húmedo) y roca */
+const TERRENO = { trigal:['Trigal','#cfa94a'], claro:['Claro','#a3ae5c'], pradera:['Pradera','#84a24e'], bosque:['Bosque','#567539'], cantera:['Cantera','#a39c86'], mina:['Mina','#8a7362'], plaza:['Plaza','#7f9f56'] };
+const REGION = 900; // m: tamaño típico de una región; más alto = biomas más grandes
+const suave = (a,b,v) => { v=Math.max(0,Math.min(1,(v-a)/(b-a))); return v*v*(3-2*v); };
+function ruido(x,y,n){ const i=Math.floor(x),j=Math.floor(y),u=suave(0,1,x-i),v=suave(0,1,y-j),h=(a,b)=>azar(i+a,j+b,n); return (h(0,0)*(1-u)+h(1,0)*u)*(1-v)+(h(0,1)*(1-u)+h(1,1)*u)*v; }
+const clima = (x,y) => { const a=x/REGION,b=y/REGION; return {hum:ruido(a,b,80)*.8+ruido(a*4,b*4,81)*.2, roca:ruido(a+7.3,b+2.1,82)*.8+ruido(a*4,b*4,83)*.2}; };
+const tipo = c => c.roca>.76?'mina':c.roca>.67?'cantera':c.hum<.34?'trigal':c.hum<.44?'claro':c.hum<.58?'pradera':'bosque';
+const rgb = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mezcla=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const TONO = Object.fromEntries(Object.entries(TERRENO).map(([k,v])=>[k,rgb(v[1])]));
+function suelo(c){ let k=mezcla(TONO.trigal,TONO.claro,suave(.28,.4,c.hum)); k=mezcla(k,TONO.pradera,suave(.4,.51,c.hum)); k=mezcla(k,TONO.bosque,suave(.52,.66,c.hum)); k=mezcla(k,TONO.cantera,suave(.6,.72,c.roca)); return mezcla(k,TONO.mina,suave(.72,.81,c.roca)); }
+/* Qué crece en un punto: cada recurso aparece de a poco al acercarse a su región */
+function brota(c,h){ const t=1-suave(.61,.71,c.roca); for(const [k,p] of [['madera',(.03+.57*suave(.48,.7,c.hum))*t],['trigo',.3*(1-suave(.28,.38,c.hum))*t],['hierbas',.22*suave(.38,.47,c.hum)*(1-suave(.56,.66,c.hum))*t],['hierro',.26*suave(.72,.8,c.roca)],['piedra',.34*suave(.62,.71,c.roca)*(1-.7*suave(.73,.81,c.roca))]]) if((h-=p)<0) return k; return null; }
 const RECURSOS = {madera:'Madera',piedra:'Piedra',hierro:'Hierro',trigo:'Trigo',hierbas:'Hierbas'};
-const sortear = h => { for (const k in TERRENO) { if ((h-=TERRENO[k][4])<0) return k; } return 'claro'; };
 const G = 40, CE = 5;
 class Grilla { constructor(){this.m=new Map();}
   poner(o,x,y,r=0){ for(let i=Math.floor((x-r)/G);i<=Math.floor((x+r)/G);i++) for(let j=Math.floor((y-r)/G);j<=Math.floor((y+r)/G);j++){ const k=i+','+j; this.m.has(k)?this.m.get(k).push(o):this.m.set(k,[o]); } }
@@ -349,24 +350,14 @@ function armarMundo(els, c){
     }
   }
   const borde=(x,y,min=0)=>{ let d=99; for(const s of m.seg.en(x,y)) if(s.w>min) d=Math.min(d,aSeg(x,y,s)-s.w/2); return d; };
-  // Manzanas: se llenan los huecos entre caminos y a cada hueco le toca un terreno
-  const i0=Math.floor(m.lim[0]/CE), j0=Math.floor(m.lim[1]/CE), N=Math.ceil(2*r/CE)+1, T=new Array(N*N).fill('');
-  for(let j=0;j<N;j++) for(let i=0;i<N;i++) if(borde((i0+i+.5)*CE,(j0+j+.5)*CE,4.5)<.3) T[j*N+i]=0;
-  for(let q=0;q<N*N;q++) if(T[q]===''){
-    const l=[q]; T[q]=1; let sx=0,sy=0;
-    for(let k=0;k<l.length;k++){ const a=l[k],i=a%N,j=(a-i)/N; sx+=i; sy+=j; for(const [b,v] of [[a-1,i>0],[a+1,i<N-1],[a-N,j>0],[a+N,j<N-1]]) if(v&&T[b]===''){T[b]=1;l.push(b);} }
-    const area=l.length*CE*CE, t=area<500?'claro':sortear(azar((i0+sx/l.length)/4,(j0+sy/l.length)/4,70));
-    for(const a of l){ const i=a%N,j=(a-i)/N; T[a]= area>60000 ? sortear(azar(Math.floor((i0+i+3*Math.sin(j/5))/22),Math.floor((j0+j+3*Math.sin(i/5))/22),71)) : t; }
-  }
-  for(const p of m.plazas) for(let j=Math.floor(p.b[1]/CE)-j0;j<=p.b[3]/CE-j0;j++) for(let i=Math.floor(p.b[0]/CE)-i0;i<=p.b[2]/CE-i0;i++) if(i>=0&&j>=0&&i<N&&j<N&&T[j*N+i]&&dentro((i0+i+.5)*CE,(j0+j+.5)*CE,p.P)) T[j*N+i]='plaza';
-  m.terreno=(x,y)=>{ const i=Math.floor(x/CE)-i0,j=Math.floor(y/CE)-j0; return i<0||j<0||i>=N||j>=N?null:T[j*N+i]||null; };
+  m.enPlaza=(x,y)=>m.plazas.some(p=>x>p.b[0]&&x<p.b[2]&&y>p.b[1]&&y<p.b[3]&&dentro(x,y,p.P));
+  m.terreno=(x,y)=>m.enPlaza(x,y)?'plaza':tipo(clima(x,y));
   // Puntos de recurso y adornos
   for (let i=Math.floor(m.lim[0]/8);i<m.lim[2]/8;i++) for (let j=Math.floor(m.lim[1]/8);j<m.lim[3]/8;j++) {
-    const x=(i+.15+azar(i,j,21)*.7)*8,y=(j+.15+azar(i,j,22)*.7)*8,t=m.terreno(x,y); if(!t) continue; const b=borde(x,y); if(b<1) continue;
-    const h=azar(i,j,20),z=azar(i,j,23),d=TERRENO[t];
-    if (d[2]&&b>2.6&&h<d[3]) m.planta.poner({x,y,z,k:i+','+j,rec:d[2]},x,y,6);
-    else if (b>2.6&&((t==='pradera'&&h>.95)||(t==='claro'&&h>.96)||(t==='plaza'&&h>.9))) m.planta.poner({x,y,z,k:i+','+j,rec:'madera'},x,y,6);
-    else if (h>.62&&t!=='trigal') m.planta.poner({x,y,z},x,y,2);
+    const x=(i+.15+azar(i,j,21)*.7)*8,y=(j+.15+azar(i,j,22)*.7)*8,b=borde(x,y); if(b<1) continue;
+    const h=azar(i,j,20),z=azar(i,j,23),c=clima(x,y),pl=m.enPlaza(x,y),rec=b>2.6?(pl?(h<.08?'madera':null):brota(c,h)):null;
+    if (rec) m.planta.poner({x,y,z,k:i+','+j,rec},x,y,6);
+    else if (h>.66&&c.hum>.4) m.planta.poner({x,y,z,t:pl?'plaza':tipo(c)},x,y,2);
   }
   return m;
 }
@@ -381,12 +372,16 @@ function pintar(t, co, mapa_){
   const bola=(a,b,r,c)=>{ x.fillStyle=c; x.beginPath(); x.arc(a,b,r,0,7); x.fill(); };
   x.scale(q,q); x.beginPath(); x.rect(X(m.lim[0]),Y(m.lim[3]),X(m.lim[2])-X(m.lim[0]),Y(m.lim[1])-Y(m.lim[3])); x.clip();
   x.fillStyle='#93a657'; x.fillRect(0,0,L_,L_); x.lineJoin=x.lineCap='round';
-  const cel=[]; for(let i=Math.floor(x0/CE)-1;i<=x1/CE+1;i++) for(let j=Math.floor(y0/CE)-1;j<=y1/CE+1;j++){ const k=m.terreno((i+.5)*CE,(j+.5)*CE); if(k) cel.push([i,j,k]); }
-  for (const [i,j,k] of cel) bola(X((i+.5)*CE),Y((j+.5)*CE),3.9*e,TERRENO[k][1]);
-  if (cerca) for (const [i,j,k] of cel) {
-    if (k==='trigal') { x.lineWidth=.5*e; for(let n=0;n<3;n++){ const y=Y((j+(n+.5)/3)*CE); x.strokeStyle=n%2?'#e3c266':'#b58f35'; x.beginPath(); x.moveTo(X(i*CE),y); x.lineTo(X((i+1)*CE),y); x.stroke(); } }
-    else { const h=azar(i,j,30); if(h<.5){ x.fillStyle=h<.25?'#ffffff1f':'#1d2a1020'; x.beginPath(); x.ellipse(X((i+azar(i,j,31))*CE),Y((j+azar(i,j,32))*CE),(1+h*3.5)*e,(1+h*2)*e,h*9,0,7); x.fill(); } }
+  const F=16*q, piso=document.createElement('canvas'); piso.width=piso.height=F+2; // suelo con degradé continuo entre regiones
+  const px=piso.getContext('2d'), im=px.createImageData(F+2,F+2), pa=(x1-x0)/F;
+  for(let j=0;j<F+2;j++) for(let i=0;i<F+2;i++){ const k=suelo(clima(x0+(i-.5)*pa,y1-(j-.5)*pa)),n=(j*(F+2)+i)*4; im.data[n]=k[0];im.data[n+1]=k[1];im.data[n+2]=k[2];im.data[n+3]=255; }
+  px.putImageData(im,0,0); x.imageSmoothingEnabled=true; x.drawImage(piso,1,1,F,F,0,0,L_,L_);
+  if (cerca) for(let i=Math.floor(x0/CE)-1;i<=x1/CE+1;i++) for(let j=Math.floor(y0/CE)-1;j<=y1/CE+1;j++) {
+    const c=clima((i+.5)*CE,(j+.5)*CE), op=(1-suave(.3,.37,c.hum))*(1-suave(.62,.69,c.roca));
+    if (op>.02) { x.globalAlpha=op; x.lineWidth=.5*e; for(let n=0;n<3;n++){ const y=Y((j+(n+.5)/3)*CE); x.strokeStyle=n%2?'#e3c266':'#b58f35'; x.beginPath(); x.moveTo(X(i*CE),y); x.lineTo(X((i+1)*CE),y); x.stroke(); } x.globalAlpha=1; }
+    const h=azar(i,j,30); if(h<.5&&op<.5){ x.fillStyle=h<.25?'#ffffff1f':'#1d2a1020'; x.beginPath(); x.ellipse(X((i+azar(i,j,31))*CE),Y((j+azar(i,j,32))*CE),(1+h*3.5)*e,(1+h*2)*e,h*9,0,7); x.fill(); }
   }
+  for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.fillStyle=TERRENO.plaza[1]; x.fill(); }
   for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.strokeStyle='#e4dcc0'; x.lineWidth=1.6*e; x.setLineDash([1.6*e,1.9*e]); x.stroke(); x.setLineDash([]); }
   for (const v of m.rios) if(toca(v.b)){ trazo(v.P); x.strokeStyle='#d6c48d'; x.lineWidth=(v.w+3)*e; x.stroke(); }
   for (const v of m.rios) if(toca(v.b)){ trazo(v.P); x.strokeStyle='#4f93a8'; x.lineWidth=v.w*e; x.stroke(); }
@@ -400,7 +395,7 @@ function pintar(t, co, mapa_){
   }
   const ps=[...m.planta.caja(x0-M,y0-M,x1+M,y1+M)].sort((a,b)=>b.y-a.y||a.x-b.x);
   for (const o of ps) { const a=X(o.x),b=Y(o.y),z=o.z;
-    if (!o.rec) { if(!cerca) continue; const c=m.terreno(o.x,o.y); bola(a,b,(.4+z*.6)*e,c==='cantera'||c==='mina'?'#7f7867':'#6b8a3e'); if(c==='pradera'||c==='plaza') bola(a,b,.35*e,['#f4efdc','#d96a4a','#f0cf5a'][Math.floor(z*3)]); continue; }
+    if (!o.rec) { if(!cerca) continue; const c=o.t; bola(a,b,(.4+z*.6)*e,c==='cantera'||c==='mina'?'#7f7867':'#6b8a3e'); if(c==='pradera'||c==='plaza') bola(a,b,.35*e,['#f4efdc','#d96a4a','#f0cf5a'][Math.floor(z*3)]); continue; }
     const v=agotado(o), s=(1+z*.35)*e; x.fillStyle='#1d2a1040'; x.beginPath(); x.ellipse(a+.3*s,b+.7*s,(v?1:2.2)*s,(v?.6:1.2)*s,0,0,7); x.fill();
     if (o.rec==='madera') { if(v){ bola(a,b,.8*s,'#6b4a2b'); bola(a,b,.5*s,'#d1a56c'); } else { x.fillStyle='#6b4a2b'; x.fillRect(a-.35*s,b-.6*s,.7*s,1.6*s); bola(a,b-1.5*s,2.3*s,'#2f5230'); bola(a-.5*s,b-2*s,1.6*s,'#46713b'); bola(a-.9*s,b-2.5*s,.7*s,'#6a9449'); } }
     else if (o.rec==='trigo') { if(v){ x.fillStyle='#a58238'; x.fillRect(a-s,b,2*s,.4*s); } else { x.fillStyle='#f0cf6a'; x.beginPath(); x.moveTo(a-1.3*s,b-2.2*s); x.lineTo(a+1.3*s,b-2.2*s); x.lineTo(a+.5*s,b-.6*s); x.lineTo(a+1.1*s,b+.8*s); x.lineTo(a-1.1*s,b+.8*s); x.lineTo(a-.5*s,b-.6*s); x.fill(); x.fillStyle='#a8552c'; x.fillRect(a-.7*s,b-.9*s,1.4*s,.5*s); } }
@@ -445,7 +440,7 @@ function rebrotar(){ if(!S?.agotado||!mundo) return; const ya=Date.now(); let n=
 const bolsa = () => $('bolsa').innerHTML=Object.entries(RECURSOS).map(([k,n])=>`<div><b>${Number(S.bolsa?.[k])||0}</b><span>${n}</span></div>`).join('');
 
 async function cargarCalles(){
-  if (pidiendo || !S || S.modo!=='pie' || (red && dist(S.pos,red.centro)<R.radioCalles*.6) || Date.now()<reintento) return;
+  if (pidiendo || !S || S.modo!=='pie' || (red && dist(S.pos,red.centro)<R.radioCalles*.5) || Date.now()<reintento) return;
   pidiendo = true;
   const g=.004, c=[Math.round(S.pos[0]/g)*g,Math.round(S.pos[1]/g)*g], f=x=>x.toFixed(4), dl=R.radioCalles/MLAT, dn=R.radioCalles/mlng(c[0]), bb=`(${f(c[0]-dl)},${f(c[1]-dn)},${f(c[0]+dl)},${f(c[1]+dn)})`;
   const q=`[out:json][timeout:25];(way["highway"]["highway"!~"motorway|trunk_link|proposed|construction|raceway|corridor"]${bb};way["railway"="rail"]${bb};way["leisure"="park"]${bb};node["railway"="station"]${bb};);out body geom qt;`;
@@ -620,7 +615,7 @@ $('bModo').onclick=()=>{
 };
 $('bMenu').onclick=()=>{
   $('datos').innerHTML=[[num(km2(),2),'km² descubiertos'],[num(S.metros/1000),'km viajados'],[S.viajes.length,'tramos']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
-  hoja(S.nombre, demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'Prototipo de la fase 1.6: tierras y recursos.',[['Volver al juego','pri'],
+  hoja(S.nombre, demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'Prototipo de la fase 1.7: tierras y recursos.',[['Volver al juego','pri'],
     ...(demo?[['Salir de la demo','sec',()=>{ try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]]:[]),
     ['Borrar partida y empezar de nuevo','lin',()=>hoja('¿Borrar la partida?','Se pierde todo el mapa descubierto. No se puede deshacer.',[['Conservar partida','pri'],['Borrar','lin',()=>{ S=null; try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]])]],true);
 };

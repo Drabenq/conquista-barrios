@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 2.3</title>
+<title>Conquista de barrios: fase 2.4</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -103,6 +103,13 @@ button:disabled{opacity:.6;cursor:default}
 #mini{position:fixed;z-index:850;right:10px;top:calc(68px + env(safe-area-inset-top));width:108px;height:108px;min-height:0;padding:0;border-radius:50%;overflow:hidden;border:3px solid var(--papel);background:var(--bosque);box-shadow:0 2px 8px #0006}
 #mini canvas{display:block;width:100%;height:100%}
 
+#m3d{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none;background:#17382f}
+#rotulos{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#rotulos span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:15px;color:#fff;background:#17382fe0;border-radius:6px;padding:2px 9px;will-change:transform}
+#rotulos .hito{background:var(--rojo)}#rotulos .malo{background:#241a13e6}
+#rotulos .sube{background:none;font-size:17px;text-shadow:0 0 3px #1c2722,0 1px 3px #1c2722}
+#osm{position:fixed;z-index:3;right:0;bottom:var(--panel,150px);font-size:12px;background:#fffc;padding:1px 6px 5px}#osm a{color:#0078a8;text-decoration:none}
+
 /* Firma de Emprendher */
 .emp-firma{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:26px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;color:rgba(255,255,255,.85)}
 .emp-marca{display:inline-flex;align-items:center;gap:9px;text-decoration:none;transition:opacity .2s}
@@ -117,6 +124,10 @@ button:disabled{opacity:.6;cursor:default}
 </head>
 <body>
 <div id="mapa" aria-label="Mapa del juego"></div>
+
+<canvas id="m3d" hidden></canvas>
+<div id="rotulos" aria-hidden="true"></div>
+<p id="osm" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
 
 <div id="arriba" hidden>
   <div id="estado"><b id="modo"></b><span id="info"></span></div>
@@ -325,7 +336,7 @@ function icono(){
 function poner(p, desde){
   S.pos = p; zona(); pj.setLatLng(p);
   if (desde && Math.abs(p[1]-desde[1])>1e-7) pj.getElement()?.classList.toggle('izq', p[1]<desde[1]);
-  if (sigue) mapa.setView(p, mapa.getZoom(), {animate:false});
+  if (sigue && !ver3) mapa.setView(p, mapa.getZoom(), {animate:false});
 }
 const andando = si => pj.getElement()?.classList.toggle('anda', si);
 
@@ -406,7 +417,7 @@ function armarMundo(els, c){
   return m;
 }
 const agotado = o => (S.agotado?.[o.k]||0) > Date.now();
-function pintar(t, co, mapa_){
+function pintar(t, co, mapa_, suelo3){
   const q=Math.min(2,devicePixelRatio||1), L_=256; t.width=t.height=L_*q; if (!mundo) return;
   const m=mundo, x=t.getContext('2d'), un=(a,b)=>{ const l=mapa_.unproject([a*L_,b*L_],co.z); return aM([l.lat,l.lng]); }, nw=un(co.x,co.y), se=un(co.x+1,co.y+1);
   const x0=nw[0],y1=nw[1],x1=se[0],y0=se[1]; if(x1<m.lim[0]||x0>m.lim[2]||y1<m.lim[1]||y0>m.lim[3]) return;
@@ -440,7 +451,7 @@ function pintar(t, co, mapa_){
     for (const c of cs) if(!c.fina){ trazo(c.P); x.strokeStyle='#a98650'; x.lineWidth=3.2*e; x.stroke(); trazo(c.P); x.strokeStyle=c.w>=11?'#d3b782':'#c6a468'; x.lineWidth=2.1*e; x.stroke(); } // huellas de carro
     for (const s of m.seg.caja(x0-M,y0-M,x1+M,y1+M)) if(s.w>=4&&!s.rio) for(let k=0;k<7;k++){ const u=azar(s.ax,s.ay,60+k),v=(azar(s.ax,s.ay,70+k)-.5)*s.w*.9,l=Math.hypot(s.bx-s.ax,s.by-s.ay)||1,a=s.ax+(s.bx-s.ax)*u-(s.by-s.ay)/l*v,b=s.ay+(s.by-s.ay)*u+(s.bx-s.ax)/l*v; bola(X(a),Y(b),(.2+u*.35)*e,k%3?'#e6d3a6':'#92733f'); }
   }
-  const ps=[...m.planta.caja(x0-M,y0-M,x1+M,y1+M)].sort((a,b)=>b.y-a.y||a.x-b.x);
+  const ps=suelo3?[]:[...m.planta.caja(x0-M,y0-M,x1+M,y1+M)].sort((a,b)=>b.y-a.y||a.x-b.x);
   for (const o of ps) { const a=X(o.x),b=Y(o.y),z=o.z;
     if (!o.rec) { if(!cerca) continue; const c=o.t; bola(a,b,(.4+z*.6)*e,c==='cantera'||c==='mina'?'#7f7867':'#6b8a3e'); if(c==='pradera'||c==='plaza') bola(a,b,.35*e,['#f4efdc','#d96a4a','#f0cf5a'][Math.floor(z*3)]); continue; }
     const v=agotado(o), s=(1+z*.35)*e*(o.rec==='madera'?1.6:o.rec==='piedra'||o.rec==='hierro'?1.15:.8); x.fillStyle='#1d2a1040'; x.beginPath(); x.ellipse(a+.3*s,b+.7*s,(v?1:2.2)*s,(v?.6:1.2)*s,0,0,7); x.fill();
@@ -450,9 +461,19 @@ function pintar(t, co, mapa_){
     else { const f=o.rec==='hierro'; if(v){ bola(a-.4*s,b,.5*s,'#7f7867'); bola(a+.5*s,b+.2*s,.35*s,'#7f7867'); } else { x.fillStyle=f?'#5b4f4a':'#7d7a70'; x.beginPath(); x.moveTo(a-1.8*s,b+.7*s); x.lineTo(a-1.3*s,b-1.1*s); x.lineTo(a-.1*s,b-1.900*s); x.lineTo(a+1.3*s,b-1*s); x.lineTo(a+1.800*s,b+.7*s); x.fill(); x.fillStyle=f?'#7d6b62':'#b7b3a4'; x.beginPath(); x.moveTo(a-1.3*s,b-1.1*s); x.lineTo(a-.1*s,b-1.900*s); x.lineTo(a+.3*s,b-.5*s); x.lineTo(a-.9*s,b-.1*s); x.fill(); if(f) for(const [i,j] of [[-.6,-.8],[.8,-.4],[.2,.2]]) bola(a+i*s,b+j*s,.33*s,'#e08a4a'); } }
   }
   x.textAlign='center'; x.textBaseline='middle';
-  for (const c of m.carteles) { if(c.cerca&&co.z<20) continue; const a=X(c.x),b=Y(c.y); if(a<-260||a>L_+260||b<-260||b>L_+260) continue; const z=c.hito?15:Math.max(12,Math.min(17,3.6*e)); x.font=`700 ${z}px "Alegreya Sans",sans-serif`; x.save(); x.translate(a,b);
+  for (const c of m.carteles) { if(c.cerca&&co.z<20||suelo3&&c.hito) continue; const a=X(c.x),b=Y(c.y); if(a<-260||a>L_+260||b<-260||b>L_+260) continue; const z=c.hito?15:Math.max(12,Math.min(17,3.6*e)); x.font=`700 ${z}px "Alegreya Sans",sans-serif`; x.save(); x.translate(a,b);
     if(c.hito){ const w=x.measureText(c.t).width/2+12; x.fillStyle='#b52f27'; x.beginPath(); x.moveTo(-w-9,-13); x.lineTo(w+9,-13); x.lineTo(w,0); x.lineTo(w+9,13); x.lineTo(-w-9,13); x.lineTo(-w,0); x.closePath(); x.fill(); x.fillStyle='#fff'; } else { x.rotate(-c.a); x.strokeStyle='#f7ecccdd'; x.lineWidth=3.5; x.strokeText(c.t,0,0); x.fillStyle='#3d2a14'; }
     x.fillText(c.t,0,.5); x.restore(); }
+}
+/* Suelo para el 3D: el mismo mapa sin plantas, con lo no descubierto a oscuras */
+const Z3 = 20;
+const esquina3 = (a,b) => { const l=mapa.unproject([a*256,b*256],Z3); return aM([l.lat,l.lng]); };
+const tesela3 = (x,y) => { const p=mapa.project(aLL(x,y),Z3); return [p.x/256,p.y/256]; };
+function pintarSuelo(t, a, b){
+  pintar(t,{x:a,y:b,z:Z3},mapa,true); const n=t.width, [x0,y1]=esquina3(a,b), [x1]=esquina3(a+1,b), e=n/(x1-x0), pt=p=>{ const [u,v]=aM(p); return [(u-x0)*e,(y1-v)*e]; }, f=document.createElement('canvas'); f.width=f.height=n; const x=f.getContext('2d');
+  x.fillStyle='#17382f'; x.fillRect(0,0,n,n); x.lineCap=x.lineJoin='round'; const i=pt(S.inicio);
+  for (const [k,c,op] of [[1.2,'#f7f4e6','source-over'],[0,'#000','destination-out']]) { x.globalCompositeOperation=op; x.fillStyle=x.strokeStyle=c; x.beginPath(); x.arc(i[0],i[1],(R.radioInicial+k)*e,0,7); x.fill(); x.lineWidth=2*(R.franja+k)*e; for(const v of S.viajes){ x.beginPath(); v.forEach((p,j)=>{ const q=pt(p); if(!j) x.moveTo(...q); x.lineTo(...q); }); x.stroke(); } }
+  const g=t.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.drawImage(f,0,0);
 }
 const Terreno = L.GridLayer.extend({
   createTile(co){ const t=document.createElement('canvas'); pintar(t,co,this._map); return t; },
@@ -479,11 +500,11 @@ function juntar(dt){
   if (!junta) { const o=buscarRecurso(); if(!o) return; junta={o,t:0}; andando(true); decir('Juntando '+RECURSOS[o.rec].toLowerCase()+'…'); }
   junta.t+=dt; if (junta.t<R.tiempoJuntar) return;
   const o=junta.o; junta=null; S.bolsa??={}; S.agotado??={}; S.bolsa[o.rec]=(S.bolsa[o.rec]||0)+1; S.agotado[o.k]=Date.now()+R.rebrote;
-  terreno.repintar(o); bolsa(); guardar(); andando(false);
-  const f=L.marker(aLL(o.x,o.y),{interactive:false,keyboard:false,icon:L.divIcon({className:'mas',html:'+1 '+RECURSOS[o.rec],iconSize:[90,22]})}).addTo(mapa); setTimeout(()=>f.remove(),900);
+  terreno.repintar(o); m3?.sucio(); bolsa(); guardar(); andando(false);
+  if(ver3) m3.flota('+1 '+RECURSOS[o.rec],o.x,o.y); const f=L.marker(aLL(o.x,o.y),{interactive:false,keyboard:false,icon:L.divIcon({className:'mas',html:'+1 '+RECURSOS[o.rec],iconSize:[90,22]})}).addTo(mapa); setTimeout(()=>f.remove(),900);
   if (!buscarRecurso()) decir('No queda nada cerca. Buscá otro punto.');
 }
-function rebrotar(){ if(!S?.agotado||!mundo) return; const ya=Date.now(); let n=0; for(const k in S.agotado) if(S.agotado[k]<=ya){ delete S.agotado[k]; n++; } if(n) terreno.redraw(); }
+function rebrotar(){ if(!S?.agotado||!mundo) return; const ya=Date.now(); let n=0; for(const k in S.agotado) if(S.agotado[k]<=ya){ delete S.agotado[k]; n++; } if(n){ terreno.redraw(); m3?.sucio(); } }
 const bolsa = () => $('bolsa').innerHTML=Object.entries(RECURSOS).map(([k,n])=>`<div><b>${Number(S.bolsa?.[k])||0}</b><span>${n}</span></div>`).join('');
 
 async function cargarCalles(){
@@ -505,7 +526,7 @@ async function cargarCalles(){
     clearTimeout(t); if (ok) break;
   }
   pidiendo=false;
-  if (ok) { red=ok.red; mundo=ok.mundo; terreno.redraw(); hud(); }
+  if (ok) { red=ok.red; mundo=ok.mundo; terreno.redraw(); vista(); m3?.renovar(); hud(); }
   else { reintento=Date.now()+30000; if(!mundo) decir('No se pudieron cargar las tierras. Reintento en 30 segundos.'); }
 }
 function pegar(p){ let m=null; for(const s of red.seg){ const a=red.P.get(s[0]),b=red.P.get(s[1]); if(Math.abs(a[0]-p[0])>.004) continue; const r=proy(p,a,b); if(!m||r.d<m.d) m={...r,s}; } return m; }
@@ -567,7 +588,7 @@ function cuadro(t){
       if(!ruta.length){ parar(); decir('Llegaste. Tocá otro punto para seguir.'); guardar(); }
     } else if (!empuje) juntar(dt);
   }
-  if (S&&patrulla.length) patrullar(t);
+  if (S&&ver3&&!combate) mostrar3(t); else if (S&&patrulla.length&&!combate) patrullar(t);
   requestAnimationFrame(cuadro);
 }
 
@@ -619,6 +640,7 @@ async function subir(){
 }
 function bajar(m){ S.modo='pie'; S.ult=null; sigue=true; dejarVigilar(); entrarModo(); guardar(); decir(m||'Tu personaje bajó acá. Tocá el mapa o usá la palanca para moverte.'); }
 function entrarModo(){
+  alejado=false; setTimeout(()=>{ vista(); m3?.renovar(); });
   setTimeout(minimapa);
   const v=S.modo==='viaje'; icono(); andando(v); mapa.setView(S.pos, v?15:20, {animate:false}); niebla.dibujar(); marcar(); zona(true); hud();
   $('bModo').textContent = v?'Bajar del carruaje':'Subir al carruaje'; $('bPiedra').hidden=$('bCastillo').hidden=$('palanca').hidden=$('mini').hidden=$('bolsa').hidden=v; junta=null;
@@ -698,7 +720,7 @@ function minimapa(){
   punto(cx,cy,8,'#2f6fd0'); x.globalCompositeOperation='destination-over'; x.fillStyle='#17382f'; x.fillRect(0,0,n,n);
 }
 function patrullar(t){ for(const p of patrulla){ const a=p.f+t/14000; p.m.setLatLng(aLL(p.c[0]+Math.cos(a)*p.rad,p.c[1]+Math.sin(a)*p.rad)); } }
-function cambio(){ niebla.dibujar(); marcar(); bolsa(); zona(true); hud(); guardar(); }
+function cambio(){ m3?.sucio(); niebla.dibujar(); marcar(); bolsa(); zona(true); hud(); guardar(); }
 
 /* ===== Panel de la zona ===== */
 function zona(forzar){
@@ -806,10 +828,27 @@ const DIBUJO = {
 const FIG={};
 function figuras(){ for(const k in DIBUJO) if(!FIG[k]){ const [,,w,h]=DIBUJO[k].match(/viewBox="([^"]+)"/)[1].split(' ').map(Number), i=new Image(), f=FIG[k]={w,h}; i.onload=()=>{ const q=4,a=document.createElement('canvas'); a.width=w*q;a.height=h*q; a.getContext('2d').drawImage(i,0,0,a.width,a.height); const b=document.createElement('canvas'); b.width=a.width;b.height=a.height; const x=b.getContext('2d'); x.drawImage(a,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,b.width,b.height); f.n=a; f.luz=b; }; i.src='data:image/svg+xml,'+encodeURIComponent(DIBUJO[k].replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w*4}" height="${h*4}" `).replace(/<ellipse[^>]*fill="(#0004|rgba[^"]*)"\/>/,'')); } }
 /* Three.js se baja recién cuando hace falta; si no se puede, el combate sigue en 2D */
-let tres=null, bajando=null;
+let tres=null, m3=null, bajando=null, alejado=false, ver3=false, antes3=0;
 const en2D = () => { try{ return localStorage.getItem('conquista-2d')==='1'; }catch(e){ return false; } };
 const guion = u => new Promise((si,no)=>{ const e=document.createElement('script'); e.src=u; e.onload=si; e.onerror=no; document.head.append(e); });
-function cargar3D(){ return bajando ??= guion('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js').then(()=>guion('combate3d.js?v=3')).then(()=>tres=Combate3D($('p3d'),{TIPOS,LADO})).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
+function cargar3D(){ return bajando ??= guion('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js').then(()=>Promise.all(['piezas3d.js?v=1','combate3d.js?v=4','mapa3d.js?v=2'].map(guion))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),mundo:()=>mundo,partida:()=>S,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
+/* Elige entre mapa 3D (a pie y de cerca) y mapa plano */
+function vista(){
+  const v=!!(m3&&mundo&&S&&S.modo==='pie'&&!alejado&&!en2D()); $('m3d').hidden=$('osm').hidden=!v; if(!v) $('rotulos').replaceChildren();
+  if(v&&!ver3) m3.renovar(); else if(!v&&ver3) mapa.setView(S.pos,S.modo==='viaje'?15:alejado?17:20,{animate:false}); ver3=v;
+}
+function mostrar3(t){
+  const quieto=!ruta.length&&!empuje&&!junta; if(quieto&&t-antes3<30) return; const dt=Math.min(.1,(t-antes3)/1000); antes3=t;
+  try { m3.cuadro({pos:S.pos, ruta, junta:junta?.o, dt, t:t/1000, W:innerWidth, H:innerHeight, bajo:$('abajo').offsetHeight, dpr:devicePixelRatio||1}); } catch(e){ console.warn(e); m3=null; vista(); }
+}
+{ // tocar el suelo camina; dos dedos o la rueda acercan
+  const z=$('m3d'), d=new Map(); let ini=null, sep=0;
+  z.onpointerdown=e=>{ z.setPointerCapture(e.pointerId); d.set(e.pointerId,[e.clientX,e.clientY]); ini=d.size===1?[e.clientX,e.clientY]:null; sep=0; };
+  z.onpointermove=e=>{ if(!d.has(e.pointerId)) return; d.set(e.pointerId,[e.clientX,e.clientY]); if(d.size===2){ const [a,b]=[...d.values()], k=Math.hypot(a[0]-b[0],a[1]-b[1]); if(sep) m3?.acercar(sep/k); sep=k; } };
+  z.onpointerup=e=>{ d.delete(e.pointerId); sep=0; if(ini&&Math.hypot(e.clientX-ini[0],e.clientY-ini[1])<14){ const p=m3?.tocar(e.clientX,e.clientY); if(p) caminar(aLL(...p)); } ini=null; };
+  z.onpointercancel=e=>{ d.delete(e.pointerId); ini=null; sep=0; };
+  z.addEventListener('wheel',e=>{ e.preventDefault(); m3?.acercar(e.deltaY>0?1.12:.89); },{passive:false});
+}
 function arena(id, en3){ // terreno de pelea según la región
   const c=document.createElement('canvas'); c.width=c.height=LADO; const x=c.getContext('2d'), [q,r]=partes(id), cl=clima(...centroHex(q,r)), t=tipo(cl), h=(i,n)=>azar(q*97+i,r*89+n,n), col=suelo(cl).map(v=>v*.86|0), ov=(a,b,rx,ry,f)=>{ x.fillStyle=f; x.beginPath(); x.ellipse(a,b,rx,ry,0,0,7); x.fill(); };
   x.fillStyle=`rgb(${col})`; x.fillRect(0,0,LADO,LADO);
@@ -960,9 +999,9 @@ function hoja(t,p,ops,menu){
 const cerrar=()=>$('fondo').hidden=true;
 $('fondo').onclick=e=>{ if(e.target===$('fondo')) cerrar(); };
 addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
-$('bCentrar').onclick=()=>{ sigue=true; mapa.setView(S.pos,S.modo==='viaje'?15:20,{animate:false}); };
+$('bCentrar').onclick=()=>{ sigue=true; alejado=false; vista(); if(ver3) return m3.acercar(0); mapa.setView(S.pos,S.modo==='viaje'?15:20,{animate:false}); };
 $('bPiedra').onclick=piedra;
-$('mini').onclick=()=>{ sigue=true; mapa.setView(S.pos,mapa.getZoom()>=20?17:20,{animate:false}); };
+$('mini').onclick=()=>{ sigue=true; alejado=!alejado; vista(); if(!ver3) mapa.setView(S.pos,alejado?17:20,{animate:false}); };
 $('bCastillo').onclick=castillo;
 $('bZona').onclick=actuar;
 $('bModo').onclick=()=>{
@@ -972,9 +1011,9 @@ $('bModo').onclick=()=>{
 };
 $('bMenu').onclick=()=>{
   $('datos').innerHTML=[[num(km2(),2),'km² descubiertos'],[num(S.metros/1000),'km viajados'],[misZonas().length,'zonas tuyas']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
-  hoja(S.nombre, ficha()+'\n'+(demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'Prototipo de la fase 2.3: mundo a escala.'),[['Volver al juego','pri'],
+  hoja(S.nombre, ficha()+'\n'+(demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'Prototipo de la fase 2.4: mapa en 3D.'),[['Volver al juego','pri'],
     ...(demo?[['Salir de la demo','sec',()=>{ try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]]:[]),
-    [en2D()?'Combate en 2D: pasar a 3D':'Combate en 3D: pasar a 2D (más liviano)','sec',()=>{ try{ localStorage.setItem('conquista-2d',en2D()?'0':'1'); }catch(e){} decir(en2D()?'El combate ahora es en 2D.':'El combate ahora es en 3D.'); }],
+    [en2D()?'Gráficos en 2D: pasar a 3D':'Gráficos en 3D: pasar a 2D (más liviano)','sec',()=>{ try{ localStorage.setItem('conquista-2d',en2D()?'0':'1'); }catch(e){} decir(en2D()?'Gráficos en 2D.':'Gráficos en 3D.'); if(!en2D()&&!m3) cargar3D(); else vista(); }],
     ['Borrar partida y empezar de nuevo','lin',()=>hoja('¿Borrar la partida?','Se pierde todo el mapa descubierto. No se puede deshacer.',[['Conservar partida','pri'],['Borrar','lin',()=>{ S=null; try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]])]],true);
 };
 function jugar(){
@@ -982,7 +1021,7 @@ function jugar(){
   recontar(); bolsa(); crearMapa(); setInterval(rebrotar,20000); setInterval(pasarTiempo,60000); entrarModo();
   const alto=()=>document.documentElement.style.setProperty('--panel',$('abajo').offsetHeight+'px'); alto(); addEventListener('resize',alto);
   decir(S.modo==='viaje'?'Seguís en el carruaje. Dejá la pantalla prendida.':'Tocá el mapa o usá la palanca para moverte.');
-  pasarTiempo(true); if(!en2D()) setTimeout(cargar3D,5000);
+  pasarTiempo(true); if(!en2D()) setTimeout(cargar3D,300);
   setInterval(cargarCalles,3000); setInterval(()=>{ if(S&&S.modo==='pie'){ hud(); minimapa(); } },400); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
 }
 const nombre=()=>$('nombre').value.trim()||'Sin nombre';

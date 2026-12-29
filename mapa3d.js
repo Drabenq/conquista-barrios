@@ -46,6 +46,12 @@ window.Mapa3D = function (lienzo, D) {
   const util = {hacha:tanda(unir([[C(.05,.05,1.3,5),'#8a5a2f',[0,-.5,.45],[1.57,0,0]],[B(.09,.55,.42),'#c3ccca',[0,-.72,.95]]]),1), pico:tanda(unir([[C(.05,.05,1.3,5),'#8a5a2f',[0,-.5,.45],[1.57,0,0]],[B(.1,1.15,.14),'#aeb8b6',[0,-.5,1.02]]]),1), cuchillo:tanda(unir([[B(.09,.06,.65),'#dfe6e3',[0,-.5,.4]]]),1)};
   const focoEl = document.createElement('div'); focoEl.className = 'foco'; focoEl.innerHTML = '<em></em><small></small>'; const bichoEl = new Map();
   const ondaM = new T.Mesh(new T.RingGeometry(.8,1,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff0b8',transparent:true,depthWrite:false,side:T.DoubleSide})); ondaM.visible = false; esc.add(ondaM); let ondaT = 0;
+  const mercaEl = new Map();
+  function ambulantes(l,t) {
+    for (const [m,e] of mercaEl) if (!l.includes(m)) { e.remove(); mercaEl.delete(m); }
+    for (const m of l) { const x = ax(m.x), z = az(m.y); m.yv ??= m.yaw; let d = m.yaw-m.yv; d = Math.atan2(Math.sin(d),Math.cos(d)); m.yv += d*.12; figura(m.k,x,z,m.yv,m.paso,m.para ? 0 : .55,m.para ? -2.3+Math.sin(t*8)*.3 : undefined,1.6);
+      let e = mercaEl.get(m); if (!e || !e.isConnected) { e = document.createElement('div'); e.className = 'bicho mer'; e.innerHTML = '<em></em>'; e.firstChild.textContent = m.n; D.rotulos.append(e); mercaEl.set(m,e); } const [a,b,c] = aPantalla(x,4.6,z), v = c < 1 && a > -60 && a < W0+60 && b > 0 && b < H0-bajo0; e.style.display = v ? '' : 'none'; if (v) e.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px) translate(-50%,-100%)`; }
+  }
   function salvajes(fieras,dt,t) {
     for (const k in FM) FM[k].count = 0; const vivos = new Set();
     for (const f of fieras) { const T_ = D.FIERA[f.t], x = ax(f.x), z = az(f.y); if (f.listo) continue; f.yv = f.yv ?? f.yaw; let d = f.yaw-f.yv; d = Math.atan2(Math.sin(d),Math.cos(d)); f.yv += d*Math.min(1,dt*9); f.ps = (f.ps||0)+Math.min(12,f.andar||0)*dt*2.2; const mu = !!f.fin, s = (1+(f.n-1)*.03)*(f.luz > 0 ? 1.12 : 1), tb = FM[f.t] || BICHO.ciervo; poner(tb,x+(f.pega > 0 ? Math.sin(f.yv)*.9 : 0),mu ? .5 : Math.abs(Math.sin(f.ps))*.16,z+(f.pega > 0 ? Math.cos(f.yv)*.9 : 0),mu ? 0 : Math.sin(f.ps*2)*.07-(f.pega > 0 ? .25 : 0),f.yv,mu ? 1.5 : 0,s);
@@ -92,7 +98,7 @@ window.Mapa3D = function (lienzo, D) {
     [B(10,8,6),muro,[0,4,-5]],...almena(-4.4,4.6,-2.2,8),[B(6,3.5,4),muro2,[0,9.5,-5.5]],[K(4.4,3.6,4),'#a5332a',[0,13,-5.5],[0,Math.PI/4,0]],[C(.12,.12,4,5),'#4b3322',[0,16,-5.5]],[B(2.8,1.6,.1),'#b52f27',[1.5,17,-5.5]],[B(2.2,3.4,.3),'#3b2a20',[0,1.7,-1.95]],[B(.9,1.6,.3),'#3b2a20',[-3,5.2,-1.95]],[B(.9,1.6,.3),'#3b2a20',[3,5.2,-1.95]],[B(21,.12,18),'#b59a6a',[0,.06,.5]]]),mat); castillo.castShadow = castillo.receiveShadow = true; castillo.visible = false; esc.add(castillo);
 
   /* ----- Figuras animadas ----- */
-  const P = {}, gente = [['aldeano',7,1.45],['aldeana',7,1.45],['heroe',1,1.72],['guardia',40,1.5],['bandido',60,1.5]]; for (const [k,n] of gente) { const f = FORMAS[k]; P[k] = {n:0,c:n,a:f.ancho,cuerpo:tanda(f.cuerpo,n),pierna:tanda(f.pierna,n*2),brazoD:tanda(f.brazoD,n),brazoV:n === 1 ? tanda(f.brazoV,1) : null,brazoI:tanda(f.brazoI,n)}; }
+  const P = {}, gente = [['aldeano',7,1.45],['aldeana',7,1.45],['buhonero',2,1.5],['armero',2,1.5],['boticaria',2,1.5],['heroe',1,1.72],['guardia',40,1.5],['bandido',60,1.5]]; for (const [k,n] of gente) { const f = FORMAS[k]; P[k] = {n:0,c:n,a:f.ancho,cuerpo:tanda(f.cuerpo,n),pierna:tanda(f.pierna,n*2),brazoD:tanda(f.brazoD,n),brazoV:n === 1 ? tanda(f.brazoV,1) : null,brazoI:tanda(f.brazoI,n)}; }
   let puesto = null;
   function figura(k,x,z,yaw,paso,marcha,brazo,s,con) {
     const p = P[k]; if (p.n >= p.c) return; const i = p.n++, w = Math.sin(paso)*.85*marcha; comp(mb,x,Math.abs(Math.cos(paso))*.1*marcha*s,z,0,yaw,0,s);
@@ -146,7 +152,7 @@ window.Mapa3D = function (lienzo, D) {
   const aPantalla = (x,y,z) => { v1.set(x,y,z).project(cam); return [(v1.x+1)*W0/2,(1-v1.y)*H0/2,v1.z]; };
   const enSuelo = (sx,sy) => { rayo.setFromCamera({x:sx/W0*2-1,y:1-sy/H0*2},cam); return rayo.ray.intersectPlane(piso,new T.Vector3()); };
 
-  function cuadro({pos,ruta,junta,guia,fieras,golpe,foco,traje,dt,t,W,H,bajo,dpr}) {
+  function cuadro({pos,ruta,junta,guia,fieras,mercas = [],golpe,foco,traje,dt,t,W,H,bajo,dpr}) {
     if (dt < .09 && ++cuenta > 90 && calidad > 0) { medio = medio*.96+dt*40; if (medio > 40) { calidad--; cuenta = 0; medio = 16; if (!calidad) { sol.castShadow = false; } W0 = 0; } }
     const q = calidad > 1 ? Math.min(2,dpr) : Math.min(1.1,dpr); if (W !== W0 || H !== H0 || q !== q0 || bajo !== bajo0) { W0 = W; H0 = H; q0 = q; bajo0 = bajo; ren.setPixelRatio(q); ren.setSize(W,H,false); cam.aspect = W/H; cam.setViewOffset(W,H,0,bajo/2,W,H); cam.updateProjectionMatrix(); }
     const [X,Y] = D.aM(pos); if (!O || Math.hypot(X-O[0],Y-O[1]) > 2500) { for (const [,e] of teselas) { esc.remove(e.m); e.m.geometry.dispose(); e.m.material.map.dispose(); e.m.material.dispose(); } teselas.clear(); O = [Math.round(X),Math.round(Y)]; h.x = ax(X); h.z = az(Y); cambio = true; }
@@ -161,7 +167,7 @@ window.Mapa3D = function (lienzo, D) {
     suelo(x0-4,x1+4,z0-4,z1+4); const alc = Math.min(150,Math.hypot(Math.max(x1-cx,cx-x0),cz-z0)+12); if (cambio || !plantas || Math.hypot(X-plantas[0],Y-plantas[1]) > 9 || Math.abs(alc-plantas[2]) > 12) poblar(X,Y,alc);
     for (const k in P) P[k].n = 0; for (const k in util) util[k].count = 0; P.heroe.brazoV.count = 0; if (traje.k !== puesto) { puesto = traje.k; const f = vestir(traje.q); for (const g of ['cuerpo','pierna','brazoD','brazoI','brazoV']) { P.heroe[g].geometry.dispose(); P.heroe[g].geometry = f[g]; } } { const con = !junta ? undefined : junta.f === 'tala' && D.herr('hacha') ? 'hacha' : junta.f === 'mineria' && D.herr('pico') ? 'pico' : junta.f === 'desuello' && D.herr('cuchillo') ? 'cuchillo' : 'mano', fu = junta && (junta.f === 'tala' || junta.f === 'mineria'); if (golpe > 0) { const c = fieras.filter(f => !f.fin).sort((a,b) => Math.hypot(a.x-X,a.y-Y)-Math.hypot(b.x-X,b.y-Y))[0]; if (c) h.quiere = Math.atan2(ax(c.x)-x,az(c.y)-z); } figura('heroe',x,z,h.yaw+(golpe > .27 ? t*22 : 0),h.paso,h.marcha,golpe > 0 ? (golpe > .27 ? -1.5 : -2.6+(1-golpe/.26)*2.4) : junta ? (fu ? -1.5+Math.sin(t*13.900)*1 : -.9+Math.sin(t*9)*.35) : undefined,1.72,con); }
     for (const c of campos) for (let i = 0; i < c.n; i++) { const guardia = c.k === 'guardia', a = i/c.n*6.283+(guardia ? t*.16 : Math.sin(t*.3+i*2)*.12), rr = c.r*(guardia ? 1 : .8+azar(i,c.n,9)*.7), gx = c.x+Math.cos(a)*rr, gz = c.z+Math.sin(a)*rr; figura(c.k,gx,gz,guardia ? -a : Math.atan2(c.x-gx,c.z-gz),t*5+i*2,guardia ? .5 : .06,undefined,1.5); }
-    vivir(X,Y,dt,t); salvajes(fieras,dt,t);
+    vivir(X,Y,dt,t); salvajes(fieras,dt,t); ambulantes(mercas,t);
     { const n = brillos.length; aro.count = 0; for (let i = 0; i < n; i++) { const [a,b,c,k,g,s] = brillos[i], pu = 1+Math.sin(t*3+i)*.18; comp(m4,a,b+Math.sin(t*2+i)*.22,c,0,t*1.6+i,0,(g ? 1.45+g*.35 : .8)*pu); brillo.setMatrixAt(i,m4); brillo.setColorAt(i,g ? RAR[g] : BR[k]); if (g && aro.count < 80) { comp(m4,a,.12,c,0,0,0,s*(1+Math.sin(t*2.5+i)*.07)); aro.setMatrixAt(aro.count,m4); aro.setColorAt(aro.count++,RAR[g]); } } brillo.count = n; for (const i of [brillo,aro]) { i.instanceMatrix.needsUpdate = true; if (i.instanceColor) i.instanceColor.needsUpdate = true; } }
     if (ondaT > 0) { ondaT -= dt; const k = 1-ondaT/.4, r = 2+k*5.5; ondaM.visible = ondaT > 0; ondaM.position.set(x,.9,z); ondaM.scale.set(r,1,r); ondaM.material.opacity = 1-k; }
     for (const k in P) { const p = P[k]; for (const [m,n] of [[p.cuerpo,p.n],[p.pierna,p.n*2],[p.brazoD,p.n],[p.brazoI,p.n]]) { m.count = n; m.instanceMatrix.needsUpdate = true; } }

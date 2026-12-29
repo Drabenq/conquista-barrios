@@ -39,13 +39,14 @@ window.Piezas3D = function () {
   };
   /* Arma la figura del héroe según lo que lleva puesto: q = {ranura:{f:taller, t:material 0-3, r:calidad 0-3}} */
   const TELA = {herreria:['#8c7258','#8b959a','#c3ced0','#eef1f2'], peleteria:['#a87b4e','#80502c','#553a28','#2f5342'], sastreria:['#bfab80','#6d95bd','#7c4fa8','#a82a48']}, OSC = {herreria:['#5f4a36','#5d666b','#7f8b8f','#b58a34'], peleteria:['#7a5432','#57341b','#33231a','#1d3429'], sastreria:['#96825a','#486f95','#54337a','#741a30']}, BRI = [null,'#4aa3ff','#b56cff','#ffb52e'];
-  function vestir(q) {
+  function vestir(q, sola) { // con 'sola' devuelve nada más que esa pieza, para el inventario
     const c = k => q[k] && TELA[q[k].f][q[k].t], d = k => q[k] && OSC[q[k].f][q[k].t], b = k => q[k] && BRI[q[k].r], x = [], pe = q.pecho, ca = q.cabeza, ar = q.arma;
     if (!pe) x.push([B(.22,.2,.03),'#7d6a45',[.14,.84,.21],[0,0,.15]],[B(.18,.22,.03),'#c2ad7e',[-.15,1.06,.21],[0,0,-.1]]);
     else if (pe.f === 'herreria') { x.push([B(.5,.4,.08),c('pecho'),[0,1,.21]],[B(.28,.2,.34),d('pecho'),[-.42,1.2,0],[0,0,.25]],[B(.28,.2,.34),d('pecho'),[.42,1.2,0],[0,0,-.25]]); if (pe.t > 1) x.push([B(.62,1,.07),pe.t === 3 ? '#8f1f1a' : '#3d5a78',[0,.76,-.3],[.18,0,0]]); }
     else if (pe.f === 'peleteria') { x.push([B(.1,.72,.43),d('pecho'),[0,.92,.01],[0,0,.5]],[B(.7,.13,.46),d('pecho'),[0,1.18,0]]); if (pe.t > 1) x.push([E(.2),'#8f8576',[-.3,1.24,-.1]],[E(.2),'#8f8576',[.3,1.24,-.1]],[B(.5,.6,.08),d('pecho'),[0,.95,-.28],[.12,0,0]]); }
     else { x.push([C(.36,.56,.66,8),c('pecho'),[0,.42,0]],[B(.16,.86,.05),d('pecho'),[0,.72,.32],[-.2,0,0]],[B(.68,.1,.45),d('pecho'),[0,1.2,0]]); if (pe.t > 1) x.push([C(.3,.42,.16,8),d('pecho'),[0,1.24,0]]); }
     if (b('pecho')) x.push([E(.1),b('pecho'),[0,1.08,.28]],[B(.67,.05,.46),b('pecho'),[0,.75,0]]);
+    const np = x.length;
     if (!ca) x.push([B(.5,.2,.48),'#5a3a22',[0,1.68,0]],[B(.48,.26,.14),'#5a3a22',[0,1.52,-.22]]);
     else if (ca.f === 'herreria') { if (ca.t) x.push(...casco(c('cabeza'))); else x.push([C(.28,.33,.22,8),c('cabeza'),[0,1.66,0]],[B(.09,.24,.05),d('cabeza'),[0,1.52,.24]]); if (ca.t === 3) x.push([C(.33,.33,.09,8),'#e6b83a',[0,1.72,0]],[B(.1,.36,.5),'#e2402f',[0,2,-.1],[.35,0,0]]); }
     else if (ca.f === 'peleteria') x.push([K(.38,.72,7),c('cabeza'),[0,1.7,-.05]],[B(.46,.18,.45),d('cabeza'),[0,1.32,.01]]);
@@ -55,6 +56,14 @@ window.Piezas3D = function () {
     if (ar?.f === 'herreria') { arma = [...espada(.9+ar.t*.14,['#a8906f','#b9c2c3','#eaf1f0','#ffffff'][ar.t]),...(hoja ? [hoja] : [])]; otra = [[B(.1,.5+ar.t*.07,.46),d('arma'),[-.13,-.3,.08]],[B(.12,.16,.16),ar.t === 3 ? '#e6b83a' : c('arma'),[-.14,-.3,.08]]]; }
     else if (ar?.f === 'peleteria') { const g = [[K(.08,.5+ar.t*.08,4),['#e8dfc6','#b9c2c3','#eaf1f0','#ffffff'][ar.t],[0,-.5,.42],[1.57,0,0]],[B(.2,.07,.07),d('arma'),[0,-.5,.14]],...(br ? [[E(.07),br,[0,-.5,.06]]] : [])]; arma = g; otra = g; }
     else if (ar) arma = [[C(.045,.055,1.9,6),'#7a5430',[0,-.42,.3],[1.3,0,0]],[E(.17+ar.t*.02),br||['#9fd08a','#6fc3e8','#b98bff','#ff7a4d'][ar.t],[0,-.17,1.24]],[C(.09,.06,.16,6),d('arma'),[0,-.22,1.08],[1.3,0,0]]];
+    if (sola) {
+      const par = f => [-1,1].flatMap(f);
+      return unir(sola === 'cabeza' ? x.slice(np) : sola === 'arma' ? (ar.f === 'peleteria' ? par(l => arma.map(([g,co,p,r]) => [g,co,[p[0]+l*.12,p[1],p[2]-l*.07],r])) : arma)
+        : sola === 'pecho' ? [[B(.62,.64,.4),c('pecho'),[0,.9,0]],[B(.66,.12,.44),d('pecho'),[0,.66,0]],...par(l => [[B(.19,.34,.21),pe.f === 'herreria' ? d('pecho') : c('pecho'),[l*.42,.98,0]]]),...x.slice(0,np)]
+        : sola === 'piernas' ? [[B(.56,.16,.32),d('piernas'),[0,.02,0]],...par(l => [[B(.24,.62,.28),c('piernas'),[l*.16,-.32,0]],[B(.2,.14,.06),d('piernas'),[l*.16,-.34,.15]]]),...(b('piernas') ? [[B(.12,.1,.06),b('piernas'),[0,.02,.17]]] : [])]
+        : sola === 'manos' ? par(l => [[B(.2,.2,.24),c('manos'),[l*.2,0,0]],[B(.06,.12,.1),c('manos'),[l*.08,.02,.08]],[B(.25,.16,.28),d('manos'),[l*.2,-.17,0]],...(b('manos') ? [[B(.1,.07,.05),b('manos'),[l*.2,-.17,.15]]] : [])])
+        : par(l => [[B(.22,.34,.24),c('pies'),[l*.17,.16,-.05]],[B(.24,.16,.42),d('pies'),[l*.17,-.05,.04]],...(b('pies') ? [[B(.24,.06,.26),b('pies'),[l*.17,.3,-.05]]] : [])]));
+    }
     return persona({ropa:pe ? c('pecho') : '#a08a5f', manga:pe ? (pe.f === 'herreria' ? d('pecho') : c('pecho')) : piel, pantalon:c('piernas')||'#6b573c', cinto:pe ? d('pecho') : '#6b4a2b', bota:q.pies ? d('pies') : '#c9966e', cana:q.pies && c('pies'), guante:c('manos'), extra:x, arma, otra});
   }
   return {vestir, unir, B, C, K, E, FORMAS, acero, oscuro, cuero};

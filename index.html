@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 2.8</title>
+<title>Conquista de barrios: fase 2.9</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -131,7 +131,23 @@ button:disabled{opacity:.6;cursor:default}
 #dano{position:fixed;inset:0;z-index:830;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px #b01000}#dano.ve{animation:dano .5s}@keyframes dano{0%{opacity:.75}100%{opacity:0}}
 #carga{background:var(--bosque);color:#fff;display:grid;place-items:center;text-align:center;z-index:1800;transition:opacity .5s}#carga.va{opacity:0;pointer-events:none}#carga div{width:min(300px,80vw)}#carga b{font:600 32px/1.1 "Grenze Gotisch",Georgia,serif}#carga p{margin:8px 0 18px;min-height:2.8em}#carga i{display:block;height:6px;border-radius:3px;background:#fff2;overflow:hidden}#carga i span{display:block;height:100%;width:40%;background:#ffd35c;border-radius:3px;animation:va 1.3s ease-in-out infinite alternate}@keyframes va{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
 #hX:empty{display:none}#hX.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}#hX.chips button{min-height:54px;padding:4px;font-size:14px;line-height:1.15;font-weight:500;background:#ffffff1c;color:#fff}#hX.chips .pri{background:var(--rojo);font-weight:700}
-#hX.equipo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}#hX.equipo button{position:relative;display:grid;justify-items:center;gap:1px;padding:10px 4px;min-height:96px;background:#ffffff14;color:#fff;border:2px solid var(--r)}#hX.equipo svg{width:32px;height:32px}#hX.equipo b{font-size:16px;line-height:1.1}#hX.equipo small{font-size:14px;font-weight:500;color:var(--r);filter:brightness(1.35)}#hX.equipo i{position:absolute;top:-7px;right:-4px;background:#ffd35c;color:#1c2722;font-style:normal;font-size:13px;border-radius:8px;padding:0 7px}
+#inv{position:fixed;inset:0;margin:auto;max-width:560px;background:#1d1712 radial-gradient(120% 60% at 50% 18%,#4a3a2a,#1d1712 75%);color:#f3ead6;overflow:auto;padding:6px 12px calc(10px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#inv header{display:flex;align-items:center;justify-content:space-between}#inv h2{font-size:30px}#iX{width:46px;min-height:44px;padding:0;background:none;color:inherit;font-size:28px}
+#iTab{display:flex;border-bottom:2px solid #8a6a3c}#iTab button{flex:1;min-height:42px;padding:0;background:none;color:#cdbd9d;border-radius:8px 8px 0 0;font-size:16px}#iTab [aria-selected=true]{background:#8a6a3c;color:#fff;font-weight:700}
+#invT{position:relative;margin-top:8px}.gri{position:relative;margin:auto;touch-action:none;box-sizing:content-box;border:2px solid #8a6a3c;background:#0f0c09;background-image:linear-gradient(#4b3c2b 1px,transparent 1px),linear-gradient(90deg,#4b3c2b 1px,transparent 1px);background-size:var(--c) var(--c)}
+#inv .it{--r:#d7d9d4;touch-action:none;padding:2px;border-radius:3px;color:var(--r);background:radial-gradient(circle,color-mix(in srgb,var(--r) 34%,#1b1510),color-mix(in srgb,var(--r) 12%,#14100c));box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--r) 75%,#000)}.gri .it{position:absolute;min-height:0}
+#inv .it img,.fant img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 2px #000a)}#inv .it svg,.fant svg{width:70%;height:70%;margin:auto;display:block}#inv .sel{box-shadow:inset 0 0 0 3px #fff!important}#inv .va{opacity:.25}
+.sube{position:absolute;right:4px;bottom:4px;border:6px solid transparent;border-top:0;border-bottom:9px solid #6fdc77;filter:drop-shadow(0 0 1px #000)}.nuevo{position:absolute;left:4px;top:4px;width:9px;height:9px;border-radius:50%;background:#ffd35c;box-shadow:0 0 0 1px #000}
+.fant{position:fixed;left:0;top:0;z-index:9;pointer-events:none;color:var(--r);filter:drop-shadow(0 8px 8px #000b)}.sombra{position:absolute;background:#6fdc7755;box-shadow:inset 0 0 0 2px #6fdc77;pointer-events:none}.sombra.no{background:#e2483d55;box-shadow:inset 0 0 0 2px #e2483d}#inv .apunta{box-shadow:inset 0 0 0 3px #6fdc77!important}
+.muneco{display:flex;justify-content:space-between;height:calc(var(--c)*6 + 4px)}.muneco .col{width:calc(var(--c)*2.200);display:flex;flex-direction:column;gap:5px}.muneco canvas{flex:1;min-width:0;height:100%;touch-action:pan-y}
+#inv .hue{position:relative;flex:2;min-height:0;padding:3px;border-radius:4px}#inv .hue:not(.it){background:#0f0c09b0;box-shadow:inset 0 0 0 1.500px #6d563a;color:#a08a68;display:grid;place-content:center;justify-items:center}.hue:not(.it) svg{width:26px;height:26px}.hue small{font-size:13px;font-weight:500}#inv .h-arma,#inv .h-pecho{flex:3}.hue img{position:absolute;inset:3px;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important}
+.nums{display:flex;justify-content:space-between;padding:5px 2px 6px;text-align:center}.nums b{display:block;font-size:17px;line-height:1.1}.nums span{font-size:13px;color:#cdbd9d}
+#inv .acc{display:flex;gap:6px;margin-top:8px}#inv .acc button{flex:1;min-height:44px;padding:2px 6px;font-size:15px;line-height:1.1;background:#5a4630;color:#fff}#inv .acc .pri{background:var(--rojo)}#inv .acc button:disabled{opacity:.4}
+.pags{display:flex;gap:6px;justify-content:center;margin:5px 0 8px}.pags button{min-height:36px;padding:0 16px;font-size:14px;background:#3a2d20;color:#e6d7b8}.pags [aria-pressed=true]{background:#8a6a3c;color:#fff}
+.lejos{height:calc(var(--c)*6);display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:0 24px;margin-bottom:8px}.lejos svg{width:54px;height:54px;color:#a08a68}.lejos p{margin:0}
+.nota{margin:4px 2px 10px;color:#cdbd9d;font-size:15px}.mats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#inv .mat{position:relative;aspect-ratio:.86;padding:4px 2px;display:grid;justify-items:center;align-content:center;border-radius:5px;background:#0f0c09;box-shadow:inset 0 0 0 1.500px #6d563a;color:#f3ead6;overflow:hidden}.mat svg{width:42px;height:42px}.mat b{font-size:19px;line-height:1.1}.mat span{font-size:13px;font-weight:500;line-height:1.05}.mat i{position:absolute;left:0;bottom:0;height:4px;background:#d9a441}#inv .cero{opacity:.45}
+#ficha{position:absolute;left:0;right:0;z-index:5;background:#14100cf7;border:2px solid var(--r);border-radius:8px;padding:12px 14px;box-shadow:0 8px 24px #000c}#ficha h3{margin:0;font-size:20px;color:color-mix(in srgb,var(--r) 80%,#fff)}#ficha p{margin:4px 0 0;font-size:16px;line-height:1.35}#ficha .cal{color:#cdbd9d;font-size:14px;margin-top:0}.cam{border-top:1px solid #5a4630;padding-top:6px}.cam b{display:inline-block;margin-right:8px}.mas{color:#7fe487}.men{color:#ff8b7f}
+#bMochila{position:relative}#bMochila.nu::after{content:"";position:absolute;top:2px;left:calc(50% + 10px);width:11px;height:11px;border-radius:50%;background:#ffd35c;border:1.500px solid #1c2722}
 #hoja #datos.bolso{grid-template-columns:repeat(4,1fr);gap:8px}.bolso div{background:#ffffff14;border-radius:10px;padding:9px 2px;text-align:center}.bolso svg{width:32px;height:32px;display:block;margin:auto}#datos.bolso b{font-size:19px}#datos.bolso span{font-size:13px;display:block}
 .f2{text-align:center;color:#fff;font-size:12px;line-height:1.1;text-shadow:0 1px 3px #000,0 0 4px #000}.f2 b{display:block}.f2 svg{display:block;margin:auto}.f2 i{display:block;width:40px;height:4px;margin:auto;background:#000a}.f2 u{display:block;height:100%;background:#e24a36}
 #rotulos em{font-style:normal}
@@ -173,7 +189,7 @@ button:disabled{opacity:.6;cursor:default}
 <p id="msg" role="status"></p>
 <button id="bZona" class="pri" hidden></button>
 
-<nav id="abajo" hidden><div><button id="bModo" data-ico="viajar"><span>Viajar</span></button><button id="bMision" data-ico="mision"><span>Misiones</span></button><button id="bBase" data-ico="base"><span>Base</span></button><button id="bMochila" data-ico="mochila"><span>Mochila</span></button><button id="bHeroe" data-ico="heroe"><span>Héroe</span></button></div></nav>
+<nav id="abajo" hidden><div><button id="bModo" data-ico="viajar"><span>Viajar</span></button><button id="bMision" data-ico="mision"><span>Misiones</span></button><button id="bBase" data-ico="base"><span>Base</span></button><button id="bMochila" data-ico="mochila"><span>Inventario</span></button><button id="bHeroe" data-ico="heroe"><span>Héroe</span></button></div></nav>
 
 <div id="carga" class="capa" hidden><div><b>Levantando tus tierras</b><p id="cT">Buscando los caminos de tu barrio…</p><i><span></span></i></div></div>
 
@@ -218,7 +234,10 @@ button:disabled{opacity:.6;cursor:default}
 
 <div id="fondo" class="capa" hidden><div id="hoja" role="dialog" aria-modal="true" aria-labelledby="hT"><button id="bCerrar" aria-label="Cerrar">×</button>
   <h2 id="hT"></h2><p id="hP"></p><div id="datos" hidden></div><div id="hX"></div><div class="ops" id="hO"></div><div class="firma" id="hF" hidden></div>
-</div></div>
+</div>
+<section id="inv" role="dialog" aria-modal="true" aria-labelledby="iT" hidden><header><h2 id="iT">Inventario</h2><button id="iX" aria-label="Cerrar">×</button></header>
+  <div id="iTab" role="tablist"><button role="tab" data-t="yo">Equipo</button><button role="tab" data-t="baul">Baúl</button><button role="tab" data-t="mat">Materiales</button></div>
+  <div id="invT"><div id="iA"></div><div id="iB"></div><div id="ficha" hidden></div></div></section></div>
 
 <template id="tFirma">
 <div class="emp-firma">
@@ -964,8 +983,9 @@ function figuras(){ for(const k in DIBUJO) if(!FIG[k]){ const [,,w,h]=DIBUJO[k].
 /* Three.js se baja recién cuando hace falta; si no se puede, el combate sigue en 2D */
 let tres=null, m3=null, bajando=null, alejado=false, ver3=false, antes3=0;
 const en2D = () => { try{ return localStorage.getItem('conquista-2d')==='1'; }catch(e){ return false; } };
-const guion = u => new Promise((si,no)=>{ const e=document.createElement('script'); e.src=u; e.onload=si; e.onerror=no; document.head.append(e); });
-function cargar3D(){ return bajando ??= guion('https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js').then(()=>Promise.all(['piezas3d.js?v=9','combate3d.js?v=9','mapa3d.js?v=9'].map(guion))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,enDisputa,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,FIERA,herr,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
+const guiones={}, URL3='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', PIEZAS='piezas3d.js?v=10';
+const guion = u => guiones[u] ??= new Promise((si,no)=>{ const e=document.createElement('script'); e.src=u; e.onload=si; e.onerror=x=>{ delete guiones[u]; no(x); }; document.head.append(e); });
+function cargar3D(){ return bajando ??= guion(URL3).then(()=>Promise.all([PIEZAS,'combate3d.js?v=10','mapa3d.js?v=10'].map(guion))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,enDisputa,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,FIERA,herr,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
 /* Elige entre mapa 3D (a pie y de cerca) y mapa plano */
 function vista(){
   const v=!!(m3&&mundo&&S&&S.modo==='pie'&&!alejado&&!en2D()); $('m3d').hidden=$('osm').hidden=!v; $('palanca').hidden=v||!S||S.modo==='viaje'; if(!v) $('rotulos').replaceChildren();
@@ -973,6 +993,7 @@ function vista(){
 }
 let fallas3=0;
 function mostrar3(t){
+  if(!$('inv').hidden) return;
   const quieto=!ruta.length&&!empuje&&!junta&&!teclas.size&&!fieras.some(f=>f.andar>1||f.enojo>0); if(quieto&&t-antes3<30) return; const dt=Math.min(.1,(t-antes3)/1000); antes3=t;
   try { m3.cuadro({pos:S.pos, ruta, junta, guia:guiaP, fieras, golpe:golpeT, foco, traje:traje(), vida:S.vida??1, dt, t:t/1000, W:innerWidth, H:innerHeight, bajo:$('abajo').offsetHeight, dpr:devicePixelRatio||1}); } catch(e){ console.warn(e); if(++fallas3>20){ m3=null; vista(); } }
 }
@@ -1087,7 +1108,7 @@ const precio = c => Object.entries(c).map(([k,n])=>n+' '+(k==='comida'?'comida':
 /* ===== Progresión: base por etapas, herramientas y profesiones ===== */
 const BASES = [null,
   {n:'Fogata',   c:{madera:5}, d:'Descansás y cocinás. Fabricás herramientas de piedra', cap:40},
-  {n:'Choza',    c:{madera:25,piedra:8,cuero:4}, d:'Abre los talleres: armas y ropa. Entra más del doble en la mochila', cap:100},
+  {n:'Choza',    c:{madera:25,piedra:8,cuero:4}, d:'Abre los talleres: armas y ropa. Entra más del doble de cada material', cap:100},
   {n:'Casa',     c:{madera:70,piedra:40,cuero:15,lino:10}, niv:4, d:'Entrenás guardias y fabricás cosas de hierro y cuero curtido', cap:250},
   {n:'Fuerte',   c:{madera:180,piedra:140,hierro:40}, niv:7, zon:3, d:'Entrenás caballeros', cap:500},
   {n:'Castillo', c:{madera:350,piedra:350,hierro:120,gema:5}, niv:10, zon:8, plaza:1, d:'La sede de tu reino', cap:2000}];
@@ -1105,7 +1126,7 @@ function practicar(k,x){ S.ofi??={}; const o=S.ofi[k]??={n:1,x:0}; if(o.n>=topeO
 function traba_(o){
   const f=OFICIO_DE[o.rec], r=o.gr||0, need=r===2?15:r===1?5:1, h=OFICIO[f][2];
   if (o.rec==='hierro'&&!herr('pico')) return 'Necesitás un pico'; if (r&&h&&!herr(h)) return 'Necesitás '+(h==='hacha'?'un hacha':'un pico');
-  if (ofi(f).n<need) return 'Necesitás '+OFICIO[f][0]+' '+need; if (tengo(o.rec)>=topeR(o.rec)) return 'Mochila llena: mejorá tu base'; return '';
+  if (ofi(f).n<need) return 'Necesitás '+OFICIO[f][0]+' '+need; if (tengo(o.rec)>=topeR(o.rec)) return 'No te entra más: mejorá tu base'; return '';
 }
 const demora = (f,r=0) => { const h=OFICIO[f][2], k=h?[1.75,1,.62][herr(h)]:1.1; return R.tiempoJuntar*k*(1+r*.7)*(1-Math.min(.35,ofi(f).n*.012)); };
 function ganarXp(x){ S.nivel??=1; S.xp=(S.xp||0)+x; let s=0; while(S.xp>=xpPara(S.nivel)){ S.xp-=xpPara(S.nivel); S.nivel++; s++; } if(s){ son('nivel'); S.vida=heroeStats().vida; const h=HAB.filter(h=>h[2]===S.nivel).map(h=>h[0]); anunciar('¡Nivel '+S.nivel+'!',h.length?'Nueva habilidad: '+h[0]:'Más vida y más daño'); } }
@@ -1143,13 +1164,6 @@ function migrarRopa(){ // equipo de fases anteriores
   S.equipo??={}; S.ropa??=[]; if(!S.v28){ S.v28=1; S.meta=Math.min(S.meta||0,9); }
 }
 function vestido(){ S.vida=Math.min(S.vida??1e9,heroeStats().vida); icono(); m3?.sucio(); guardar(); }
-function equipar(o){ const a=S.equipo[o.k]; S.ropa=S.ropa.filter(x=>x!==o); if(a) S.ropa.push(a); S.equipo[o.k]=o; son('juntar'); vestido(); }
-function desarmar(o){ S.ropa=S.ropa.filter(x=>x!==o); const m=TALLER[o.f].mat, n=Math.ceil(RANURA[o.k][2]*[2,5,10,18][o.t]*(1+o.r*.5)); S.bolsa[m]=tengo(m)+n; if(o.r===3) S.bolsa.gema=tengo('gema')+1; bolsa(); return n+' de '+RECURSOS[m].toLowerCase(); }
-/* Una prenda nueva: si el lugar está vacío se pone sola; si no, va a la ropa guardada */
-function recibir(o){
-  if(!S.equipo[o.k]){ S.equipo[o.k]=o; vestido(); return 'Te la pusiste'; } S.ropa.push(o); const mejor=o.v>S.equipo[o.k].v;
-  if(S.ropa.length>24){ const p=S.ropa.filter(x=>x!==o).sort((a,b)=>a.v*(1+a.r)-b.v*(1+b.r))[0]; desarmar(p); } guardar(); return mejor?'Es mejor que la que usás. Está en Héroe':'Guardada en Héroe';
-}
 function botinRopa(f, suerte=0){ const h=Math.random()-f*.005-suerte, r=h<.02?3:h<.12?2:h<.4?1:0, t=f<7?0:f<13?1:f<21?2:3, e=l=>l[Math.floor(Math.random()*l.length)]; return hacerItem(e(Object.keys(TALLER)),e(Object.keys(RANURA)),t,r); }
 
 /* ----- Recetas ----- */
@@ -1161,7 +1175,7 @@ const puedeR = (f,t) => ofi(f).n>=NIV_R[t]&&nBase()>=BASE_R[t];
 function fabricar(f,k,t){
   const c=costoR(f,k,t); if(faltaR(c).length||!puedeR(f,t)||!cerca_(20)) return; for(const q in c) S.bolsa[q]-=c[q];
   const b=Math.max(0,ofi(f).n-NIV_R[t])*.01, h=Math.random(), o=hacerItem(f,k,t,h<.005+b*.1?3:h<.04+b*.5?2:h<.2+b?1:0); contar('prenda'); son(f==='herreria'?'hacha':'pocion'); const donde=recibir(o); practicar(f,XP_R[t]); ganarXp(5+t*5); bolsa(); cambio(); objetivo();
-  hoja((o.r>1?'¡Obra maestra! ':'')+nomItem(o),'Calidad '+calidad(o)+'.\n'+dichoA(o)+'.\n'+donde+'.',[...(S.equipo[o.k]!==o?[['Ponérmela','pri',()=>{ equipar(o); oficio_(f,t); },false,compara(o),RANURA[o.k][1]]]:[]),['Seguir fabricando',S.equipo[o.k]!==o?'sec':'pri',()=>oficio_(f,t)]]); $('hT').style.color=RAREZA[o.r][1];
+  hoja((o.r>1?'¡Obra maestra! ':'')+nomItem(o),'Calidad '+calidad(o)+'.\n'+dichoA(o)+'.\n'+donde+'.',[...(deQuien(o)?[['Ponérmela','pri',()=>{ equipar(o); oficio_(f,t); },false,compara(o),RANURA[o.k][1]]]:[]),['Seguir fabricando',deQuien(o)?'sec':'pri',()=>oficio_(f,t)]]); $('hT').style.color=RAREZA[o.r][1];
 }
 function talleres(){
   hoja('Talleres',nBase()<2?'Se habilitan con la choza.':S.ofp?'Tu oficio principal es '+TALLER[S.ofp].n.toLowerCase()+'.':'Elegí uno como principal: llega a nivel 50. Los otros dos, a 25.',Object.entries(TALLER).map(([f,T])=>[T.n+' '+ofi(f).n,S.ofp===f?'pri':'sec',()=>oficio_(f),nBase()<2,T.d,T.ic]));
@@ -1175,26 +1189,120 @@ function oficio_(f,t){
     ['Ver los otros talleres','lin',talleres]]);
   const x=$('hX'); x.className='chips'; x.innerHTML=T.de.map((d,i)=>`<button class="${i===t?'pri':''}">${puedeR(f,i)?'':'Nivel '+NIV_R[i]+'<br>'}${d.replace(/^de(l)? /,'')}</button>`).join(''); [...x.children].forEach((b,i)=>b.onclick=()=>{ son('clic'); oficio_(f,i); });
 }
-/* ----- Ropa del personaje ----- */
-function compara(o){ const a=S.equipo[o.k]; if(!a) return 'No usás nada ahí'; const p=aporte(o),q=aporte(a), l=Object.keys(TXT).map(k=>[k,(p[k]||0)-(q[k]||0)]).filter(e=>Math.abs(e[1])>=.1); return l.length?l.map(([k,d])=>(d>0?'+':'−')+String(Math.round(Math.abs(d)*10)/10).replace('.',',')+TXT[k][0]+' '+TXT[k][1]).join(' · '):'Igual a la que usás'; }
-function ranura(k){
-  const a=S.equipo[k], l=S.ropa.filter(o=>o.k===k).sort((x,y)=>y.v-x.v); hoja(RANURA[k][0],a?'Usás '+nomItem(a)+' ('+calidad(a)+').\n'+dichoA(a)+'.':RANURA[k][3]+'. Fabricá algo en Talleres o ganalo en los campamentos.',[
-    ...l.map(o=>[nomItem(o)+' ('+calidad(o)+')','sec',()=>prenda(o),false,compara(o),RANURA[k][1],RAREZA[o.r][1]]), ['Fabricar una mejor',l.length?'lin':'pri',()=>nBase()<2?seguir('base'):S.ofp?oficio_(S.ofp):talleres(),false,nBase()<2?'Primero necesitás una choza':'Abre los talleres','yunque'],['Volver','lin',heroe]]);
+/* ===== Inventario: grilla con piezas de distinto tamaño, baúl en la base y materiales aparte ===== */
+const TAM={arma:[1,3],cabeza:[2,2],pecho:[2,3],piernas:[2,2],manos:[2,2],pies:[2,2]}, GW=8, GH=6, HOJAS=3;
+const libreEn=(l,o,x,y,p=0,sin=[])=>{ const [w,h]=TAM[o.k]; return x>=0&&y>=0&&x+w<=GW&&y+h<=GH&&!l.some(q=>q!==o&&!sin.includes(q)&&(q.p||0)===p&&x<q.x+TAM[q.k][0]&&q.x<x+w&&y<q.y+TAM[q.k][1]&&q.y<y+h); };
+function ubicar(l,o,ps=1){ for(let p=0;p<ps;p++) for(let y=0;y<GH;y++) for(let x=0;x<GW;x++) if(libreEn(l,o,x,y,p)){ o.x=x; o.y=y; o.p=p; return true; } return false; }
+function ordenar(l,ps=1){
+  const antes=l.map(o=>[o,o.x,o.y,o.p]), or=Object.keys(RANURA), s=[...l].sort((a,b)=>TAM[b.k][1]-TAM[a.k][1]||TAM[b.k][0]-TAM[a.k][0]||or.indexOf(a.k)-or.indexOf(b.k)||b.r-a.r||b.v-a.v);
+  for(const o of l) o.x=-99; if(s.every(o=>ubicar(l,o,ps))) return true; for(const [o,x,y,p] of antes) Object.assign(o,{x,y,p}); return false;
 }
-function prenda(o){ hoja(nomItem(o),'Calidad '+calidad(o)+'.\n'+dichoA(o)+'.',[['Ponérmela','pri',()=>{ equipar(o); ranura(o.k); },false,compara(o),RANURA[o.k][1]],['Desarmar','lin',()=>{ const g=desarmar(o); son('hacha'); guardar(); decir('Recuperaste '+g+'.'); ranura(o.k); },false,'Recuperás parte del material','borrar']]); $('hT').style.color=RAREZA[o.r][1]; }
+/* Suma una pieza a la lista; si no hay hueco, prueba reacomodando todo */
+function entra(l,o,ps=1){ if(ubicar(l,o,ps)){ l.push(o); return true; } o.x=-99; l.push(o); if(ordenar(l,ps)) return true; l.pop(); return false; }
+const deQuien = o => S.ropa.includes(o)?S.ropa:S.baul.includes(o)?S.baul:null;
+const saca = o => { const l=deQuien(o); if(l) l.splice(l.indexOf(o),1); return l; };
+function migrarInv(){ if(S.baul) return; const l=(S.ropa||[]).sort((a,b)=>b.v*(1+b.r)-a.v*(1+a.r)); S.ropa=[]; S.baul=[]; for(const o of l) if(!entra(S.ropa,o)) entra(S.baul,o,HOJAS); }
+/* La pieza que se saca ocupa el hueco que deja la nueva: miden lo mismo */
+function equipar(o){ const a=S.equipo[o.k], l=saca(o); if(a&&l){ a.x=o.x; a.y=o.y; a.p=o.p; l.push(a); } delete o.nu; S.equipo[o.k]=o; son('juntar'); vestido(); }
+function quitar(k,x,y){ const o=S.equipo[k]; if(x!==undefined&&libreEn(S.ropa,o,x,y)){ o.x=x; o.y=y; o.p=0; S.ropa.push(o); } else if(!entra(S.ropa,o)){ decir('No hay lugar en el inventario.'); return false; } delete S.equipo[k]; son('juntar'); vestido(); return true; }
+function desarmar(o){ saca(o); const m=TALLER[o.f].mat, n=Math.ceil(RANURA[o.k][2]*[2,5,10,18][o.t]*(1+o.r*.5)); S.bolsa[m]=tengo(m)+n; if(o.r===3) S.bolsa.gema=tengo('gema')+1; bolsa(); return n+' de '+RECURSOS[m].toLowerCase(); }
+const avisoInv = () => $('bMochila').classList.toggle('nu',!!S?.ropa?.some(o=>o.nu));
+/* Una prenda nueva: si el lugar está vacío se pone sola; si no, va a la grilla */
+function recibir(o){
+  if(!S.equipo[o.k]){ S.equipo[o.k]=o; vestido(); return 'Te la pusiste'; } const mejor=o.v>S.equipo[o.k].v; o.nu=1; let extra='';
+  if(!entra(S.ropa,o)){ if(cerca_(20)&&entra(S.baul,o,HOJAS)){ guardar(); return 'No entraba en el inventario: fue al baúl'; }
+    for(let i=0;i<9;i++){ const p=[...S.ropa,o].sort((a,b)=>a.v*(1+a.r)-b.v*(1+b.r))[0], g=desarmar(p); if(p===o){ guardar(); return 'No había lugar: la desarmaste y te dio '+g; } extra+='. Para hacerle lugar desarmaste '+nomItem(p); if(entra(S.ropa,o)) break; } }
+  avisoInv(); guardar(); return (mejor?'Es mejor que la que usás. Está en el inventario':'Está en el inventario')+extra;
+}
+const dif = o => { const p=aporte(o), a=S.equipo[o.k], q=a?aporte(a):{}; return Object.keys(TXT).map(k=>[k,(p[k]||0)-(q[k]||0)]).filter(e=>Math.abs(e[1])>=.1); };
+const signo = ([k,d]) => (d>0?'+':'−')+String(Math.round(Math.abs(d)*10)/10).replace('.',',')+TXT[k][0]+' '+TXT[k][1];
+function compara(o){ if(!S.equipo[o.k]) return 'No usás nada ahí'; return dif(o).map(signo).join(' · ')||'Igual a la que usás'; }
 const mejorDe = k => S.ropa.filter(o=>o.k===k&&o.v>(S.equipo[k]?.v||0)).sort((a,b)=>b.v-a.v)[0];
-function guardada(){
-  const peor=S.ropa.filter(o=>S.equipo[o.k]&&o.v<=S.equipo[o.k].v); hoja('Ropa guardada',S.ropa.length?S.ropa.length+' de 24. Si se llena, se desarma sola la peor.':'No tenés nada guardado.',[...S.ropa.slice().sort((a,b)=>b.r-a.r||b.v-a.v).map(o=>[nomItem(o)+' ('+calidad(o)+')','sec',()=>prenda(o),false,compara(o),RANURA[o.k][1],RAREZA[o.r][1]]),
-    ...(Object.keys(RANURA).some(mejorDe)?[['Ponerme lo mejor','pri',()=>{ for(const k in RANURA){ const o=mejorDe(k); if(o) equipar(o); } heroe(); },false,'Elige la pieza con más fuerza en cada lugar','pecho']]:[]),
-    ...(peor.length?[['Desarmar lo que es peor','lin',()=>{ peor.forEach(desarmar); son('hacha'); guardar(); decir('Desarmaste '+peor.length+' prendas.'); heroe(); },false,peor.length+(peor.length>1?' prendas':' prenda')+' con menos fuerza que la que usás','borrar']]:[]),['Volver','lin',heroe]]);
+
+/* ----- Pantalla ----- */
+let arte=null, artePide=null, inv={tab:'yo',pag:0,sel:null}, C_=40, arr=null, giroR=.35, giroT=0;
+const cargarArte = () => artePide ??= (window.THREE?Promise.resolve():guion(URL3)).then(()=>window.Piezas3D||guion(PIEZAS)).then(()=>guion('arte3d.js?v=1')).then(()=>{ arte=Arte3D(); if(!$('inv').hidden) pintarInv(); }).catch(e=>{ console.warn('Sin dibujos',e); artePide=null; });
+const figuraDe = o => { if(arte) try{ return `<img src="${arte.pieza(o,...TAM[o.k])}" alt="" draggable="false">`; }catch(e){ console.warn(e); } return ico(RANURA[o.k][1]); };
+const nombreC = o => nomItem(o)+' ('+calidad(o)+')';
+const casilla = (o,l) => { const [w,h]=TAM[o.k], m=o.v>(S.equipo[o.k]?.v||0); return `<button class="it${inv.sel===o?' sel':''}" data-l="${l}" data-i="${(l==='b'?S.baul:S.ropa).indexOf(o)}" aria-label="${nombreC(o)}" style="--r:${RAREZA[o.r][1]};left:${o.x*C_}px;top:${o.y*C_}px;width:${w*C_}px;height:${h*C_}px">${figuraDe(o)}${m?'<i class="sube"></i>':''}${o.nu?'<i class="nuevo"></i>':''}</button>`; };
+const grilla = (l,items) => `<div class="gri" data-g="${l}" style="width:${GW*C_}px;height:${GH*C_}px">${items.map(o=>casilla(o,l)).join('')}</div>`;
+const hueco = k => { const o=S.equipo[k]; return `<button class="hue h-${k}${o?' it':''}${inv.sel===o&&o?' sel':''}" data-l="e" data-k="${k}" aria-label="${RANURA[k][0]}: ${o?nombreC(o):RANURA[k][3]}" ${o?`style="--r:${RAREZA[o.r][1]}"`:''}>${o?figuraDe(o):ico(RANURA[k][1])+'<small>'+RANURA[k][0]+'</small>'}</button>`; };
+function abrirInv(tab='yo'){ inv={tab,pag:0,sel:null}; $('hoja').hidden=true; $('inv').hidden=false; $('fondo').hidden=false; cargarArte(); pintarInv(); $('iX').focus({preventScroll:true}); if(!giroT) giroT=requestAnimationFrame(girar); }
+function cerrarInv(){ if($('inv').hidden) return; $('inv').hidden=true; $('hoja').hidden=false; soltarArr(); if(S) for(const o of [...S.ropa,...S.baul]) delete o.nu; avisoInv(); }
+function girar(t){ giroT=0; if($('inv').hidden) return; const l=$('retrato'); if(arte&&l&&t-(girar.t||0)>40){ girar.t=t; try{ arte.retrato(l,traje(),giroR+Math.sin(t/1600)*.3); }catch(e){ console.warn(e); arte=null; } } giroT=requestAnimationFrame(girar); }
+const n1_ = v => String(Math.round(v*10)/10).replace('.',',');
+function pintarInv(){
+  if(!S||$('inv').hidden) return; const w=Math.min(innerWidth,560), h=heroeStats(), s=sumaRopa(), en=cerca_(20)&&nBase(); C_=Math.max(34,Math.min(54,Math.floor((w-24)/GW),Math.floor((innerHeight-232)/12))); $('inv').style.setProperty('--c',C_+'px'); $('invT').className='t-'+inv.tab;
+  for(const b of $('iTab').children) b.setAttribute('aria-selected',b.dataset.t===inv.tab);
+  let a='', ab='';
+  if(inv.tab==='mat') a=`<p class="nota">Entran ${topeR('madera')} de cada cosa.${nBase()<5?' Al mejorar tu base entran más.':''}</p><div class="mats">${Object.keys(RECURSOS).map(k=>`<button class="mat${tengo(k)?'':' cero'}${inv.sel===k?' sel':''}" data-m="${k}">${ico(k)}<b>${tengo(k)}</b><span>${RECURSOS[k]}</span><i style="width:${k==='gema'?0:Math.min(100,tengo(k)/topeR(k)*100)}%"></i></button>`).join('')}</div>`;
+  else {
+    if(inv.tab==='baul') a=en?grilla('b',S.baul.filter(o=>(o.p||0)===inv.pag))+`<div class="pags">${[0,1,2].map(i=>`<button data-p="${i}" aria-pressed="${i===inv.pag}">Baúl ${i+1}</button>`).join('')}</div>`:`<div class="lejos">${ico('mochila')}<p>${nBase()?'El baúl está en tu base. Guarda '+(S.baul.length||'ninguna')+(S.baul.length===1?' pieza.':S.baul.length?' piezas.':'.'):'Vas a tener un baúl cuando armes tu primera base.'}</p>${nBase()&&S.modo==='pie'?'<button class="pri" data-a="volver">Volver a la base</button>':''}</div>`;
+    else a=`<div class="muneco"><div class="col">${['arma','manos','pies'].map(hueco).join('')}</div><canvas id="retrato" width="${Math.round((w-24-C_*4.4)*2)}" height="${Math.round(C_*6*2)}" aria-label="${S.nombre}"></canvas><div class="col">${['cabeza','pecho','piernas'].map(hueco).join('')}</div></div><div class="nums">${[[h.vida,'vida'],[Math.round(h.dano),'daño'],[n1_(15+s.crit)+'%','crítico'],['+'+n1_(s.vel)+'%','velocidad'],[(s.prisa?'−':'')+n1_(s.prisa)+'%','espera']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('')}</div>`;
+    const me=Object.keys(RANURA).some(mejorDe), so=sobra().length; ab=grilla('m',S.ropa)+`<div class="acc"><button data-a="orden" ${S.ropa.length?'':'disabled'}>Ordenar</button><button data-a="mejor" class="${me?'pri':''}" ${me?'':'disabled'}>Ponerme lo mejor</button><button data-a="sobra" ${so?'':'disabled'}>Desarmar peores</button></div>`;
+  }
+  $('iA').innerHTML=a; $('iB').innerHTML=ab; ficha();
 }
+/* Peores que lo que usás y que no sean épicas ni legendarias */
+const sobra = () => S.ropa.filter(o=>o.r<2&&S.equipo[o.k]&&o.v<=S.equipo[o.k].v);
+const USO={madera:'Para construir, cocinar y hacer herramientas. Sale de los árboles.',piedra:'Para construir y para la herrería. Sale de las piedras.',hierro:'Para armas y armadura pesada. Hace falta un pico.',trigo:'Para construir y mantener tropas. Crece en los trigales.',hierbas:'Son tus pociones en combate y material de sastrería.',lino:'La tela de la sastrería. También sirve en peletería.',cuero:'Material de peletería. Sale de los animales.',carne:'Cocinala en tu base para curarte.',asado:'Comerla cura la mitad de tu vida.',gema:'Para lo más valioso y para cambiar de oficio principal.'};
+function ficha(){
+  const f=$('ficha'), o=inv.sel; f.hidden=!o; if(!o) return; let h='', ac=[]; f.style.setProperty('--r','#cdbd9d');
+  if(typeof o==='string'&&RECURSOS[o]){ h=`<h3>${RECURSOS[o]}: ${tengo(o)}</h3><p>${USO[o]}</p>`; if(o==='asado') ac=[['comer','Comer','pri',!tengo('asado')||S.vida>=heroeStats().vida]]; }
+  else if(o==='sobra'){ const l=sobra(); h=`<h3>¿Desarmar ${l.length} ${l.length>1?'piezas':'pieza'}?</h3><p>Son las comunes y raras más débiles que las que usás. Recuperás parte del material y no se puede deshacer.</p>`; ac=[['sobraya','Desarmar','pri'],['nada','Cancelar','']]; }
+  else if(typeof o==='string'){ const k=o.slice(1); h=`<h3>${RANURA[k][0]}</h3><p>No tenés nada puesto. Fabricá una pieza o ganala en los campamentos.</p>`; ac=[['fabrica',nBase()<2?'Construir la choza':'Fabricar una','pri']]; }
+  else { const p=S.equipo[o.k]===o, d=dif(o), en=cerca_(20)&&nBase(), b=S.baul.includes(o); f.style.setProperty('--r',RAREZA[o.r][1]);
+    h=`<h3>${nomItem(o)}</h3><p class="cal">${RANURA[o.k][0]} ${calidad(o)}, ${TALLER[o.f].n.toLowerCase()}</p><p>${dichoA(o)}</p>${p?'<p class="cam">La tenés puesta</p>':S.equipo[o.k]?`<p class="cam">Si te la ponés: ${d.length?d.map(e=>`<b class="${e[1]>0?'mas':'men'}">${signo(e)}</b>`).join(' '):'queda igual'}</p>`:''}`;
+    ac=p?[['quitar','Sacármela','']]:[['poner','Ponérmela','pri'],...(b?[['traer','Llevar conmigo','']]:en?[['guarda','Al baúl','']]:[]),['romper','Desarmar','']]; }
+  f.innerHTML=h+(ac.length?`<div class="acc">${ac.map(([a,t,c,no])=>`<button data-a="${a}" class="${c}" ${no?'disabled':''}>${t}</button>`).join('')}</div>`:'');
+  /* La ficha nunca tapa la pieza elegida */
+  const el=$('invT').querySelector('.sel'), m=$('invT').getBoundingClientRect(), r=el?.getBoundingClientRect(), al=f.offsetHeight; let y=$('iB').offsetTop+6; if(r){ const a=r.top-m.top, b=r.bottom-m.top; y=a-al-8>=0?a-al-8:b+8; } f.style.top=Math.max(4,y)+'px';
+}
+const ACC={
+  orden(){ ordenar(S.ropa); son('juntar'); guardar(); }, mejor(){ for(const k in RANURA){ const o=mejorDe(k); if(o) equipar(o); } inv.sel=null; }, sobra(){ inv.sel='sobra'; }, nada(){ inv.sel=null; },
+  sobraya(){ const l=sobra(); l.forEach(desarmar); inv.sel=null; son('hacha'); guardar(); decir('Desarmaste '+l.length+(l.length>1?' piezas.':' pieza.')); },
+  comer(){ comer(); }, fabrica(){ cerrar(); nBase()<2?seguir('base'):S.ofp?oficio_(S.ofp):talleres(); }, volver(){ cerrar(); volver(); abrirInv('baul'); },
+  quitar(){ if(quitar(inv.sel.k)) inv.sel=null; }, poner(){ const o=inv.sel; equipar(o); inv.sel=null; },
+  guarda(){ const o=inv.sel; saca(o); if(!entra(S.baul,o,HOJAS)){ entra(S.ropa,o); decir('El baúl está lleno.'); } else { son('juntar'); decir('Guardada en el baúl '+(o.p+1)+'.'); } inv.sel=null; guardar(); },
+  traer(){ const o=inv.sel; saca(o); if(!entra(S.ropa,o)){ entra(S.baul,o,HOJAS); decir('No hay lugar en el inventario.'); } else son('juntar'); inv.sel=null; guardar(); },
+  romper(){ const o=inv.sel; if(o.r>1&&inv.seguro!==o){ inv.seguro=o; return decir('Es '+calidad(o)+'. Tocá Desarmar de nuevo para confirmar.'); } const g=desarmar(o); inv.sel=null; son('hacha'); guardar(); decir('Recuperaste '+g+'.'); }
+};
+/* ----- Arrastrar ----- */
+const deBoton = b => b.dataset.l==='e'?S.equipo[b.dataset.k]:(b.dataset.l==='b'?S.baul:S.ropa)[+b.dataset.i];
+function destinoArr(){
+  const {o,w,h,x,y}=arr, cx=x+w/2, cy=y+h/2; for(const g of $('invT').querySelectorAll('.gri')){ const r=g.getBoundingClientRect(); if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom) continue; const [tw,th]=TAM[o.k], gx=Math.max(0,Math.min(GW-tw,Math.round((x-r.left)/C_))), gy=Math.max(0,Math.min(GH-th,Math.round((y-r.top)/C_))), l=g.dataset.g==='b'?S.baul:S.ropa, p=g.dataset.g==='b'?inv.pag:0;
+    const tapa=l.filter(q=>q!==o&&(q.p||0)===p&&gx<q.x+TAM[q.k][0]&&q.x<gx+tw&&gy<q.y+TAM[q.k][1]&&q.y<gy+th); return {g,l,p,x:gx,y:gy,tapa,ok:!tapa.length||tapa.length===1&&cambioOk(o,tapa[0],l,gx,gy,p)}; }
+  const m=$('iA').querySelector('.muneco')?.getBoundingClientRect(); if(m&&cx>m.left&&cx<m.right&&cy>m.top&&cy<m.bottom) return {e:$('iA').querySelector('.h-'+o.k),ok:true}; return null;
+}
+/* Cambiar dos de lugar: la que estaba va adonde estaba la otra */
+function cambioOk(o,q,l,x,y,p){ const de=deQuien(o); if(!de) return o.k===q.k; const v={...o}, okq=de===l&&(o.p||0)===p?(()=>{ const g=[o.x,o.y]; o.x=x; o.y=y; const r=libreEn(l,q,g[0],g[1],p); o.x=g[0]; o.y=g[1]; return r; })():libreEn(de,q,o.x,o.y,o.p||0,[o]); return okq; }
+function soltarArr(){ if(!arr) return; arr.f?.remove(); arr.el?.classList.remove('va'); $('invT').querySelectorAll('.sombra').forEach(e=>e.remove()); $('invT').querySelectorAll('.apunta').forEach(e=>e.classList.remove('apunta')); arr=null; }
+function dejar(){
+  const d=destinoArr(), o=arr.o, puesta=S.equipo[o.k]===o; if(!d) return; if(!d.ok) return son('clic');
+  if(d.e){ if(!puesta) equipar(o); return; }
+  if(puesta){ if(d.tapa.length){ equipar(d.tapa[0]); return; } delete S.equipo[o.k]; Object.assign(o,{x:d.x,y:d.y,p:d.p}); d.l.push(o); son('juntar'); return vestido(); }
+  const de=saca(o), q=d.tapa[0]; if(q){ saca(q); Object.assign(q,{x:o.x,y:o.y,p:o.p||0}); de.push(q); } Object.assign(o,{x:d.x,y:d.y,p:d.p}); d.l.push(o); son('juntar'); guardar();
+}
+function iniciarInv(){
+  const z=$('invT'); let gira=null;
+  z.addEventListener('pointerdown',e=>{ if(arr) return; if(e.target.id==='retrato'){ gira=e.clientX; e.target.setPointerCapture(e.pointerId); return; } const b=e.target.closest('.it'); if(!b||e.button) return; const o=deBoton(b); if(!o) return; arr={o,el:b,id:e.pointerId,x0:e.clientX,y0:e.clientY,w:TAM[o.k][0]*C_,h:TAM[o.k][1]*C_,sube:e.pointerType==='touch'?C_*.9:0}; });
+  addEventListener('pointermove',e=>{ if(gira!==null){ giroR+=(e.clientX-gira)*.012; gira=e.clientX; return; } if(!arr||e.pointerId!==arr.id) return;
+    if(!arr.f){ if(Math.hypot(e.clientX-arr.x0,e.clientY-arr.y0)<8) return; inv.sel=null; ficha(); arr.el.classList.remove('sel'); const f=arr.f=document.createElement('div'); f.className='fant'; f.style.cssText=`width:${arr.w}px;height:${arr.h}px;--r:${RAREZA[arr.o.r][1]}`; f.innerHTML=figuraDe(arr.o); $('inv').append(f); arr.el.classList.add('va'); }
+    arr.x=e.clientX-arr.w/2; arr.y=e.clientY-arr.h/2-arr.sube; arr.f.style.transform=`translate(${arr.x}px,${arr.y}px)`;
+    z.querySelectorAll('.sombra').forEach(q=>q.remove()); z.querySelectorAll('.apunta').forEach(q=>q.classList.remove('apunta')); const d=destinoArr(); if(!d) return; if(d.e) return d.e.classList.add('apunta'); const s=document.createElement('div'); s.className='sombra'+(d.ok?'':' no'); s.style.cssText=`left:${d.x*C_}px;top:${d.y*C_}px;width:${arr.w}px;height:${arr.h}px`; d.g.append(s); });
+  const fin=e=>{ gira=null; if(!arr||e.pointerId!==arr.id) return; const movio=!!arr.f; if(movio&&e.type==='pointerup') dejar(); soltarArr(); if(movio){ iniciarInv.t=performance.now(); pintarInv(); } };
+  addEventListener('pointerup',fin); addEventListener('pointercancel',fin);
+  $('inv').addEventListener('click',e=>{ if(performance.now()-(iniciarInv.t||-999)<250) return; const b=e.target.closest('button'); if(!b){ if(inv.sel&&!e.target.closest('#ficha')){ inv.sel=null; pintarInv(); } return; } if(b.id==='iX') return; son('clic');
+    const d=b.dataset; if(d.t) inv={tab:d.t,pag:0,sel:null}; else if(d.p) { inv.pag=+d.p; inv.sel=null; } else if(d.a) { ACC[d.a]?.(); } else if(d.m) inv.sel=inv.sel===d.m?null:d.m; else if(d.l){ const o=deBoton(b)||'_'+d.k; inv.sel=inv.sel===o?null:o; if(o.nu) delete o.nu; } pintarInv(); });
+  $('iX').onclick=cerrar; addEventListener('resize',pintarInv);
+}
+
 function heroe(){
-  const h=heroeStats(), s=sumaRopa(), n1=v=>String(Math.round(v*10)/10).replace('.',','), mej=mejorDe;
+  const h=heroeStats(), s=sumaRopa(), n1=n1_;
   hoja(S.nombre+', nivel '+h.n,'Te faltan '+(xpPara(h.n)-(S.xp||0))+' de experiencia para el próximo nivel.',[
-    ['Ropa guardada','sec',guardada,!S.ropa.length,S.ropa.length?S.ropa.length+(S.ropa.length>1?' prendas':' prenda'):'Lo que ganes o fabriques aparece acá','mochila'],['Talleres','sec',talleres,nBase()<2,nBase()<2?'Se habilitan con la choza':'Herrería, peletería y sastrería','yunque'],
+    ['Inventario','pri',()=>abrirInv(),false,'Tu equipo, lo que juntaste y el baúl','mochila'],['Talleres','sec',talleres,nBase()<2,nBase()<2?'Se habilitan con la choza':'Herrería, peletería y sastrería','yunque'],
     ['Oficios','sec',oficios,false,'Tala, minería, herboristería y desuello','hacha'],['Habilidades','sec',habilidades,false,'Tenés '+HAB.filter(q=>q[2]<=h.n).length+' de '+HAB.length,'espada'],['Ajustes','lin',ajustes,false,'Sonido, gráficos, ayuda y partida','ojo']],true); $('hF').hidden=true;
   $('datos').innerHTML=[[h.vida,'de vida'],[Math.round(h.dano),'de daño'],[n1(15+s.crit)+'%','crítico'],['+'+n1(s.vel)+'%','velocidad'],[(s.prisa?'−':'')+n1(s.prisa)+'%','espera'],[misZonas().length,'zonas']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
-  const x=$('hX'); x.className='equipo'; x.innerHTML=Object.entries(RANURA).map(([k,R_])=>{ const o=S.equipo[k]; return `<button style="--r:${o?RAREZA[o.r][1]:'#ffffff30'}">${ico(R_[1])}<b>${o?TALLER[o.f].nom[k]:R_[0]}</b><small>${o?calidad(o):R_[3]}</small>${mej(k)?'<i>Hay mejor</i>':''}</button>`; }).join(''); [...x.children].forEach((b,i)=>b.onclick=()=>{ son('clic'); ranura(Object.keys(RANURA)[i]); });
 }
 const oficios = () => hoja('Oficios','Suben usándolos.',[...Object.keys(OFICIO).map(k=>{ const o=ofi(k); return [OFICIO[k][0]+' '+o.n,'dato',null,true,'Faltan '+(xpOfi(o.n)-o.x)+' para subir'+(o.n<5?'. En 5, nodos ricos':o.n<15?'. En 15, nodos ancestrales':''),{tala:'hacha',mineria:'pico',herboristeria:'hierbas',desuello:'cuchillo'}[k]]; }),['Volver','lin',heroe]]);
 const habilidades = () => { const n=S.nivel||1; hoja('Habilidades','La ropa ligera las recarga antes.',[...HAB.map(([a,d,l])=>[a,'dato',null,true,n>=l?d:'Se desbloquea en el nivel '+l,'espada']),['Volver','lin',heroe]]); };
@@ -1239,11 +1347,6 @@ function base(){
 }
 function castillo(){ base(); }
 function volver(){ parar(); guiando=null; sigue=true; poner((S.base?.p||S.inicio).slice()); fieras=[]; entrarModo(); guardar(); }
-function mochila(){
-  const l=Object.keys(RECURSOS).filter(k=>tengo(k)>0); hoja('Mochila',l.length?'':'Está vacía. Juntá madera quedándote quieto al lado de un árbol.',[...(tengo('asado')?[['Comer carne asada','pri',comer,(S.vida??1e9)>=heroeStats().vida,'Cura la mitad de tu vida. Te quedan '+tengo('asado'),'asado']]:[])]);
-  if(l.length){ const d=$('datos'); d.className='bolso'; d.hidden=false; d.innerHTML=l.map(k=>`<div>${ico(k)}<b>${tengo(k)}</b><span>${RECURSOS[k]}</span></div>`).join(''); $('hP').hidden=false; $('hP').textContent='Entran '+topeR('madera')+' de cada cosa.'+(nBase()<5?' Mejorando tu base entran más.':''); }
-}
-
 /* ===== Animales salvajes, en el mapa mismo (metros) ===== */
 const FIERA = {
   jabali:{n:'Jabalí',vida:42,dano:6,vel:5.6,ve:7,cada:1.5,xp:6,cuero:2,carne:2,r:1.1},
@@ -1334,7 +1437,7 @@ function objetivo(primera){
 /* A dónde hay que ir para una misión: un punto del mapa o un panel para abrir */
 function destino(g){
   const [x,y]=aM(S.pos), [a,b]=g.split(':');
-  if (a==='rec') { if(tengo(b)>=topeR(b)) return {panel:base,msg:'Tenés la mochila llena de '+RECURSOS[b].toLowerCase()+'. Mejorá tu base o gastala.'}; let m=null; if(b==='hierro'&&!herr('pico')) return destino('pico');
+  if (a==='rec') { if(tengo(b)>=topeR(b)) return {panel:base,msg:'No te entra más '+RECURSOS[b].toLowerCase()+'. Mejorá tu base o gastala.'}; let m=null; if(b==='hierro'&&!herr('pico')) return destino('pico');
     for (const d of [40,140,900]) { let e=d; for(const o of mundo.planta.caja(x-d,y-d,x+d,y+d)) if((b==='gema'?o.gr&&(o.rec==='piedra'||o.rec==='hierro'):o.rec===b)&&!agotado(o)&&!traba_(o)){ const k=Math.hypot(o.x-x,o.y-y); if(k<e&&libre(aLL(o.x,o.y))){ e=k; m=o; } } if(m) return {x:m.x,y:m.y,alto:m.rec==='madera'?14:6,para:2.3+(m.gr||0)*.5,nodo:m}; }
     return {panel:viajar,msg:'No queda '+RECURSOS[b].toLowerCase()+' en tus tierras. Viajá para descubrir más, o esperá unos minutos a que vuelva a crecer.'}; }
   if (a==='fiera') { let m=null,e=1e9; for(const f of fieras) if((b==='*'||f.t===b||f.fin)&&!f.listo){ const k=Math.hypot(f.x-x,f.y-y)-(f.fin?20:0); if(k<e){e=k;m=f;} } if(!m&&nBase()&&guiando){ const l=lugarFiera(30,48); if(l) m=crearFiera(b==='*'?((S.nivel||1)<2?'ciervo':'jabali'):b,...l); } return m?{x:m.x,y:m.y,alto:6,para:m.fin?1.6:.5,movil:m}:null; }
@@ -1488,17 +1591,17 @@ function contexto(){
 
 /* ----- Paneles ----- */
 function hoja(t,p,ops,menu){
-  $('hT').textContent=t; $('hP').textContent=p; $('hP').hidden=!p; $('datos').hidden=$('hF').hidden=!menu; $('hO').replaceChildren(); $('datos').className=''; $('hX').className=''; $('hX').replaceChildren(); $('hT').style.color='';
+  cerrarInv();   $('hT').textContent=t; $('hP').textContent=p; $('hP').hidden=!p; $('datos').hidden=$('hF').hidden=!menu; $('hO').replaceChildren(); $('datos').className=''; $('hX').className=''; $('hX').replaceChildren(); $('hT').style.color='';
   for (const [txt,cl,fn,off,sub,ic,co] of ops){ const b=document.createElement('button'); b.className=cl+(sub||ic?' rica':''); if(sub||ic){ b.innerHTML=(ic?ico(ic):'')+'<span><b></b><small></small></span>'; b.querySelector('b').textContent=txt; b.querySelector('small').textContent=sub||''; } else b.textContent=txt; b.disabled=!!off; if(co) b.style.borderLeft='6px solid '+co; b.onclick=()=>{ son('clic'); cerrar(); fn?.(); }; $('hO').append(b); }
   $('hoja').scrollTop=0; $('fondo').hidden=false; $('hO').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
 }
-const cerrar=()=>$('fondo').hidden=true;
+const cerrar=()=>{ $('fondo').hidden=true; cerrarInv(); }; iniciarInv();
 $('fondo').onclick=e=>{ if(e.target===$('fondo')) cerrar(); }; $('bCerrar').onclick=cerrar;
 addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
 $('bCentrar').onclick=()=>{ sigue=true; mapa.setView(S.pos,mapa.getZoom(),{animate:false}); hud(); };
 const verMapa = () => { son('clic'); sigue=true; alejado=!alejado; vista(); if(!ver3) mapa.setView(S.pos,alejado?17:20,{animate:false}); if(alejado) decir('Mapa: rojo es tuyo, las carpas son bandidos. Tocá el minimapa para volver.',5000); };
 $('mini').onclick=verMapa;
-$('bBase').onclick=()=>{ son('clic'); base(); }; $('bMision').onclick=()=>{ son('clic'); misiones(); }; $('bMochila').onclick=()=>{ son('clic'); mochila(); };
+$('bBase').onclick=()=>{ son('clic'); base(); }; $('bMision').onclick=()=>{ son('clic'); misiones(); }; $('bMochila').onclick=()=>{ son('clic'); abrirInv(); };
 $('bZona').onclick=()=>{ son('clic'); accion?.[3](); };
 $('bHeroe').onclick=$('estado').onclick=()=>{ son('clic'); heroe(); };
 $('obj').onclick=()=>{ son('clic'); if(S.modo==='viaje') return decir($('oT').textContent); if(guiando){ guiando=null; parar(); objetivo(); } else seguir(S.seg??'p'); };
@@ -1528,7 +1631,7 @@ function ajustes(){
 function jugar(){
   $('inicio').hidden=true; for(const i of ['arriba','abajo']) $(i).hidden=false;
   if(S.modo==='pie'&&!en2D()){ const c=$('carga'), t0=Date.now(); c.hidden=false; const q=setInterval(()=>{ $('cT').textContent=!mundo?'Buscando los caminos de tu barrio…':!m3?'Preparando el 3D…':'Plantando los últimos árboles…'; const listo=ver3&&m3.listo(); if(!listo&&Date.now()-t0<22000) return; clearInterval(q); setTimeout(()=>{ c.classList.add('va'); setTimeout(()=>{ c.hidden=true; c.classList.remove('va'); },550); },listo?250:0); },150); }
-  migrarRopa(); S.vida??=heroeStats().vida; recontar(); bolsa(); crearMapa(); objetivo(true); setInterval(rebrotar,20000); setInterval(()=>pasarTiempo(),20000); entrarModo();
+  migrarRopa(); migrarInv(); avisoInv(); S.vida??=heroeStats().vida; recontar(); bolsa(); crearMapa(); objetivo(true); setInterval(rebrotar,20000); setInterval(()=>pasarTiempo(),20000); entrarModo();
   const alto=()=>document.documentElement.style.setProperty('--panel',$('abajo').offsetHeight+'px'); alto(); addEventListener('resize',alto);
   if(S.modo==='viaje') decir('Seguís en el carruaje. Dejá la pantalla prendida.');
   pasarTiempo(true); if(!en2D()) cargar3D();

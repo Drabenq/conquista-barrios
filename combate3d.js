@@ -51,16 +51,40 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     for (const q of c('preso')) if (!q.ab) figura('guardia',q.f ??= {tipo:'guardia',x:q.x,y:q.y},dt,h,{enemigo:1});
   }
 
-  function iniciar({suelo, palos, tipo, color, traje, sala:Z = null}) {
-    sala = Z; movil = null; luces = [];
+  /* ----- El refugio: paredes, muebles y quienes están adentro ----- */
+  let hogar = null, muebles = null; const MU = window.Refugio3D ? window.Refugio3D({B,C,K,E}) : {};
+  function casa(Z, propio) {
+    const {n, lim:L, muros} = Z, x0 = L.x0*U, x1 = L.x1*U, z0 = L.y0*U, z1 = L.y1*U, alto = [0,0,2.9,3.1,3.6,4.6][n], cx = M/2, gap = 1.5;
+    const pared = [[['#b98b56','#6b4a2b','#a87a48']],[['#b98b56','#6b4a2b','#a87a48']],[['#b98b56','#6b4a2b','#a87a48']],[['#e6dcc0','#6b4a2f','#cfc3a2']],[['#8a6238','#5d4024','#7a5430']],[['#a7a297','#77736b','#8f8a80']]][n][0], tramo = 2;
+    const pieza = h => unir(n === 4 ? [-.75,-.25,.25,.75].flatMap((x,i) => [[C(.27,.27,h,7), i%2 ? pared[0] : pared[2], [x,h/2,0]]]).concat([[B(2,.2,.6), pared[1], [0,h*.35,0]]]) : n === 5 ? [[B(1.98,h,.7), pared[0], [0,h/2,0]], [B(2,.08,.74), pared[1], [0,h*.33,0]], [B(2,.08,.74), pared[1], [0,h*.66,0]], [B(2.04,.3,.9), pared[2], [0,h,0]]] : [[B(1.98,h,.36), pared[0], [0,h/2,0]], [B(.24,h+.1,.46), pared[1], [-.95,h/2,0]], [B(2.04,.24,.46), pared[1], [0,h-.1,0]], [B(2.04,.3,.44), pared[1], [0,.15,0]], ...(n === 3 ? [[B(.16,h*.9,.42), pared[1], [.05,h/2,0], [0,0,.6]]] : [])]);
+    const poner_ = (g,l) => { const i = tanda(g,Math.max(1,l.length)); l.forEach((p,j) => { comp(m4,p[0],0,p[1],0,p[2]||0,0); i.setMatrixAt(j,m4); }); i.count = l.length; }, altos = [], bajos = [];
+    const fila = (a,b,f) => { const k = Math.ceil((b-a)/tramo-.02), p = k > 1 ? (b-a-tramo)/(k-1) : 0; for (let i = 0; i < k; i++) f(a+tramo/2+i*p); }; fila(x0-.4,x1+.4,x => altos.push([x,z0-.25,0])); fila(x0-.4,cx-gap,x => bajos.push([x,z1+.3,0])); fila(cx+gap,x1+.4,x => bajos.push([x,z1+.3,0])); fila(z0-.3,z1+.3,z => altos.push([x0-.25,z,X90],[x1+.25,z,X90]));
+    for (const m of muros) fila(m.y0*U-.2,m.y1*U+(m.y1 >= L.y1 ? .3 : 0),z => altos.push([m.x*U,z,X90])); poner_(pieza(alto),altos); poner_(pieza(.55),bajos);
+    const pu = tanda(unir([[B(.3,2.5,.5), pared[1], [-gap+.1,1.25,0]], [B(.3,2.5,.5), pared[1], [gap-.1,1.25,0]], [B(gap*2,.05,2), '#e0c27a', [0,.05,.4]]]),1); comp(m4,cx,0,z1+.3,0,0,0); pu.setMatrixAt(0,m4); pu.count = 1;
+    muebles = {}; for (const k in MU) { muebles[k] = {t:tanda(unir(MU[k].p),12), l:MU[k].l ? tanda(unir(MU[k].l),12,new T.MeshBasicMaterial({vertexColors:true}),false) : null}; }
+    muebles.sel = propio(new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#6fdc77',transparent:true,opacity:.4,depthWrite:false})));
+    luces = [0,1,2,3].map(() => { const l = new T.PointLight('#ffb066',0,17); esc.add(l); return l; });
+  }
+  function moverCasa(g, t, dt) {
+    for (const k in muebles) if (muebles[k].t) { muebles[k].t.count = 0; if (muebles[k].l) muebles[k].l.count = 0; } const f = 1+Math.sin(performance.now()*.017)*.1, h = g.h, foco = [];
+    for (const m of g.casa.lista) { const q = muebles[m.k]; if (!q || q.t.count >= 12) continue; const s = m === g.casa.sel ? 1.05 : 1; comp(m4,m.x*U,m === g.casa.sel ? .12 : 0,m.y*U,0,-(m.r||0)*Math.PI/2,0,s); q.t.setMatrixAt(q.t.count++,m4); if (q.l) { if (m.k === 'fogon' || m.k === 'chimenea' || m.k === 'herreria') m4.scale(v1.set(1,f,1)); q.l.setMatrixAt(q.l.count++,m4); foco.push([Math.hypot(m.x-h.x,m.y-h.y),m]); } }
+    for (const k in muebles) if (muebles[k].t) { muebles[k].t.instanceMatrix.needsUpdate = true; if (muebles[k].l) muebles[k].l.instanceMatrix.needsUpdate = true; }
+    foco.sort((a,b) => a[0]-b[0]); luces.forEach((l,i) => { const q = foco[i]?.[1]; l.intensity = q ? (q.k === 'candelabro' || q.k === 'planos' ? .8 : 1.35*f) : 0; if (q) l.position.set(q.x*U,2.6,q.y*U+.7); });
+    const S = muebles.sel, m = g.casa.sel; S.visible = !!m; if (m) { const [w,d] = m.r%2 ? [m.d,m.w] : [m.w,m.d]; S.position.set(m.x*U,.09,m.y*U); S.scale.set(w*U,1,d*U); S.material.color.set(m.mal ? '#ff4a2e' : '#6fdc77'); }
+    for (const q of g.casa.gente) figura('guardia',q,dt,null,{mira:q.mira});
+  }
+  const X90 = Math.PI/2;
+
+  function iniciar({suelo, palos, tipo, color, traje, sala:Z = null, casa:Q = null}) {
+    sala = Z; hogar = Q; muebles = null; movil = null; luces = [];
     if (esc) esc.traverse(o => { if (o.isInstancedMesh) { o.dispose(); o.geometry.dispose(); } if (o.userData.propio) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
     esc = new T.Scene(); const fondo = new T.Color(`rgb(${color.map(v => v*.6|0)})`).convertSRGBToLinear(); esc.background = fondo; esc.fog = new T.Fog(fondo, 38, 74);
-    esc.add(new T.HemisphereLight(Z ? '#aab4d8' : '#e9efff', Z ? '#4a3c30' : '#7a6a4a', Z ? .74 : .85)); sol = new T.DirectionalLight(Z ? '#c8d0ff' : '#ffdca0', Z ? .42 : 1.2); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target);
+    esc.add(new T.HemisphereLight(Q ? '#ffeedd' : Z ? '#aab4d8' : '#e9efff', Z ? '#4a3c30' : '#7a6a4a', Q ? .66 : Z ? .74 : .85)); sol = new T.DirectionalLight(Z ? '#c8d0ff' : '#ffdca0', Q ? .5 : Z ? .42 : 1.2); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target);
     const propio = m => { m.userData.propio = 1; esc.add(m); return m; };
     const tx = new T.CanvasTexture(suelo); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
     const piso = propio(new T.Mesh(new T.PlaneGeometry(M,M), new T.MeshLambertMaterial({map:tx}))); piso.rotation.x = -Math.PI/2; piso.position.set(M/2,0,M/2); piso.receiveShadow = true;
     const lejos = propio(new T.Mesh(new T.PlaneGeometry(220,220), new T.MeshLambertMaterial({color:new T.Color(`rgb(${color.join()})`).convertSRGBToLinear()}))); lejos.rotation.x = -Math.PI/2; lejos.position.set(M/2,-.03,M/2); lejos.receiveShadow = true;
-    if (Z) { lejos.position.y = -.4; interior(Z,propio); } else {
+    if (Q) { lejos.position.y = -.4; casa(Q,propio); } else if (Z) { lejos.position.y = -.4; interior(Z,propio); } else {
     // Entorno: árboles o rocas, hierba o trigo, carpas y fogata
     const roca = tipo === 'cantera' || tipo === 'mina', az = (() => { let s = 7; return () => (s = (s*16807)%2147483647)/2147483647; })();
     const L = palos.map(p => { const x = p[0]*U-M/2, z = p[1]*U-M/2, k = Math.max(Math.abs(x),Math.abs(z)) > M*.42 ? 1.13 : 1; return [M/2+x*k, M/2+z*k, p[2]]; }); for (let i = 0; i < 150; i++) { const a = az()*6.283, r = M*.72+az()*20; L.push([M/2+Math.cos(a)*r, M/2+Math.sin(a)*r, 1+az()*.8]); }
@@ -108,10 +132,10 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     if (dtReal > 0 && dtReal < .2) { medio = medio*.96+dtReal*1000*.04; if (++cuenta > 70 && medio > 27 && calidad > 0) { calidad--; cuenta = 0; medio = 18; if (!calidad) { sol.castShadow = false; } W0 = 0; } }
     const q = calidad > 1 ? Math.min(2,dpr) : Math.min(1.15,dpr); if (W !== W0 || H !== H0 || q !== q0) { W0 = W; H0 = H; q0 = q; ren.setPixelRatio(q); ren.setSize(W,H,false); cam.aspect = W/H; cam.updateProjectionMatrix(); }
     const dt = Math.max(0,Math.min(.06,g.t-ultimo)); ultimo = g.t; const h = g.h, t = g.t;
-    const tv = Math.tan(cam.fov*Math.PI/360), dis = Math.max(4.9/(tv*cam.aspect), 8/tv), tem = quieto ? 0 : g.temblor*.022, cx = Math.max(5,Math.min(M-5,h.x*U)), cz = sala ? h.y*U-1.2 : Math.max(5,Math.min(M-4,h.y*U)), an = .93;
+    const tv = Math.tan(cam.fov*Math.PI/360), dis = Math.max(4.9/(tv*cam.aspect), 8/tv)*(hogar ? 1.38 : 1), tem = quieto ? 0 : g.temblor*.022, cx = hogar ? Math.max(Math.min(M/2,hogar.lim.x0*U+6),Math.min(Math.max(M/2,hogar.lim.x1*U-6),h.x*U)) : Math.max(5,Math.min(M-5,h.x*U)), cz = hogar ? Math.max(Math.min((hogar.lim.y0+hogar.lim.y1)/2*U,hogar.lim.y0*U+5.5),Math.min(Math.max((hogar.lim.y0+hogar.lim.y1)/2*U,hogar.lim.y1*U-6),h.y*U))-.6+(g.casa.deco ? 2.6 : 0) : sala ? h.y*U-1.2 : Math.max(5,Math.min(M-4,h.y*U)), an = .93;
     esc.fog.near = dis+7; esc.fog.far = dis+34; cam.position.set(cx+(Math.random()-.5)*tem, Math.sin(an)*dis+(Math.random()-.5)*tem, cz+Math.cos(an)*dis+1.2); cam.lookAt(cx,.4,cz+1.2);
     sol.target.position.set(cx,0,cz); sol.position.set(cx-13,25,cz+9);
-    for (const k in P) P[k].n = 0; if (sala && g.maz) moverSala(g,t,dt);
+    for (const k in P) P[k].n = 0; if (sala && g.maz) moverSala(g,t,dt); if (hogar) moverCasa(g,t,dt);
     // Los que cayeron en este cuadro siguen un momento en el suelo
     const ya = new Set([...g.en,...g.al]); for (const [o] of vistos) if (!ya.has(o)) { vistos.delete(o); if (o.muerto) caidos.push({o,t:0}); } for (const o of ya) vistos.set(o,1);
     for (const e of g.en) figura(e.tipo,e,dt,h,{enemigo:1, mira:e.carga > 0 ? Math.atan2(e.cx-e.x,e.cy-e.y) : undefined}); for (const a of g.al) figura(a.tipo,a,dt,h);
@@ -128,9 +152,17 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     const A = pools.arco; A.visible = h.golpeT > 0 && !(h.giro > 0) && !g.fin; if (A.visible) { const k = 1-h.golpeT/.16; A.position.set(h.x*U,.95,h.y*U); A.rotation.y = -h.dir+(h.lado||1)*(.9-1.8*k); A.material.opacity = .9*(1-k*.7); }
     for (const [m,v] of [[pools.giro,-24],[pools.giro2,-19]]) { m.visible = h.giro > 0; m.position.set(h.x*U,1,h.y*U); m.rotation.y = -v*t; m.scale.setScalar(g.mGiro||1); }
     const es = pools.estela; es.visible = h.dash > 0; if (es.visible) { es.position.set((h.x-h.dx*70)*U,.6,(h.y-h.dy*70)*U); es.rotation.y = Math.atan2(h.dx,h.dy); }
-    const fu = 1+Math.sin(performance.now()*.017)*.14+Math.sin(performance.now()*.031)*.1; if (!sala) { llama.scale.set(fu,fu*1.1,fu); luzFuego.intensity = 1.3*fu; }
+    const fu = 1+Math.sin(performance.now()*.017)*.14+Math.sin(performance.now()*.031)*.1; if (!sala && !hogar) { llama.scale.set(fu,fu*1.1,fu); luzFuego.intensity = 1.3*fu; }
     ren.render(esc,cam);
     return (x,y,alto) => { v1.set(x*U,alto*U,y*U).project(cam); return [(v1.x+1)*W/2,(1-v1.y)*H/2]; };
   }
-  return {iniciar, dibujar, reiniciar:() => { ultimo = 0; cuenta = 0; medio = 16; }};
+  // Punto del piso bajo el dedo, en puntos del motor
+  const rayo = new T.Raycaster(), llano = new T.Plane(new T.Vector3(0,1,0),0), punto = new T.Vector3();
+  const tocar = (x,y) => { rayo.setFromCamera({x:x/W0*2-1, y:1-y/H0*2},cam); return rayo.ray.intersectPlane(llano,punto) ? [punto.x/U,punto.z/U] : null; };
+  // Retrato de un mueble para el catálogo
+  function foto(k) {
+    if (!MU[k]) return ''; const e = new T.Scene(), c = new T.PerspectiveCamera(30,1,.1,60), g = unir(MU[k].p), m = new T.Mesh(g,mat); e.add(m,new T.HemisphereLight('#ffffff','#8a7a60',.95)); const s = new T.DirectionalLight('#fff1d8',.9); s.position.set(3,6,5); e.add(s); if (MU[k].l) e.add(new T.Mesh(unir(MU[k].l),new T.MeshBasicMaterial({vertexColors:true}))); g.computeBoundingSphere(); const b = g.boundingSphere, d = b.radius/Math.sin(.262)*1.02; c.position.set(b.center.x+d*.42,b.center.y+d*.5,b.center.z+d*.76); c.lookAt(b.center); c.updateMatrixWorld();
+    ren.setPixelRatio(1); ren.setSize(132,132,false); const f = ren.getClearAlpha(), so = ren.shadowMap.enabled; ren.shadowMap.enabled = false; ren.setClearColor('#f7f4e6',1); ren.render(e,c); const u = lienzo.toDataURL(); ren.setClearColor(0,f); ren.shadowMap.enabled = so; g.dispose(); W0 = 0; return u;
+  }
+  return {iniciar, dibujar, tocar, foto, reiniciar:() => { ultimo = 0; cuenta = 0; medio = 16; }};
 };

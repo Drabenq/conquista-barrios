@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 2.12.1</title>
+<title>Conquista de barrios: fase 2.13</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -128,6 +128,10 @@ button:disabled{opacity:.6;cursor:default}
 
 #hab{position:fixed;z-index:855;right:12px;bottom:calc(var(--panel,72px) + 20px);display:grid;gap:10px;justify-items:end}
 #hab button{position:relative;width:62px;min-height:62px;padding:0;border-radius:50%;border:2px solid #f7f4e6;color:#fff;overflow:hidden;display:grid;place-items:center;touch-action:none}#hab button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--cd,0%);background:#000b}
+#hab #hUsar{width:auto;min-height:56px;border-radius:28px;padding:0 18px 0 12px;display:flex;align-items:center;gap:8px;background:#f7f4e6;color:#17251f;border-color:#17382f;font-size:18px;font-weight:700;overflow:visible}#hab #hUsar[hidden]{display:none}#hab #hUsar svg{stroke:none;width:30px;height:30px}
+#bAuto{pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:20px;background:#17382fbf;color:#fff;font-size:15px;font-weight:600;box-shadow:0 2px 8px #0004}#bAuto[hidden],#bCab[hidden]{display:none}#bAuto svg{width:16px;height:16px;fill:#ffd35c}#bAuto[data-e=si]{background:#ffd35c;color:#1c2722}#bAuto[data-e=si] svg{fill:#1c2722}#bAuto[data-e=pausa]{box-shadow:inset 0 0 0 2px #ffd35c}
+#bCab{position:fixed;z-index:850;right:10px;top:calc(106px + env(safe-area-inset-top));display:flex;align-items:center;gap:3px;min-height:40px;padding:0 8px 0 4px;border-radius:20px;background:#6b3f22;color:#fff;border:2px solid #f7f4e6cc;font-size:15px;font-weight:700;box-shadow:0 2px 8px #0006;white-space:nowrap}#bCab span svg{width:34px;height:24px;display:block}#bCab i{display:grid;transition:transform .3s}#bCab i svg{width:17px;height:17px;color:#ffd35c}
+.donde{display:grid;justify-items:center;align-content:end;text-align:center}.donde b{display:block;padding:3px 9px;border-radius:9px;background:#17382f;color:#fff;font:700 14px/1.15 Inter,system-ui,sans-serif;white-space:nowrap}.donde.cab b{background:#6b3f22}.donde small{display:block;font-size:12px;font-weight:500;color:#ffe08a}.donde span{position:relative;display:grid;place-items:center;width:64px;height:44px}.donde span::before{content:"";position:absolute;width:56px;height:56px;border-radius:50%;background:#ffd35c55;box-shadow:0 0 0 3px #ffd35c;animation:late 1.6s ease-out infinite}.donde span svg{position:relative;width:60px}@keyframes late{from{transform:scale(.6);opacity:1}to{transform:scale(1.35);opacity:0}}@media (prefers-reduced-motion:reduce){.donde span::before{animation:none}}
 #hab svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#hab #hGiro{width:78px;min-height:78px;background:var(--rojo)}#hab #hDash{background:#2f5d8a}#hab #hComer{background:#3f7a3d}#hab #hComer svg{stroke:none}#hab b{position:absolute;right:9px;bottom:3px;text-shadow:0 1px 2px #000}
 #dano{position:fixed;inset:0;z-index:830;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px #b01000}#dano.ve{animation:dano .5s}@keyframes dano{0%{opacity:.75}100%{opacity:0}}
 #carga{background:var(--bosque);color:#fff;display:grid;place-items:center;text-align:center;z-index:1800;transition:opacity .5s}#carga.va{opacity:0;pointer-events:none}#carga div{width:min(300px,80vw)}#carga b{font:600 32px/1.1 "Grenze Gotisch",Georgia,serif}#carga p{margin:8px 0 18px;min-height:2.8em}#carga i{display:block;height:6px;border-radius:3px;background:#fff2;overflow:hidden}#carga i span{display:block;height:100%;width:40%;background:#ffd35c;border-radius:3px;animation:va 1.3s ease-in-out infinite alternate}@keyframes va{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
@@ -143,7 +147,7 @@ button:disabled{opacity:.6;cursor:default}
 .fant{position:fixed;left:0;top:0;z-index:9;pointer-events:none;color:var(--r);filter:drop-shadow(0 8px 8px #000b)}.sombra{position:absolute;background:#6fdc7755;box-shadow:inset 0 0 0 2px #6fdc77;pointer-events:none}.sombra.no{background:#e2483d55;box-shadow:inset 0 0 0 2px #e2483d}#inv .apunta{box-shadow:inset 0 0 0 3px #6fdc77!important}
 .muneco{display:flex;justify-content:space-between;height:calc(var(--c)*6 + 4px)}.muneco .col{width:calc(var(--c)*2.200);display:flex;flex-direction:column;gap:5px}.muneco canvas{flex:1;min-width:0;height:100%;touch-action:pan-y}
 .mon{display:inline-flex;gap:7px;vertical-align:middle;white-space:nowrap}.mon b{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}.mon b::before{content:"";width:.8em;height:.8em;border-radius:50%;box-shadow:inset 0 0 0 1.500px #0006,0 0 0 1px #0007;background:#c9743c}.mon .plata::before{background:#d5dde0}.mon .oro::before{background:#ffc93c}
-#ficha .acc .mon{margin-left:7px}#iM{margin-left:auto;font-size:18px;padding-right:4px}#inv .caro{opacity:.5}.nota.sep{margin:6px 2px;font-size:14px}body:has(#fondo:not([hidden]) #hoja:not([hidden])) #msg{bottom:auto;top:12px}body:not(.lucha) #hab{margin-bottom:74px}#hX.rep{margin-top:12px}#hX.rep b{font-size:19px}#hX.rep div{position:relative;height:12px;margin-top:8px;border-radius:6px;background:linear-gradient(90deg,#c8322a 0 20%,#c9803a 20% 40%,#8f8c80 40% 60%,#4f9a55 60% 80%,#3f86c4 80%)}#hX.rep i{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #0008}#rotulos .bicho.signo,.f2.signo b{color:#ffe14a;font:700 34px/1 Georgia,serif}#rotulos .bicho.gen{color:#f3ead6}#rotulos .bicho.mer{color:#ffd877;font-size:14px}.m2 svg{width:34px;height:34px}.m2 b{color:#ffd877;font-size:13px}
+#ficha .acc .mon{margin-left:7px}#iM{margin-left:auto;font-size:18px;padding-right:4px}#inv .caro{opacity:.5}.nota.sep{margin:6px 2px;font-size:14px}body:has(#fondo:not([hidden]) #hoja:not([hidden])) #msg{bottom:auto;top:12px}body:not(.lucha) #hab,#hab:has(#hUsar:not([hidden])){margin-bottom:74px}#hX.rep{margin-top:12px}#hX.rep b{font-size:19px}#hX.rep div{position:relative;height:12px;margin-top:8px;border-radius:6px;background:linear-gradient(90deg,#c8322a 0 20%,#c9803a 20% 40%,#8f8c80 40% 60%,#4f9a55 60% 80%,#3f86c4 80%)}#hX.rep i{position:absolute;top:-5px;width:8px;height:22px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #0008}#rotulos .bicho.signo,.f2.signo b{color:#ffe14a;font:700 34px/1 Georgia,serif}#rotulos .bicho.gen{color:#f3ead6}#rotulos .bicho.mer{color:#ffd877;font-size:14px}.m2 svg{width:34px;height:34px}.m2 b{color:#ffd877;font-size:13px}
 #inv .hue{position:relative;flex:2;min-height:0;padding:3px;border-radius:4px}#inv .hue:not(.it){background:#0f0c09b0;box-shadow:inset 0 0 0 1.500px #6d563a;color:#a08a68;display:grid;place-content:center;justify-items:center}.hue:not(.it) svg{width:26px;height:26px}.hue small{font-size:13px;font-weight:500}#inv .h-arma,#inv .h-pecho{flex:3}.hue img{position:absolute;inset:3px;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important}
 .nums{display:flex;justify-content:space-between;padding:5px 2px 6px;text-align:center}.nums b{display:block;font-size:17px;line-height:1.1}.nums span{font-size:13px;color:#cdbd9d}
 #inv .acc{display:flex;gap:6px;margin-top:8px}#inv .acc button{flex:1;min-height:44px;padding:2px 6px;font-size:15px;line-height:1.1;background:#5a4630;color:#fff}#inv .acc .pri{background:var(--rojo)}#inv .acc button:disabled{opacity:.4}
@@ -181,7 +185,7 @@ button:disabled{opacity:.6;cursor:default}
 <div id="arriba" hidden>
   <button id="estado" aria-label="Ver tu personaje"><span id="nivel"></span><span><b id="modo"></b><span id="info"></span><span id="barraVida"><i id="vida"></i></span><span id="barraXp"><i id="xp"></i></span></span></button>
 </div>
-<div id="izq"><button id="obj" hidden><span><span id="oT"></span><span id="oN"></span></span><i><span id="oB"></span></i><small id="oG"></small></button>
+<div id="izq"><button id="obj" hidden><span><span id="oT"></span><span id="oN"></span></span><i><span id="oB"></span></i><small id="oG"></small></button><button id="bAuto" hidden></button>
 <div id="gana" aria-live="polite"></div></div>
 <button id="mini" aria-label="Abrir o cerrar el mapa" hidden><canvas width="216" height="216"></canvas></button>
 <p id="lugar" aria-hidden="true"><b></b><span></span></p>
@@ -189,7 +193,8 @@ button:disabled{opacity:.6;cursor:default}
 <div id="palanca" role="application" aria-label="Palanca para mover al personaje" hidden><i></i></div>
 <div id="base3" hidden><i></i></div>
 <div id="dano"></div>
-<div id="hab" hidden><button id="hComer" aria-label="Comer carne asada" data-ico="asado"><b></b></button><button id="hDash" aria-label="Embestida"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button><button id="hGiro" aria-label="Torbellino"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.200M20 3v4h-4M15 12a3 3 0 1 1-1-2.200"/></svg></button></div>
+<button id="bCab" hidden><span></span><b></b><i><svg viewBox="0 0 24 24"><path d="M12 3l6.500 17L12 16.200 5.500 20z" fill="currentColor"/></svg></i></button>
+<div id="hab" hidden><button id="hUsar" hidden></button><button id="hComer" aria-label="Comer carne asada" data-ico="asado"><b></b></button><button id="hDash" aria-label="Embestida"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button><button id="hGiro" aria-label="Torbellino"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.200M20 3v4h-4M15 12a3 3 0 1 1-1-2.200"/></svg></button></div>
 <p id="msg" role="status"></p>
 <button id="bZona" class="pri" hidden></button>
 
@@ -383,7 +388,7 @@ function crearMapa(){
   niebla = new Niebla().addTo(mapa);
   linea = L.polyline([], {color:'#b52f27', weight:4, dashArray:'2 10', interactive:false}).addTo(mapa);
   pj = L.marker(S.pos, {interactive:false, keyboard:false, zIndexOffset:1000}).addTo(mapa);
-  mapa.on('click', e => { guiando=null; caminar([e.latlng.lat, e.latlng.lng]); });
+  mapa.on('click', e => { const p=[e.latlng.lat,e.latlng.lng]; if(!alejado&&S.modo==='pie'&&mundo){ const [u,v]=aM(p); let q=null,k=3.6; for(const f of fieras) if(!f.listo&&!(f.fin&&FIERA[f.t].h)){ const d=Math.hypot(f.x-u,f.y-v); if(d<k){k=d;q={f};} } if(!q) for(const o of mundo.planta.caja(u-4,v-4,u+4,v+4)) if(o.rec&&!agotado(o)&&libre(aLL(o.x,o.y))){ const d=Math.hypot(o.x-u,o.y-v); if(d<k){k=d;q={o};} } if(q) return tocarCosa(q); } guiando=mira=null; pausar(); caminar(p); });
   mapa.on('zoomend', icono); mapa.on('moveend', ()=>{ const c=mapa.getCenter(), k=mapa.getZoom(); if(!marcar.c||marcar.k!==k||mapa.distance(marcar.c,c)>25*2**(19-k)){ marcar.c=c; marcar.k=k; marcar(); } });
   mapa.on('dragstart', () => sigue = false);
 }
@@ -626,11 +631,11 @@ function enCalle(p){ if(!mundo) return true; const [x,y]=aM(p); return mundo.seg
 const enRio = p => { if(!mundo) return false; const [x,y]=aM(p); return mundo.seg.en(x,y).some(s=>s.rio&&aSeg(x,y,s)<=s.w/2); };
 const velEn = p => (enCalle(p)?R.velCalle:enRio(p)?R.velRio:R.velManzana)*(1+sumaRopa().vel/100);
 
-/* ===== Recolección: quedate quieto al lado de un recurso ===== */
+/* ===== Recolección: junta lo que tocaste o lo que pide la misión ===== */
 let junta=null, foco=null;
 function buscarRecurso(){ // primero lo cazado; después el nodo más cercano que se pueda juntar
-  const [x,y]=aM(S.pos); let m=null,d=5.5; foco=null; for(const f of fieras) if(f.fin&&!f.listo){ const k=Math.hypot(f.x-x,f.y-y); if(k<d){d=k;m={fiera:f,x:f.x,y:f.y,rec:'cuero'};} } if(m) return m;
-  const pg=guiando?(guiaP?.nodo?.rec||''):''; const pide=pg; d=R.alcance; let e=10; for(const o of mundo.planta.caja(x-10,y-10,x+10,y+10)) if(o.rec&&!agotado(o)){ const k=Math.hypot(o.x-x,o.y-y); if(k>=e||!libre(aLL(o.x,o.y))) continue; const no=traba_(o); if(pide&&o.rec!==pide&&!no) continue; if(!foco||k<foco.d) foco={x:o.x,y:o.y,d:k,t:NODO[o.rec][o.gr||0],no,alto:(o.rec==='madera'?9:3.4)*(1+(o.gr||0)*.3)}; if(!no&&k<d){d=k;m=o;} } return m;
+  const [x,y]=aM(S.pos); let m=null,d=5.5; foco=null; for(const f of fieras) if(f.fin&&!f.listo&&(f.mia||alPaso())){ const k=Math.hypot(f.x-x,f.y-y); if(k<d){d=k;m={fiera:f,x:f.x,y:f.y,rec:'cuero'};} } if(m) return m;
+  const pg=mira?.rec||(guiando?(guiaP?.nodo?.rec||''):''); const pide=pg; d=R.alcance; let e=10; for(const o of mundo.planta.caja(x-10,y-10,x+10,y+10)) if(o.rec&&!agotado(o)){ const k=Math.hypot(o.x-x,o.y-y); if(k>=e||!libre(aLL(o.x,o.y))) continue; const no=traba_(o); if(pide&&o.rec!==pide&&!no) continue; if(!foco||k<foco.d) foco={x:o.x,y:o.y,d:k,t:NODO[o.rec][o.gr||0],no,alto:(o.rec==='madera'?9:3.4)*(1+(o.gr||0)*.3)}; if(!no&&k<d&&quiereRec(o)){d=k;m=o;} } return m;
 }
 /* Cada 6 niveles de oficio se junta uno más por vez */
 const extraOf = f => Math.floor(ofi(f).n/6);
@@ -730,7 +735,7 @@ function cuadro(t){
     const antes=S.pos, [ax,ay]=aM(antes), vel=velEn(antes); let qx=0,qy=0; if(em&&(em[0]||em[1])&&ruta.length) parar();
     if (em) { qx=em[0]*vel; qy=-em[1]*vel; }
     else if (ruta.length) { let [bx,by]=aM(ruta[0]), d=Math.hypot(bx-ax,by-ay); while(ruta.length>1&&d<1.6){ ruta.shift(); [bx,by]=aM(ruta[0]); d=Math.hypot(bx-ax,by-ay); } if(d<.7||(ruta.length===1&&d<2.6&&traba>.25)){ parar(); guardar(); } else { const k=Math.min(vel,d*6)/d; qx=(bx-ax)*k; qy=(by-ay)*k; } }
-    const f=Math.min(1,dt*9); vx+=(qx-vx)*f; vy+=(qy-vy)*f; const v=Math.hypot(vx,vy); if(v>.6){ mx_=vx; my_=vy; } if(em&&(em[0]||em[1])&&guiando){ guiando=null; objetivo(); }
+    const f=Math.min(1,dt*9); vx+=(qx-vx)*f; vy+=(qy-vy)*f; const v=Math.hypot(vx,vy); if(v>.6){ mx_=vx; my_=vy; } if(em&&(em[0]||em[1])&&(guiando||mira)){ guiando=mira=null; pausar(); objetivo(); }
     if (v>.25) {
       junta=null; let nx=ax+vx*dt, ny=ay+vy*dt; if(atraviesa>0) atraviesa-=dt; else [nx,ny]=chocar(nx,ny); const hecho=Math.hypot(nx-ax,ny-ay), p=aLL(nx,ny);
       if (ruta.length) { traba=hecho<v*dt*.35?traba+dt:Math.max(0,traba-dt); if(traba>.7){ atraviesa=1.4; traba=0; } } // si un obstáculo lo frena, lo rodea por adentro
@@ -785,6 +790,7 @@ function alFijar(f){
   S.ult={p:f.p,t:f.t}; S.cab={p:f.p,t:Date.now(),gt:f.t}; const antes=S.pos; poner(f.p,antes); niebla.dibujar(); marcar(); hud(); guardar();
 }
 function entrarModo(){
+  mira=null;
   alejado=false; setTimeout(()=>{ vista(); m3?.renovar(); });
   setTimeout(minimapa);
   const v=S.modo==='viaje'; icono(); andando(v); mapa.setView(S.pos, v?15:20, {animate:false}); niebla.dibujar(); marcar(); zona(true); hud();
@@ -825,8 +831,9 @@ function bajar(m){ S.modo='pie'; S.ult=null; sigue=true; dejarVigilar(); cabG=nu
 function viajar(){
   son('clic'); if(S.modo==='viaje') return hoja('¿Desmontar acá?','Tu personaje empieza a caminar en este punto. El caballo sigue con tu celular.',[['Desmontar acá','pri',()=>bajar(),false,'Para explorar, juntar y conquistar','bota'],['Seguir galopando','sec']]);
   const c=S.cab, d=c?dist(c.p,S.pos):0;
-  hoja('Tu caballo','Está siempre donde está tu celular.'+(c?'\n'+(d<12?'Lo tenés al lado':'Está a '+lejos(d)+' de tu personaje')+(cabViejo()?'. Última señal: '+hace(c.t):'')+'.':''),[
+  hoja('Tu caballo','Tu caballo va siempre con tu celular: donde estás vos, está él. Tu personaje puede andar por otro lado.'+(c?'\n'+(d<12?'Lo tenés al lado':'Está a '+lejos(d)+' de tu personaje')+(cabViejo()?'. Última señal: '+hace(c.t):'')+'.':''),[
     ['Montar','pri',montar,false,!c||d<70?'Tu recorrido real descubre mapa nuevo':'Tu personaje aparece montado donde estás vos','viajar'],
+    ...(d>30?[['Ver dónde está','sec',verCabMapa,false,'El mapa muestra a los dos y el camino entre ustedes','ojo']]:[]),
     [S.base?'Volver a mi base':'Volver al punto de inicio','sec',volver,false,'Al instante, las veces que quieras','base']]);
 }
 
@@ -1019,14 +1026,14 @@ const guion = u => guiones[u] ??= new Promise((si,no)=>{ const e=document.create
 function cargar3D(){ return bajando ??= guion(URL3).then(()=>Promise.all([PIEZAS,'combate3d.js?v=10','mapa3d.js?v=13'].map(guion))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,enDisputa,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,FIERA,herr,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
 /* Elige entre mapa 3D (a pie y de cerca) y mapa plano */
 function vista(){
-  const v=!!(m3&&mundo&&S&&S.modo==='pie'&&!alejado&&!en2D()); $('m3d').hidden=$('osm').hidden=!v; $('palanca').hidden=v||!S||S.modo==='viaje'; if(!v) $('rotulos').replaceChildren();
+  const v=!!(m3&&mundo&&S&&S.modo==='pie'&&!alejado&&!en2D()); $('m3d').hidden=$('osm').hidden=!v; $('palanca').hidden=v||alejado||!S||S.modo==='viaje'; if(!v) $('rotulos').replaceChildren();
   if(v&&!ver3) m3.renovar(); else if(!v&&ver3) mapa.setView(S.pos,S.modo==='viaje'?15:alejado?17:20,{animate:false}); ver3=v;
 }
 let fallas3=0;
 function mostrar3(t){
   if(!$('inv').hidden) return;
   const quieto=!ruta.length&&!empuje&&!junta&&!teclas.size&&!fieras.some(f=>f.andar>1||f.enojo>0); if(quieto&&t-antes3<30) return; const dt=Math.min(.1,(t-antes3)/1000); antes3=t;
-  try { m3.cuadro({pos:S.pos, ruta, junta, guia:guiaP, fieras, mercas:seres(), golpe:golpeT, foco, traje:traje(), vida:S.vida??1, dt, t:t/1000, W:innerWidth, H:innerHeight, bajo:$('abajo').offsetHeight, dpr:devicePixelRatio||1}); } catch(e){ console.warn(e); if(++fallas3>20){ m3=null; vista(); } }
+  try { m3.cuadro({pos:S.pos, ruta, junta, guia:mira?(mira.f?{x:mira.f.x,y:mira.f.y,alto:6}:mira.o?{x:mira.o.x,y:mira.o.y,alto:mira.o.rec==='madera'?14:6}:null):guiaP, fieras, mercas:seres(), golpe:golpeT, foco, traje:traje(), vida:S.vida??1, dt, t:t/1000, W:innerWidth, H:innerHeight, bajo:$('abajo').offsetHeight, dpr:devicePixelRatio||1}); } catch(e){ console.warn(e); if(++fallas3>20){ m3=null; vista(); } }
 }
 { // tocar camina hasta ahí, arrastrar mueve, dos dedos o la rueda acercan
   const z=$('m3d'), d=new Map(); let ini=null, sep=0, arr=false;
@@ -1035,7 +1042,7 @@ function mostrar3(t){
   z.onpointermove=e=>{ if(!d.has(e.pointerId)) return; d.set(e.pointerId,[e.clientX,e.clientY]);
     if(d.size===2){ const [a,b]=[...d.values()], k=Math.hypot(a[0]-b[0],a[1]-b[1]); if(sep) m3?.acercar(sep/k); sep=k; return; } if(!ini) return;
     let x=e.clientX-ini[0],y=e.clientY-ini[1]; const l=Math.hypot(x,y); if(!arr&&l>12){ arr=true; parar(); base3.hidden=false; } if(!arr) return; if(l>46){ ini[0]+=x-x*46/l; ini[1]+=y-y*46/l; x*=46/l; y*=46/l; } base3.style.left=ini[0]+'px'; base3.style.top=ini[1]+'px'; base3.firstElementChild.style.transform=`translate(${x}px,${y}px)`; palanca2(x,y,38); };
-  z.onpointerup=e=>{ d.delete(e.pointerId); sep=0; if(ini&&!arr){ const p=m3?.tocar(e.clientX,e.clientY); if(p){ const m=seres().map(q=>{ const [a,b]=m3.enPantalla(q.x,q.y,1.6); return [Math.hypot(a-e.clientX,(b-e.clientY)*.8),q]; }).filter(q=>q[0]<40).sort((a,b)=>a[0]-b[0])[0]?.[1]; if(m) irAGente(m); else { guiando=null; caminar(aLL(...p)); objetivo(); } } } soltar(); ini=null; };
+  z.onpointerup=e=>{ d.delete(e.pointerId); sep=0; if(ini&&!arr){ const p=m3?.tocar(e.clientX,e.clientY); if(p){ const m=seres().map(q=>{ const [a,b]=m3.enPantalla(q.x,q.y,1.6); return [Math.hypot(a-e.clientX,(b-e.clientY)*.8),q]; }).filter(q=>q[0]<40).sort((a,b)=>a[0]-b[0])[0]?.[1]; const q=!m&&bajoDedo(e.clientX,e.clientY,p); if(m) irAGente(m); else if(q) tocarCosa(q); else { guiando=mira=null; pausar(); caminar(aLL(...p)); objetivo(); } } } soltar(); ini=null; };
   z.onpointercancel=e=>{ d.delete(e.pointerId); ini=null; sep=0; soltar(); };
   z.addEventListener('wheel',e=>{ e.preventDefault(); m3?.acercar(e.deltaY>0?1.12:.89); },{passive:false});
 }
@@ -1514,7 +1521,7 @@ function hablar(m){
 }
 function atacarG(m){
   hoja('¿Atacar a '+m.nom+'?','Es inocente. Vas a perder unos '+(m.k==='guardia'?26:30)+' de reputación por unas pocas monedas.'+((S.rep||0)-30<=-60&&!asesino()?'\nQuedarías como asesino: los guardias te van a perseguir.':''),[['Atacar igual','sec',()=>{
-    gentes=gentes.filter(g=>g!==m); const f=humano(m.k==='guardia'?'guardia':Math.random()<.3?'bravo':'aldeano',m.x,m.y,m.nom,m.k); f.enojo=20; cambiarRep(-8); for(const g of gentes) if(g.k!=='guardia') g.corre=6; m3?.habla?.(Object.assign(f,{gx:f.x,gy:f.y}),uno(['¡Socorro!','¡Me atacan!'])); },false,'Tu personaje empieza a pegarle','espada'],['Dejarlo en paz','pri']]);
+    gentes=gentes.filter(g=>g!==m); const f=humano(m.k==='guardia'?'guardia':Math.random()<.3?'bravo':'aldeano',m.x,m.y,m.nom,m.k); apuntar({f}); f.enojo=20; cambiarRep(-8); for(const g of gentes) if(g.k!=='guardia') g.corre=6; m3?.habla?.(Object.assign(f,{gx:f.x,gy:f.y}),uno(['¡Socorro!','¡Me atacan!'])); },false,'Tu personaje empieza a pegarle','espada'],['Dejarlo en paz','pri']]);
 }
 /* Lo que pasa al matar a una persona: poco botín y mucho castigo */
 function cayoG(f){
@@ -1539,10 +1546,86 @@ function entregar(){
 }
 function soltarFavor(){ hoja('¿Abandonar el favor?',S.favor.ti+'. Perdés 3 de reputación.',[['Abandonar','sec',()=>{ S.favor=null; favorG=null; if(S.seg==='f') S.seg='p'; guiando=null; cambiarRep(-3); objetivo(); }],['Seguir con el favor','pri',()=>seguir('f')]]); }
 
+/* ===== Intención: el personaje solo junta y ataca lo que le pediste ===== */
+let mira=null, autoPausa='', autoT=0, porMano=true; // mira: {f} un animal o persona, {rec,x,y} un tipo de recurso alrededor de un punto
+let avisoVos=''; const bloqueos=new Map(), aut = () => S.auto??={on:0,def:1,paso:0}, autoVa = () => !!aut().on&&!autoPausa;
+const alPaso = () => !!(autoVa()&&aut().paso);
+const quiereRec = o => alPaso()||(mira?.rec?mira.rec===o.rec&&Math.hypot(o.x-mira.x,o.y-mira.y)<20:!!guiando&&guiaP?.nodo?.rec===o.rec);
+const mordio = f => performance.now()-(f.mord||-1e9)<7000;
+const quiereF = f => mira?.f===f||!!guiando&&!FIERA[f.t].h&&!!guiaP?.tipoF&&(guiaP.tipoF==='*'||guiaP.tipoF===f.t);
+/* Se defiende solo si lo muerden y no se está yendo a mano */
+const pegaA = f => quiereF(f)||aut().def!==0&&mordio(f)&&!empuje&&(!!guiando||!ruta.length);
+const soltarMira = () => { mira=null; };
+function apuntar(m){ guiando=null; parar(); mira=m; pausar(); son('clic'); atender(performance.now(),true); objetivo(); }
+function atacarA(f){ if(f.fin){ f.mia=1; } apuntar({f}); }
+function juntarA(o){ const no=traba_(o); if(no) return decir(NODO[o.rec][o.gr||0]+': '+no.charAt(0).toLowerCase()+no.slice(1)+'.'); if(agotado(o)) return; apuntar({rec:o.rec,x:o.x,y:o.y,o}); }
+/* Lleva al personaje hasta lo que tocaste y sigue con lo mismo que haya alrededor */
+function atender(t,ya){
+  if(!mira||!S||S.modo!=='pie'||combate||!mundo||!$('fondo').hidden||empuje) return; const [x,y]=aM(S.pos); let u,v,r;
+  if(mira.f){ const f=mira.f; if(!fieras.includes(f)||f.listo){ mira=null; parar(); return; } u=f.x; v=f.y; r=f.fin?2.2:FIERA[f.t].r+1.6; if(FIERA[f.t].h&&f.fin){ mira=null; return; } }
+  else { let o=mira.o; if(!o||agotado(o)||traba_(o)){ o=null; let e=20; for(const q of mundo.planta.caja(mira.x-20,mira.y-20,mira.x+20,mira.y+20)) if(q.rec===mira.rec&&!agotado(q)&&!traba_(q)&&!(saltear.get(q.k)>Date.now())&&libre(aLL(q.x,q.y))&&Math.hypot(q.x-mira.x,q.y-mira.y)<20){ const k=Math.hypot(q.x-x,q.y-y); if(k<e){e=k;o=q;} } mira.o=o; mira.t0=t; }
+    if(!o){ const n=RECURSOS[mira.rec].toLowerCase(), lleno=tengo(mira.rec)>=topeR(mira.rec); mira=null; parar(); decir(lleno?'No te entra más '+n+'.':'No queda más '+n+' acá.'); return; } u=o.x; v=o.y; r=2.6+(o.gr||0)*.5;
+    if(!junta&&!ruta.length&&t-(mira.t0||t)>9000){ saltear.set(o.k,Date.now()+120e3); mira.o=null; } if(junta) mira.t0=t; }
+  if(junta&&!ya) return; const k=Math.hypot(u-x,v-y); if(k<=r+(mira.f?.4:.8)) { if(ruta.length) parar(); return; }
+  const fin=ruta.length&&aM(ruta.at(-1)), px=u-(u-x)/k*r, py=v-(v-y)/k*r; if(fin&&Math.hypot(fin[0]-px,fin[1]-py)<(mira.f?1.6:2)) return; caminar(aLL(px,py),1);
+}
+/* Qué hay al alcance de la mano, para el botón de interactuar */
+function alAlcance(){
+  if(!S||S.modo!=='pie'||combate||!mundo||alejado||guiando||mira||junta||peleando()) return null; const [x,y]=aM(S.pos); let m=null,d=6;
+  for(const f of fieras) if(f.fin&&!f.listo&&!FIERA[f.t].h){ const k=Math.hypot(f.x-x,f.y-y); if(k<d){d=k;m=f;} } if(m) return ['Desollar','cuchillo',()=>atacarA(m)];
+  d=R.alcance; for(const o of mundo.planta.caja(x-7,y-7,x+7,y+7)) if(o.rec&&!agotado(o)&&!traba_(o)&&libre(aLL(o.x,o.y))){ const k=Math.hypot(o.x-x,o.y-y); if(k<d){d=k;m=o;} } if(m) return [{madera:'Talar',piedra:'Picar',hierro:'Picar',trigo:'Cosechar',lino:'Cosechar',hierbas:'Juntar'}[m.rec],m.rec,()=>juntarA(m)];
+  d=11; for(const f of fieras) if(!f.fin){ const k=Math.hypot(f.x-x,f.y-y); if(k<d){d=k;m=f;} } return m?['Atacar','espada',()=>atacarA(m)]:null;
+}
+/* Lo que está bajo el dedo: animales, restos y recursos */
+function bajoDedo(cx,cy,p){
+  let m=null,e=44; const ver=(x,y,h)=>{ const [a,b]=m3.enPantalla(x,y,h); return Math.hypot(a-cx,b-cy); };
+  for(const f of fieras) if(!f.listo&&!(f.fin&&FIERA[f.t].h)){ const k=ver(f.x,f.y,1.2); if(k<e){e=k;m={f};} } if(m) return m; e=40;
+  for(const o of mundo.planta.caja(p[0]-22,p[1]-22,p[0]+22,p[1]+22)) if(o.rec&&!agotado(o)&&libre(aLL(o.x,o.y))){ const k=Math.min(ver(o.x,o.y,.8),...(o.rec==='madera'?[ver(o.x,o.y,4),ver(o.x,o.y,7)]:[])); if(k<e){e=k;m={o};} } return m;
+}
+function tocarCosa(q){ q.f?atacarA(q.f):juntarA(q.o); }
+
+/* ===== Modo automático (opcional): encadena misiones y encargos ===== */
+const SOLO_VOS=/^(campo|libre|viajar|merca|aldeano)$/;
+const guiaClave = k => { const s=S.seg; S.seg=k; const m=mision(); S.seg=s; return m; };
+function pausar(){ if(S.auto?.on&&!autoPausa){ autoPausa='mano'; pintarAuto(); } }
+function pintarAuto(){ const b=$('bAuto'), on=!!aut().on, k=!on?'no':autoPausa?'pausa':'si'; b.hidden=S.modo==='viaje'||!nBase(); if(b.dataset.e===k) return; b.dataset.e=k; b.innerHTML=(k==='si'?'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 3.500 20 12 6 20.500z"/></svg>')+'<span>'+(k==='no'?'Automático':k==='si'?'Automático':'Automático en pausa')+'</span>'; b.setAttribute('aria-pressed',k==='si'); }
+function tocarAuto(){
+  son('clic'); const A=aut(); if(A.on&&autoPausa){ autoPausa=''; bloqueos.clear(); decir('Automático: sigo.'); }
+  else if(A.on){ A.on=0; if(guiando){ guiando=null; parar(); } mira=null; decir('Automático apagado.'); }
+  else { A.on=1; autoPausa=''; bloqueos.clear(); decir('Automático: voy de misión en misión. Si movés al personaje, se pausa.',6000); } autoT=0; guardar(); pintarAuto(); objetivo();
+}
+function proxima(){
+  const ks=[S.seg??'p',...(S.favor?['f']:[]),'p',0,1,2]; for(const k of new Set(ks)){ if(typeof k==='number'&&!S.enc?.[k]) continue; const m=guiaClave(k); if(SOLO_VOS.test(m.g)) continue; const b=bloqueos.get(k); if(b&&b.t===m.t&&b.v===m.v&&b.h>Date.now()) continue; return k; } return null;
+}
+const bloquear = () => { const k=S.seg??'p', m=mision(); bloqueos.set(k,{t:m.t,v:m.v,h:Date.now()+4*60e3}); };
+function tickAuto(t){
+  if(!S||S.modo!=='pie'||combate||!mundo||!aut().on) return; if(empuje) return pausar(); if(autoPausa||guiando||mira||junta||ruta.length||ocupado||!$('fondo').hidden||peleando()||t-autoT<900) return; autoT=t;
+  const k=proxima(); if(k===null){ autoPausa='vos'; pintarAuto(); son('nivel'); decir('Automático en pausa: ahora te toca a vos. '+principal()[0]+'.',9000); return; } seguir(k,true); const p=principal(); if(k!=='p'&&k!=='f'&&SOLO_VOS.test(p[3])&&avisoVos!==p[0]){ avisoVos=p[0]; son('nivel'); decir('Tu misión principal te espera a vos: '+p[0].charAt(0).toLowerCase()+p[0].slice(1)+'. Mientras, sigo con los encargos.',9000); }
+}
+function ajusteAuto(){
+  const A=aut(), si=v=>v?'Sí':'No', f=(k,t,d,ic)=>[t+': '+si(A[k]).toLowerCase(),'sec',()=>{ A[k]=A[k]?0:1; guardar(); ajusteAuto(); },false,d,ic];
+  hoja('Modo automático','Va solo de misión en misión: junta, caza y vuelve a la base. Las batallas, los viajes y las compras los decidís vos.',[
+    [A.on?'Apagar el automático':'Prender el automático',A.on?'sec':'pri',()=>{ tocarAuto(); },!nBase(),nBase()?'También con el botón que está bajo la misión':'Se habilita con tu primera fogata','ir'],
+    f('def','Defenderse si lo atacan','Pelea contra lo que lo muerde. Nunca busca pelea por su cuenta','escudo'), f('paso','Juntar lo que está al paso','En automático, junta también lo que no pide la misión','madera'), ['Volver','lin',ajustes]]);
+}
+
+/* ===== Dónde está el caballo ===== */
+let marcaCab=null, lineaCab=null, marcaYo=null;
+function fichaCab(){
+  const b=$('bCab'), d=S?.cab&&S.modo==='pie'&&!combate?dist(S.cab.p,S.pos):0, si=d>30; b.hidden=!si; if(si){ const [a,c]=aM(S.cab.p), [x,y]=aM(S.pos), g=Math.atan2(a-x,c-y)*180/Math.PI; const t=lejos(d); if(b.dataset.t!==t){ b.dataset.t=t; b.querySelector('b').textContent=t; b.setAttribute('aria-label','Tu caballo está a '+t); } b.querySelector('i').style.transform=`rotate(${g.toFixed(0)}deg)`; }
+  if(si&&d>120&&!S.cabAviso){ S.cabAviso=1; decir('Tu caballo va con tu celular y quedó lejos de tu personaje. Bajo el minimapa ves a qué distancia está y hacia dónde.',9000); }
+  const m=!!mapa&&!ver3&&S?.modo==='pie'&&alejado&&S.cab; if(!m){ for(const q of [marcaCab,lineaCab,marcaYo]) q?.remove(); marcaCab=lineaCab=marcaYo=null; return; }
+  if(!marcaCab){ marcaCab=L.marker(S.cab.p,{zIndexOffset:1500,keyboard:false,icon:L.divIcon({className:'donde cab',iconSize:[120,84],iconAnchor:[60,70],html:`<b>Tu caballo<small>acá está tu celular</small></b><span>${CABALLO}</span>`})}).addTo(mapa); marcaCab.on('click',e=>{ L.DomEvent.stop(e); viajar(); }); marcaYo=L.marker(S.pos,{interactive:false,keyboard:false,zIndexOffset:1400,icon:L.divIcon({className:'donde yo',iconSize:[120,30],iconAnchor:[60,58],html:'<b>Tu personaje</b>'})}).addTo(mapa); lineaCab=L.polyline([S.pos,S.cab.p],{color:'#ffe08a',weight:4,opacity:.9,dashArray:'3 11',lineCap:'round',interactive:false}).addTo(mapa); }
+  marcaCab.setLatLng(S.cab.p); marcaYo.setLatLng(S.pos); lineaCab.setLatLngs([S.pos,S.cab.p]); const lj=d>60; marcaYo.setOpacity(lj?1:0);
+}
+function verCabMapa(){
+  parar(); guiando=null; pausar(); alejado=true; vista(); sigue=false; mapa.fitBounds([S.pos,S.cab.p],{paddingTopLeft:[70,190],paddingBottomRight:[70,170],maxZoom:17,animate:false}); fichaCab(); hud(); decir('La línea va de tu personaje a tu caballo. Tocá el minimapa para volver.',7000);
+}
+
 /* ===== Animales salvajes, en el mapa mismo (metros) ===== */
 const FIERA = {
   jabali:{n:'Jabalí',vida:42,dano:6,vel:5.6,ve:7,cada:1.5,xp:6,cuero:2,carne:2,r:1.1},
-  lobo:{n:'Lobo',vida:34,dano:5,vel:7.8,ve:12,cada:1.1,xp:7,cuero:2,carne:1,r:.9},
+  lobo:{n:'Lobo',vida:34,dano:5,vel:7.1,ve:12,cada:1.1,xp:7,cuero:2,carne:1,r:.9},
   oso:{n:'Oso',vida:125,dano:13,vel:6,ve:10,cada:1.9,xp:20,cuero:5,carne:4,r:1.6},
   ciervo:{n:'Ciervo',vida:24,dano:0,vel:8.4,ve:11,cada:9,xp:4,cuero:2,carne:3,r:.8},
   aldeano:{n:'Aldeano',vida:40,dano:0,vel:5,ve:0,cada:9,xp:1,cuero:0,carne:0,r:.7,h:1},
@@ -1561,17 +1644,19 @@ function aparecer(){
 const texto3 = (t,x,y,c) => { if(ver3) return m3.flota(t,x,y,c); if(!mapa) return; const f=L.marker(aLL(x,y),{interactive:false,keyboard:false,zIndexOffset:1500,icon:L.divIcon({className:'mas',html:String(t).replace(/[^\d-]/g,''),iconSize:[60,22]})}).addTo(mapa); setTimeout(()=>f.remove(),800); };
 function herirFiera(f,d,emp=0){ const cr=Math.random()<heroeStats().crit, v=Math.max(1,Math.round(d*(cr?2:1))), [x,y]=aM(S.pos), k=Math.hypot(f.x-x,f.y-y)||1; f.vida-=v; f.luz=.12; f.enojo=8; f.vx+=(f.x-x)/k*emp; f.vy+=(f.y-y)/k*emp; heridaT=performance.now(); son(cr?'critico':'golpe'); texto3(String(v),f.x,f.y,cr?'crit':'');
   if (f.vida<=0&&!f.fin&&FIERA[f.t].h) { f.fin=performance.now(); f.vida=0; return cayoG(f); }
-  if (f.vida<=0&&!f.fin) { f.fin=performance.now(); f.vida=0; ganarXp(Math.round(FIERA[f.t].xp*(1+.15*(f.n-1)))); contar('caza'); contar('caza:'+f.t); if(Math.random()<(f.t==='oso'?.16:FIERA[f.t].dano?.05:0)){ const o=botinRopa(f.n*1.6); decir('Encontraste '+nomItem(o)+' ('+calidad(o)+'). '+recibir(o)+'.',6000); } objetivo(); } }
+  if (f.vida<=0&&!f.fin) { f.mia=quiereF(f)||alPaso()?1:0; f.fin=performance.now(); f.vida=0; ganarXp(Math.round(FIERA[f.t].xp*(1+.15*(f.n-1)))); contar('caza'); contar('caza:'+f.t); if(Math.random()<(f.t==='oso'?.16:FIERA[f.t].dano?.05:0)){ const o=botinRopa(f.n*1.6); decir('Encontraste '+nomItem(o)+' ('+calidad(o)+'). '+recibir(o)+'.',6000); } objetivo(); } }
 function moverFieras(dt,t){
   if (!mundo||!$('fondo').hidden) return; const st=heroeStats(); S.vida=Math.min(st.vida,S.vida??st.vida); const [x,y]=aM(S.pos); invul-=dt; atqT-=dt; golpeT-=dt; habG=Math.max(0,habG-dt); habD=Math.max(0,habD-dt);
   if (t-spawnT>1600) { spawnT=t; aparecer(); } fieras=fieras.filter(f=>Math.hypot(f.x-x,f.y-y)<115&&(!f.fin||(!f.listo&&t-f.fin<60000)));
-  let ob=null,od=3.9; for (const f of fieras) { if(f.fin) continue; const T=FIERA[f.t], dx=x-f.x, dy=y-f.y, d=Math.hypot(dx,dy)||1; f.atq-=dt; f.luz-=dt; f.enojo=(f.enojo||0)-dt; f.pega=(f.pega||0)-dt; if(d-T.r<od){od=d-T.r;ob=f;}
+  let ob=null,od=3.9; for (const f of fieras) { if(f.fin) continue; const T=FIERA[f.t], dx=x-f.x, dy=y-f.y, d=Math.hypot(dx,dy)||1; f.atq-=dt; f.luz-=dt; f.enojo=(f.enojo||0)-dt; f.pega=(f.pega||0)-dt; if(d-T.r<od&&pegaA(f)){od=d-T.r;ob=f;}
     const fr=Math.exp(-7*dt); let ux=0,uy=0,v=0; f.vx*=fr; f.vy*=fr;
     if (!T.dano) { f.cansa=(f.cansa||0); if(d<T.ve||f.enojo>0){ f.cansa+=dt; ux=-dx/d; uy=-dy/d; const s=Math.sin(t/600+f.n)*.5; [ux,uy]=[ux-uy*s,uy+ux*s]; v=f.cansa<2.6?T.vel:3.2; } else f.cansa=Math.max(0,f.cansa-dt*.5); }
-    else if ((d<T.ve||f.enojo>0)&&d<34&&!(cerca_(14)&&f.enojo<=0)) { if(d>T.r+1.7){ ux=dx/d; uy=dy/d; v=T.vel; f.caza=1; } else { f.yaw=Math.atan2(dx,-dy); if(f.atq<=0){ f.atq=T.cada; f.pega=.25; if(invul<=0){ const h=Math.round(T.dano*(1+.12*(f.n-1))*(.85+Math.random()*.3)); S.vida-=h; heridaT=t; son('dolor'); texto3('-'+h,x,y,'malo'); $('dano').classList.remove('ve'); void $('dano').offsetWidth; $('dano').classList.add('ve'); golpeadorG=f; if(S.vida<=0) return morir(); } } } }
+    else if (f.vuelve>t&&f.enojo<=0) { ux=-dx/d; uy=-dy/d; v=2.4; }
+    else if ((d<T.ve||f.enojo>0)&&d<34&&!(cerca_(14)&&f.enojo<=0)) { if(f.cx===undefined){ f.cx=f.x; f.cy=f.y; } /* si no lo atacaste, se cansa de perseguir */ if(!T.h&&f.enojo<=0&&!quiereF(f)&&Math.hypot(f.x-f.cx,f.y-f.cy)>24){ f.vuelve=t+10000; f.cx=undefined; f.caza=0; } if(d>T.r+1.7){ ux=dx/d; uy=dy/d; v=T.vel; f.caza=1; } else { f.yaw=Math.atan2(dx,-dy); if(f.atq<=0){ f.atq=T.cada; f.pega=.25; if(invul<=0){ const h=Math.round(T.dano*(1+.12*(f.n-1))*(.85+Math.random()*.3)); S.vida-=h; heridaT=t; f.mord=performance.now(); son('dolor'); texto3('-'+h,x,y,'malo'); $('dano').classList.remove('ve'); void $('dano').offsetWidth; $('dano').classList.add('ve'); golpeadorG=f; if(S.vida<=0) return morir(); } } } }
+    if(!v&&d>T.ve+4){ f.cx=undefined; f.caza=0; }
     if (!v) { f.paseo-=dt; if(f.paseo<0){ f.paseo=2+Math.random()*4; f.pv=Math.random()<.5?0:1.2; f.yaw+=(Math.random()-.5)*2.4; } if(f.pv&&d>T.r+3){ ux=Math.sin(f.yaw); uy=-Math.cos(f.yaw); v=f.pv; } } else f.yaw=Math.atan2(ux,-uy);
     let nx=f.x+(ux*v+f.vx)*dt, ny=f.y+(uy*v+f.vy)*dt; for(const o of fieras) if(o!==f&&!o.fin){ const a=nx-o.x,b=ny-o.y,q=Math.hypot(a,b); if(q<1.9&&q>.01){ nx+=a/q*(1.9-q)*.3; ny+=b/q*(1.9-q)*.3; } } [nx,ny]=chocar(nx,ny); if(libre(aLL(nx,ny))){ f.andar=Math.hypot(nx-f.x,ny-f.y)/dt; f.x=nx; f.y=ny; } else f.yaw+=2; }
-  if (ob&&atqT<=0) { atqT=.5; golpeT=.26; ob.ataca=1; for(const f of fieras) if(!f.fin&&Math.hypot(f.x-x,f.y-y)-FIERA[f.t].r<3.9) herirFiera(f,daHeroe()*(f===ob?1:.6),5); }
+  if (ob&&atqT<=0) { atqT=.5; golpeT=.26; ob.ataca=1; for(const f of fieras) if(!f.fin&&(f===ob||pegaA(f))&&Math.hypot(f.x-x,f.y-y)-FIERA[f.t].r<3.9) herirFiera(f,daHeroe()*(f===ob?1:.6),5); }
   const calma=t-heridaT>5000; if(S.vida<st.vida&&calma) S.vida=Math.min(st.vida,S.vida+st.vida*dt*(cerca_(15)?.12:.025));
 }
 /* En el mapa plano, los animales son marcas simples */
@@ -1580,16 +1665,18 @@ function fieras2D(){
   const si=!ver3&&S?.modo==='pie'&&mapa?.getZoom()>=18; for(const [f,k] of marcaF) if(!si||!fieras.includes(f)||f.listo){ k.remove(); marcaF.delete(f); } if(!si) return;
   for(const f of fieras){ if(f.listo) continue; const p=aLL(f.x,f.y); let k=marcaF.get(f); const t=(f.fin?'Desollar':f.nom||FIERA[f.t].n+' '+f.n)+'|'+Math.ceil(10*f.vida/f.max); if(!k){ k=L.marker(p,{interactive:false,keyboard:false,zIndexOffset:900}).addTo(mapa); marcaF.set(f,k); } if(k.t_!==t){ k.t_=t; k.setIcon(L.divIcon({className:'f2',iconSize:[70,46],iconAnchor:[35,36],html:`<b>${t.split('|')[0]}</b><svg viewBox="0 0 40 26" width="${f.t==='oso'?46:34}"><g fill="${COLOR_F[f.t]}" opacity="${f.fin?.55:1}"><rect x="7" y="7" width="22" height="11" rx="5"/><circle cx="31" cy="9" r="6"/><path d="M9 15h4v10H9zM24 15h4v10h-4z"/></g><circle cx="33" cy="8" r="1.300" fill="#fff"/></svg>${f.fin||f.vida>=f.max?'':`<i><u style="width:${100*f.vida/f.max}%"></u></i>`}`})); } k.setLatLng(p); }
 }
-const peleando = () => { const [x,y]=aM(S.pos); return fieras.some(f=>!f.fin&&FIERA[f.t].dano&&Math.hypot(f.x-x,f.y-y)<(f.enojo>0||f.caza?15:FIERA[f.t].ve)); };
+/* Peleando: hay algo que elegiste atacar o algo que te mordió. Acechado: un animal peligroso cerca */
+const peleando = () => { const [x,y]=aM(S.pos); return fieras.some(f=>!f.fin&&FIERA[f.t].dano&&Math.hypot(f.x-x,f.y-y)<15&&(mordio(f)&&aut().def!==0||quiereF(f)&&(f.enojo>0||mira?.f===f&&Math.hypot(f.x-x,f.y-y)<6))); };
+const acechado = () => { const [x,y]=aM(S.pos); return fieras.some(f=>!f.fin&&FIERA[f.t].dano&&Math.hypot(f.x-x,f.y-y)<(f.enojo>0||f.caza?15:FIERA[f.t].ve)); };
 function usarGiro(){ if(habG>0) return; habG=6*heroeStats().cd; golpeT=.5; son('giro'); const [x,y]=aM(S.pos); for(const f of [...fieras]) if(!f.fin&&Math.hypot(f.x-x,f.y-y)<6.5) herirFiera(f,daHeroe()*1.7,16); m3?.onda(x,y); }
 function usarDash(){ if(habD>0) return; habD=3*heroeStats().cd; invul=.45; son('dash'); const k=Math.hypot(mx_,my_)||1; vx=mx_/k*58; vy=my_/k*58; ruta=[]; }
 function comer(){ const m=heroeStats().vida; if(!tengo('asado')||S.vida>=m) return; S.bolsa.asado--; S.vida=Math.min(m,S.vida+m*.5); son('pocion'); bolsa(); guardar(); }
-function morir(){ const preso=golpeadorG?.t==='guardia'&&(S.rep||0)<0, pago=preso?Math.round((S.mon||0)*.2):0; golpeadorG=null; son('pierde'); fieras=[]; guiando=null; parar(); vx=vy=0; S.vida=heroeStats().vida*.6; poner((S.base?.p||S.inicio).slice()); entrarModo(); guardar(); if(preso){ S.mon-=pago; cambiarRep(12); guardiaT=performance.now()+60000; } anunciar('Caíste',preso?'Los guardias te castigaron':'No perdiste nada'); decir(preso?'Pagaste '+dichoM(pago)+' y cumpliste parte de tu condena: +12 de reputación.':S.base?'Te despertaste junto a tu '+BASES[nBase()].n.toLowerCase()+'. Comé o descansá antes de volver.':'Te despertaste donde empezó todo.',6000); }
+function morir(){ mira=null; pausar(); const preso=golpeadorG?.t==='guardia'&&(S.rep||0)<0, pago=preso?Math.round((S.mon||0)*.2):0; golpeadorG=null; son('pierde'); fieras=[]; guiando=null; parar(); vx=vy=0; S.vida=heroeStats().vida*.6; poner((S.base?.p||S.inicio).slice()); entrarModo(); guardar(); if(preso){ S.mon-=pago; cambiarRep(12); guardiaT=performance.now()+60000; } anunciar('Caíste',preso?'Los guardias te castigaron':'No perdiste nada'); decir(preso?'Pagaste '+dichoM(pago)+' y cumpliste parte de tu condena: +12 de reputación.':S.base?'Te despertaste junto a tu '+BASES[nBase()].n.toLowerCase()+'. Comé o descansá antes de volver.':'Te despertaste donde empezó todo.',6000); }
 
 /* ===== Misiones: siempre hay algo para hacer, y tocarlas te lleva solo ===== */
 const PRINCIPAL = [
   ['Caminá: arrastrá el dedo por la pantalla',()=>S.pasos||0,25,'caminar'],
-  ['Juntá madera: parate al lado de un árbol',()=>S.cont?.madera||0,5,'rec:madera'],
+  ['Juntá madera: tocá un árbol',()=>S.cont?.madera||0,5,'rec:madera'],
   ['Encendé tu primera fogata',()=>nBase(),1,'base'],
   ['Cazá un animal',()=>S.cont?.caza||0,1,'fiera:*'],
   ['Juntá cuero de lo que cazaste',()=>S.cont?.cuero||0,2,'fiera:*'],
@@ -1632,9 +1719,9 @@ const saltear=new Map(); let quietoG=['',0];
 let tipCompra=0, guiando=null, guiaP=null, guiaT=0, ocio=0, espG=0;
 function objetivo(primera){
   let m=principal(), h=0; while(m[1]()>=m[2]&&h<30){ S.meta=(S.meta||0)+1; h++; m=principal(); }
-  if(h&&!primera){ const x=(10+(S.meta||0)*4)*h; son('nivel'); { const c=(15+(S.meta||0)*8)*h; decir('¡Misión cumplida! +'+x+' de experiencia y '+dichoM(c)+'.'); ganarXp(x); cobrar(c); } if(guiando&&!(PASEO.includes(guiando)&&guiando!=='base')) guiando='p'; guardar(); }
-  if(nBase()) { S.enc??=[]; for(let i=0;i<3;i++){ const e=S.enc[i]; if(!e){ S.enc[i]=encargo(i); continue; } if(cuenta(e)-e.b>=e.n){ S.hechos=(S.hechos||0)+1; const k=['madera','piedra','hierbas'][S.hechos%3]; S.bolsa??={}; S.bolsa[k]=tengo(k)+6; if(S.hechos%5===0) S.bolsa.gema=tengo('gema')+1; son('nivel'); decir('¡Encargo cumplido! +'+e.xp+' de experiencia'+(S.hechos%5===0?' y una gema':'')); ganarXp(e.xp); cobrar(e.xp*1.2); S.enc[i]=encargo(i); if(S.seg===i){ S.seg='p'; guiando=null; } bolsa(); guardar(); } } }
-  const q=mision(); $('obj').hidden=S.modo==='viaje'&&q.g!=='viajar'; $('oT').textContent=q.t; $('oN').textContent=q.n>1?(q.g==='viajar'?num(Math.min(q.v,q.n)):Math.floor(Math.min(q.v,q.n)))+'/'+q.n:''; $('oB').style.width=100*Math.min(1,q.v/q.n)+'%'; $('obj').classList.toggle('va',!!guiando); $('oG').textContent=guiando?'Yendo solo. Tocá para parar':'Tocá y te llevo';
+  if(h&&!primera){ const x=(10+(S.meta||0)*4)*h; son('nivel'); { const c=(15+(S.meta||0)*8)*h; decir('¡Misión cumplida! +'+x+' de experiencia y '+dichoM(c)+'.'); ganarXp(x); cobrar(c); } if((S.seg??'p')==='p'&&guiando&&!(PASEO.includes(guiando)&&guiando!=='base')){ guiando=null; parar(); autoT=performance.now()+900; } guardar(); }
+  if(nBase()) { S.enc??=[]; for(let i=0;i<3;i++){ const e=S.enc[i]; if(!e){ S.enc[i]=encargo(i); continue; } if(cuenta(e)-e.b>=e.n){ S.hechos=(S.hechos||0)+1; const k=['madera','piedra','hierbas'][S.hechos%3]; S.bolsa??={}; S.bolsa[k]=tengo(k)+6; if(S.hechos%5===0) S.bolsa.gema=tengo('gema')+1; son('nivel'); decir('¡Encargo cumplido! +'+e.xp+' de experiencia'+(S.hechos%5===0?' y una gema':'')); ganarXp(e.xp); cobrar(e.xp*1.2); S.enc[i]=encargo(i); if(S.seg===i){ S.seg='p'; if(guiando==='e'+i){ guiando=null; parar(); autoT=performance.now()+900; } } bolsa(); guardar(); } } }
+  const q=mision(); $('obj').hidden=S.modo==='viaje'&&q.g!=='viajar'; $('oT').textContent=q.t; $('oN').textContent=q.n>1?(q.g==='viajar'?num(Math.min(q.v,q.n)):Math.floor(Math.min(q.v,q.n)))+'/'+q.n:''; $('oB').style.width=100*Math.min(1,q.v/q.n)+'%'; $('obj').classList.toggle('va',!!guiando); $('oG').textContent=guiando?(autoVa()&&!porMano?'En automático. Tocá para parar':'Yendo solo. Tocá para parar'):'Tocá y te llevo';
   if(performance.now()-guiaT>900&&S.modo==='pie'&&mundo){ guiaT=performance.now(); const d=destino(PASEO.includes(guiando)?guiando:q.g); guiaP=d&&d.x!==undefined?d:null; }
 }
 /* A dónde hay que ir para una misión: un punto del mapa o un panel para abrir */
@@ -1645,7 +1732,7 @@ function destino(g){
   if (a==='rec') { if(tengo(b)>=topeR(b)) return {panel:base,msg:'No te entra más '+RECURSOS[b].toLowerCase()+'. Mejorá tu base o gastala.'}; let m=null; if(b==='hierro'&&!herr('pico')) return destino('pico');
     for (const d of [40,140,900]) { let e=1e9; for(const o of mundo.planta.caja(x-d,y-d,x+d,y+d)) if((b==='gema'?o.gr&&(o.rec==='piedra'||o.rec==='hierro'):o.rec===b)&&!agotado(o)&&!traba_(o)&&!(saltear.get(o.k)>Date.now())){ const k=Math.hypot(o.x-x,o.y-y), v=(k+14)/[1,3,6][o.gr||0]; if(k<d&&v<e&&libre(aLL(o.x,o.y))){ e=v; m=o; } } if(m) return {x:m.x,y:m.y,alto:m.rec==='madera'?14:6,para:2.3+(m.gr||0)*.5,nodo:m}; }
     return {panel:viajar,msg:'No queda '+RECURSOS[b].toLowerCase()+' en tus tierras. Viajá para descubrir más, o esperá unos minutos a que vuelva a crecer.'}; }
-  if (a==='fiera') { let m=null,e=1e9; for(const f of fieras) if((b==='*'||f.t===b||f.fin)&&!f.listo&&!FIERA[f.t].h){ const k=Math.hypot(f.x-x,f.y-y)-(f.fin?20:0); if(k<e){e=k;m=f;} } if(!m&&nBase()&&guiando){ const l=lugarFiera(30,48); if(l) m=crearFiera(b==='*'?((S.nivel||1)<2?'ciervo':'jabali'):b,...l); } return m?{x:m.x,y:m.y,alto:6,para:m.fin?1.6:.5,movil:m}:null; }
+  if (a==='fiera') { let m=null,e=1e9; for(const f of fieras) if((b==='*'||f.t===b||f.fin)&&!f.listo&&!FIERA[f.t].h){ const k=Math.hypot(f.x-x,f.y-y)-(f.fin?20:0); if(k<e){e=k;m=f;} } if(m?.fin&&guiando) m.mia=1; if(!m&&nBase()&&guiando){ const l=lugarFiera(30,48); if(l) m=crearFiera(b==='*'?((S.nivel||1)<2?'ciervo':'jabali'):b,...l); } return m?{x:m.x,y:m.y,alto:6,para:m.fin?1.6:.5,movil:m,tipoF:b}:null; }
   if (a==='campo'||a==='libre') { let m=null,e=1e9; const aq=zonaDe(S.pos); if(a==='libre'&&!mia(aq)&&!bandidos(aq)) return {actuar:1}; for(const id of conocidas){ const f=bandidos(id); if(a==='campo'?!f:f||mia(id)) continue; const c=centroHex(...partes(id)),k=Math.hypot(c[0]-x,c[1]-y)+f*25; if(k<e){e=k;m=[c,id];} } if(!m) return {panel:viajar,msg:a==='campo'?'No quedan campamentos cerca. Viajá para encontrar más.':'No quedan zonas libres acá. Viajá para descubrir más, o vencé a los bandidos.'}; return a==='campo'&&Math.hypot(m[0][0]-x,m[0][1]-y)<33?{actuar:1}:{x:m[0][0],y:m[0][1]-(a==='campo'?13:0),alto:11,para:3}; }
   if (a==='mejor') { if(S.ropa.some(q=>q.t>0)) return {panel:()=>abrirInv(),msg:'Ya tenés una guardada: tocala y ponétela.'}; S.receta=recetaFacil(S.ofp); return destino('receta'); }
   if (a==='oficio') return nBase()<2?destino('base'):enBase(talleres,'Abrí el que más te guste y elegilo como principal.');
@@ -1667,16 +1754,18 @@ function destino(g){
   return null;
 }
 const PASEO=['base','receta','merca','gente','campo','caballo'];
-function seguir(k){ if(PASEO.includes(k)){ if(k==='base'||k==='receta') S.seg='p'; guiando=k; } else { S.seg=k; guiando=k; } espG=0; guiaT=0; objetivo(); guiar(performance.now()); }
+function seguir(k,solo){ porMano=!solo; mira=null; nulos=0; if(!solo) autoPausa=''; if(PASEO.includes(k)){ if(k==='base'||k==='receta') S.seg='p'; guiando=k; } else { S.seg=k; guiando='e'+k; /* nunca 0: la guía del primer encargo se perdía */ } espG=0; guiaT=0; quietoG=['',0]; pintarAuto(); objetivo(); guiar(performance.now()); }
+let nulos=0; const soltarGuia = () => { bloquear(); guiando=null; parar(); objetivo(); };
 function guiar(t){
   if (!guiando||!S||S.modo!=='pie'||combate||!mundo||!$('fondo').hidden||empuje||ocupado) return; if(alejado){ alejado=false; vista(); }
-  const d=destino(PASEO.includes(guiando)?guiando:mision().g); if(!d) return; const [x,y]=aM(S.pos);
+  const d=destino(PASEO.includes(guiando)?guiando:mision().g); if(!d){ if(!porMano&&++nulos>25){ nulos=0; soltarGuia(); } return; } nulos=0; const [x,y]=aM(S.pos);
   if (peleando()) { if(ruta.length&&!d.movil) parar(); if(!d.movil) return; }
   else if ((S.vida??1e9)<heroeStats().vida*.4) { if(tengo('asado')) return comer(); if(ruta.length) parar(); if(t-espG>7000){ espG=t; decir('Recuperando fuerzas…'); } return; }
-  if (d.panel) { const p=d.panel; guiando=null; parar(); if(d.msg) decir(d.msg,7000); objetivo(); return p(); }
+  if (!porMano&&(d.actuar||d.panel===viajar)) return soltarGuia();
+  if (d.panel) { const p=d.panel; if(!porMano) bloquear(); guiando=null; parar(); if(d.msg) decir(d.msg,7000); objetivo(); return p(); }
   if (d.actuar) { guiando=null; parar(); objetivo(); return actuar(); }
   /* Seguro contra trabas: si en 9 segundos no se mueve ni junta nada, descarta ese recurso o suelta la guía */
-  const huella=x.toFixed(0)+','+y.toFixed(0)+Object.values(S.bolsa||{}).join(); if(huella!==quietoG[0]||peleando()||junta) quietoG=[huella,t]; else if(t-quietoG[1]>9000){ quietoG=[huella,t]; if(d.nodo) saltear.set(d.nodo.k,Date.now()+120e3); else { guiando=null; parar(); decir('No encontré cómo seguir desde acá. Movete unos pasos y tocá la misión de nuevo.'); } return; }
+  const huella=x.toFixed(0)+','+y.toFixed(0)+Object.values(S.bolsa||{}).join(); if(huella!==quietoG[0]||peleando()||junta) quietoG=[huella,t]; else if(t-quietoG[1]>9000){ quietoG=[huella,t]; if(d.nodo) saltear.set(d.nodo.k,Date.now()+120e3); else if(!porMano) soltarGuia(); else { guiando=null; parar(); decir('No encontré cómo seguir desde acá. Movete unos pasos y tocá la misión de nuevo.'); } return; }
   const k=Math.hypot(d.x-x,d.y-y); if (k<=(d.para||2)+.6) { if(ruta.length&&!d.movil) parar(); return; } if(junta) return;
   const fin=ruta.length&&aM(ruta.at(-1)), px=d.x-(d.x-x)/k*(d.para||2), py=d.y-(d.y-y)/k*(d.para||2); if(fin&&Math.hypot(fin[0]-px,fin[1]-py)<(d.movil?2.2:4)) return;
   const g=guiando; caminar(aLL(px,py)); guiando=g;
@@ -1775,13 +1864,14 @@ let avisoT=0; const decir = (t,ms=4200) => { const e=$('msg'); clearTimeout(avis
 let lugarA='', lugarT=0; const vistosL={};
 function anunciar(t,sub=''){ if(!t||t===lugarA) return; const ya=Date.now(); lugarA=t; if(ya-(vistosL[t]||0)<45000||ya-lugarT<3500) return; vistosL[t]=lugarT=ya; const e=$('lugar'); e.firstElementChild.textContent=t; e.lastElementChild.textContent=sub; e.classList.remove('ve'); void e.offsetWidth; e.classList.add('ve'); }
 
+let usar=null;
 function hud(){
   const v=S.modo==='viaje', n=S.nivel||1, st=heroeStats(), V=S.vida??st.vida; $('nivel').textContent=n; $('modo').textContent=v?'A caballo':S.nombre; $('info').hidden=!v; $('info').textContent=v?num(S.metros/1000)+' km · '+num(km2(),2)+' km²':''; $('barraVida').hidden=v; $('vida').style.width=100*V/st.vida+'%'; $('xp').style.width=Math.min(100,100*(S.xp||0)/xpPara(n))+'%';
-  hudRep(); $('bCentrar').hidden=ver3||sigue; objetivo(); contexto();
-  if(!v&&mundo&&!combate){ const p=peleando(), as=tengo('asado'), h=as&&V<st.vida*.75; $('hab').hidden=!p&&!h; $('hGiro').hidden=$('hDash').hidden=!p; $('hComer').hidden=!h; $('hComer').querySelector('b').textContent=as; document.body.classList.toggle('lucha',p);
+  pintarAuto(); fichaCab(); hudRep(); $('bCentrar').hidden=ver3||sigue; objetivo(); contexto();
+  if(!v&&mundo&&!combate){ const p=peleando()||acechado(), u=alAlcance(), as=tengo('asado'), h=as&&V<st.vida*.75; $('hab').hidden=!p&&!h&&!u; { const b=$('hUsar'); b.hidden=!u; usar=u?.[2]; const k=u?u[0]+u[1]:''; if(u&&b.dataset.k!==k){ b.dataset.k=k; b.innerHTML=ico(u[1])+'<span>'+u[0]+'</span>'; } } $('hGiro').hidden=$('hDash').hidden=!p; $('hComer').hidden=!h; $('hComer').querySelector('b').textContent=as; document.body.classList.toggle('lucha',p);
     const [x,y]=aM(S.pos), l=lugar(); if(cerca_(16)) anunciar('Tu '+BASES[nBase()].n.toLowerCase()); else if(mundo.enPlaza(x,y)) anunciar(mundo.carteles.filter(c=>c.hito).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.t||'Plaza'); else if(enCalle(S.pos)) anunciar(l.calle); else anunciar(l.suelo); } else $('hab').hidden=true;
 }
-$('hGiro').onpointerdown=e=>{ e.preventDefault(); usarGiro(); }; $('hDash').onpointerdown=e=>{ e.preventDefault(); usarDash(); }; $('hComer').onclick=comer;
+$('hGiro').onpointerdown=e=>{ e.preventDefault(); usarGiro(); }; $('hDash').onpointerdown=e=>{ e.preventDefault(); usarDash(); }; $('hComer').onclick=comer; $('hUsar').onclick=()=>usar?.(); $('bAuto').onclick=tocarAuto; $('bCab').onclick=()=>{ viajar(); }; $('bCab').firstElementChild.innerHTML=CABALLO;
 
 function plazaCerca(){ const [x,y]=aM(S.pos); let c=null,d=1e9; for(const p of mundo?.plazas||[]){ const q=[(p.b[0]+p.b[2])/2,(p.b[1]+p.b[3])/2],k=Math.hypot(q[0]-x,q[1]-y); if(k<d&&dentro(q[0],q[1],p.P)&&libre(aLL(...q))){d=k;c=[q,p.n,k];} } return c; }
 
@@ -1805,7 +1895,7 @@ function contexto(){
   else a=reclamar;
   if(!a&&!v&&nBase()>1&&!peleando()&&cabG?.ve&&Math.hypot(cabG.x-x,cabG.y-y)<6) a=['Montar tu caballo','Descubrí mapa con tu recorrido real','viajar',montar];
   const gc=!v&&!peleando()&&!mercaCerca(7)&&genteCerca(favorG?4.5:3.6); if(gc&&!(asesino()&&gc.k!=='guardia')) a=[gc.fijo?(favorListo()?'Entregar a ':'Hablar con ')+gc.nom:'Hablar con '+gc.nom,gc.fijo?S.favor.ti:gc.fav&&!S.favor?'Necesita ayuda':OFI_G[gc.k][0].toUpperCase()+OFI_G[gc.k].slice(1),'habla',()=>hablar(gc)];
-  if(guiando&&!v) a=null;
+  if((guiando||alejado)&&!v) a=null;
   if(ocupado) a=['Ubicándote…','Buscando tu GPS','bandera',()=>{}]; accion=a; const b=$('bZona'); b.hidden=!a; if(!a) return; const k=a.slice(0,3).join('|'); if(b.dataset.k===k) return; b.dataset.k=k; b.className=a[2]==='ir'?'sec':'pri'; b.innerHTML=ico(a[2])+'<span><b></b><small></small></span>'; b.querySelector('b').textContent=a[0]; b.querySelector('small').textContent=a[1];
 }
 
@@ -1824,11 +1914,11 @@ $('mini').onclick=verMapa;
 $('bBase').onclick=()=>{ son('clic'); base(); }; $('bMision').onclick=()=>{ son('clic'); misiones(); }; $('bMochila').onclick=()=>{ son('clic'); abrirInv(); };
 $('bZona').onclick=()=>{ son('clic'); accion?.[3](); };
 $('bHeroe').onclick=$('estado').onclick=()=>{ son('clic'); heroe(); };
-$('obj').onclick=()=>{ son('clic'); if(S.modo==='viaje') return decir($('oT').textContent); if(guiando){ guiando=null; parar(); objetivo(); } else seguir(S.seg??'p'); };
+$('obj').onclick=()=>{ son('clic'); if(S.modo==='viaje') return decir($('oT').textContent); if(guiando){ guiando=null; parar(); pausar(); objetivo(); } else seguir(S.seg??'p'); };
 const HAB = [['Torbellino','Girás y dañás todo lo que te rodea',1],['Embestida','Atravesás la horda y esquivás golpes',1],['Grito de guerra','Aturde a los que te rodean',3],['Salto sísmico','Caés sobre el grupo y lo hacés volar',5]];
 $('bModo').onclick=viajar;
 const ayuda = () => hoja('Cómo se juega','Tu barrio real es el tablero. Conquistalo zona por zona.',[
-  ['Moverte','dato',null,true,'Arrastrá el dedo, o tocá un punto y tu personaje va solo','bota'],['Misiones','dato',null,true,'Tocá la misión y tu personaje va solo','mision'],['Juntar recursos','dato',null,true,'Quedate quieto al lado de árboles, rocas o flores','madera'],
+  ['Moverte','dato',null,true,'Arrastrá el dedo, o tocá un punto y tu personaje va solo','bota'],['Misiones','dato',null,true,'Tocá la misión y tu personaje la hace solo. Con el automático, sigue con la próxima','mision'],['Juntar recursos','dato',null,true,'Tocá un árbol, una roca, una flor o un animal, o usá el botón que aparece al lado','madera'],
   ['Conquistar','dato',null,true,'Andá al lugar y vencé a los saqueadores, o plantá un estandarte al pasar galopando','bandera'],['Ropa','dato',null,true,'Fabricala en Talleres, ganala en los campamentos o comprala','pecho'],['Gente','dato',null,true,'Tocá a quien tenga un "!" para hacerle un favor. Los puntos dorados son comerciantes','habla'],['Pelear','dato',null,true,'Contra bandidos podés pelear a distancia y ganar botín','espada'],
   ['Defender','dato',null,true,'Dejá guardias. Cada día que tenés una zona, se defiende mejor','escudo'],['Descubrir','dato',null,true,'Montá tu caballo en el colectivo o el tren y se abre el mapa','viajar'],['Entendido','pri']]);
 function ajustes(){
@@ -1836,6 +1926,7 @@ function ajustes(){
   hoja('Ajustes',demo?'Estás en la demo, con un colectivo simulado de Ciudadela hacia Villa Luro.':'',[
     ['Cómo se juega','sec',ayuda,false,'Lo básico en un minuto','ayuda'],
     [conSonido()?'Sonido: prendido':'Sonido: apagado','sec',()=>{ try{ localStorage.setItem('conquista-mudo',conSonido()?'1':'0'); }catch(e){} decir(conSonido()?'Sonido prendido.':'Sonido apagado.'); },false,'Tocá para cambiarlo','sonido'],
+    ['Modo automático: '+(aut().on?'prendido':'apagado'),'sec',ajusteAuto,false,'Qué hace tu personaje cuando va solo','ir'],
     [en2D()?'Gráficos: 2D':'Gráficos: 3D','sec',()=>{ try{ localStorage.setItem('conquista-2d',en2D()?'0':'1'); }catch(e){} decir(en2D()?'Gráficos en 2D.':'Gráficos en 3D.'); if(!en2D()&&!m3) cargar3D(); else vista(); },false,en2D()?'Pasar a 3D':'Pasar a 2D, que gasta menos batería','ojo'],
     ...(demo?[['Salir de la demo','sec',()=>{ S=null; location.reload(); },false,'Volver a la pantalla de inicio','ir']]:[]),
     ['Borrar partida','lin',()=>hoja('¿Borrar la partida?','Se pierde todo lo que descubriste y conquistaste. No se puede deshacer.',[['Conservar partida','pri'],['Borrar','lin',()=>{ S=null; try{localStorage.removeItem(clave());}catch(e){} location.reload(); }]]),false,'Empezar de cero','borrar']],true);
@@ -1847,7 +1938,7 @@ function jugar(){
   const alto=()=>document.documentElement.style.setProperty('--panel',$('abajo').offsetHeight+'px'); alto(); addEventListener('resize',alto);
   if(S.modo==='viaje') decir('Seguís a caballo. Dejá la pantalla prendida.');
   pasarTiempo(true); if(!en2D()) cargar3D();
-  setTimeout(verCaballo,1200); setInterval(verCaballo,30000); setInterval(cargarCalles,3000); setInterval(cargarVial,1200); setInterval(()=>{ if(S&&!combate){ hud(); if(S.modo==='pie') minimapa(); } },300); setInterval(()=>guiar(performance.now()),220); setInterval(()=>{ if(S?.modo==='pie'&&!combate) for(const [b,c,m] of [['hGiro',habG,6],['hDash',habD,3]]) $(b).style.setProperty('--cd',c/m*100+'%'); },100); { let q=0; setInterval(()=>{ if(!S||S.modo!=='pie'||combate||guiando||ruta.length||empuje||junta||!$('fondo').hidden){ q=0; return; } if(++q===12) decir('¿No sabés qué hacer? Tocá la misión y te llevo.'); },1500); } setInterval(()=>{ if(S&&ver3&&!combate&&!document.hidden&&Math.random()<.5&&!m3.noche()) son('pajaro'); },5200); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
+  setTimeout(verCaballo,1200); setInterval(verCaballo,30000); setInterval(cargarCalles,3000); setInterval(cargarVial,1200); setInterval(()=>{ if(S&&!combate){ hud(); if(S.modo==='pie') minimapa(); } },300); setInterval(()=>{ const t=performance.now(); atender(t); guiar(t); tickAuto(t); },220); setInterval(()=>{ if(S?.modo==='pie'&&!combate) for(const [b,c,m] of [['hGiro',habG,6],['hDash',habD,3]]) $(b).style.setProperty('--cd',c/m*100+'%'); },100); { let q=0; setInterval(()=>{ if(!S||S.modo!=='pie'||combate||guiando||ruta.length||empuje||junta||mira||!$('fondo').hidden){ q=0; return; } if(++q===12) decir('¿No sabés qué hacer? Tocá la misión y te llevo.'); },1500); } setInterval(()=>{ if(S&&ver3&&!combate&&!document.hidden&&Math.random()<.5&&!m3.noche()) son('pajaro'); },5200); requestAnimationFrame(t=>{reloj=t;cuadro(t);});
 }
 const nombre=()=>$('nombre').value.trim()||'Viajero';
 $('bCrear').onclick=async()=>{

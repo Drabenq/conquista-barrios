@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17382f">
-<title>Conquista de barrios: fase 2.17</title>
+<title>Conquista de barrios: fase 2.18</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&family=Outfit:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -62,7 +62,7 @@ button:disabled{opacity:.6;cursor:default}
 #abajo button:active{background:#fff2}#abajo svg{width:26px;height:26px;filter:drop-shadow(0 1px 2px #0008)}
 #bZona{position:fixed;z-index:850;left:50%;width:max-content;transform:translateX(-50%);bottom:calc(var(--panel,72px) + 27px);display:flex;gap:11px;align-items:center;text-align:left;padding:8px 22px 8px 16px;border-radius:30px;max-width:calc(100% - 32px);min-height:58px;box-shadow:0 3px 12px #0006;border:2px solid #f7f4e6}
 #bZona svg{width:28px;height:28px;flex:none}#bZona b{display:block;font-size:18px;line-height:1.15}#bZona small{display:block;font-size:15px;font-weight:500;line-height:1.2}
-#msg{position:fixed;z-index:2200;left:50%;bottom:calc(var(--panel,72px) + 88px);width:max-content;max-width:min(420px,calc(100% - 40px));background:#17382ff2;color:#fff;border-radius:12px;padding:9px 15px;line-height:1.25;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .25s,transform .25s}
+#msg{position:fixed;z-index:2200;left:50%;bottom:calc(var(--panel,72px) + 100px);width:max-content;max-width:min(420px,calc(100% - 40px));background:#17382ff2;color:#fff;border-radius:12px;padding:9px 15px;line-height:1.25;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .25s,transform .25s}
 #msg.ve{opacity:1;transform:translate(-50%,0)}
 #lugar{position:fixed;z-index:840;left:0;right:0;top:31%;text-align:center;color:#fff;pointer-events:none;opacity:0;text-shadow:0 2px 10px #000a,0 1px 2px #000a}
 #lugar.ve{animation:lugar 3s ease-out}#lugar b{display:block;font:600 34px/1.05 "Grenze Gotisch",Georgia,serif;padding:0 24px}#lugar span{font-size:17px;font-weight:500}
@@ -88,13 +88,14 @@ button:disabled{opacity:.6;cursor:default}
 #pAyuda{position:absolute;left:16px;right:16px;top:24%;text-align:center;font-size:19px;font-weight:700;text-shadow:0 1px 4px #000,0 0 10px #000;pointer-events:none}
 body.lucha #msg{bottom:auto;top:calc(232px + env(safe-area-inset-top))}#mHab{position:fixed;z-index:856}#mHab[hidden],.habs button[hidden]{display:none}.habs button:disabled{opacity:.45}.hPocion b{position:absolute;right:13px;bottom:7px;font-size:17px;text-shadow:0 1px 2px #000}
 .capa{position:fixed;inset:0;z-index:2000;overflow:auto}
-#inicio{background:var(--bosque);color:#fff;display:flex;flex-direction:column}
-#inicio .dib{width:100%;height:min(40vh,360px);display:block;flex:none}
-#inicio .txt{width:100%;max-width:520px;margin:0 auto;padding:18px 20px calc(20px + env(safe-area-inset-bottom))}
-#inicio h1{font-size:clamp(38px,11vw,52px);margin-bottom:8px}
-#inicio label{display:block;margin:18px 0 6px;font-weight:700}
-#inicio input{width:100%;height:50px;border:0;border-radius:10px;padding:0 14px;background:#fff;color:var(--tinta)}
-#inicio button{width:100%;margin-top:10px}
+#inicio{background:#7a4a2c url(portada.jpg?v=1) 50% 0/cover no-repeat;color:var(--hueso);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#inicio h1{flex:none;margin:calc(24px + env(safe-area-inset-top)) 12px 0;font-size:clamp(38px,12vw,66px);line-height:1;text-align:center;color:#fff3dc;text-shadow:0 3px 0 #4d1c12,0 0 26px #2a1010b0}
+#inicio .txt{flex:none;box-sizing:border-box;width:calc(100% - 24px);max-width:460px;margin:min(40vh,390px) 0 calc(12px + env(safe-area-inset-bottom));padding:16px 18px 14px;background-color:var(--roble);background-image:var(--tx-madera);border:3px solid #120b06;border-radius:9px;box-shadow:inset 0 0 0 2px var(--laton),0 10px 30px #000a}
+#inicio label{display:block;margin:0 0 6px;font-weight:700}
+#inicio input{box-sizing:border-box;width:100%;height:50px;border:0;border-radius:6px;padding:0 14px;background:#f1e6cd;color:#2b1b0e;font-weight:500;box-shadow:inset 0 2px 5px #0006}
+#inicio button{width:100%;margin-top:10px}#inicio .nota{margin:12px 0 8px;font-size:14.500px;line-height:1.35;color:var(--ceniza)}
+@media(max-height:520px) and (orientation:landscape){#inicio{background-position:50% 22%;flex-direction:row;justify-content:space-between;align-items:flex-start}#inicio h1{width:44vw;margin:14px 0 0;font-size:40px}#inicio .txt{width:50vw;margin:10px 12px 10px 0}}
+@media(min-width:900px) and (min-height:521px){#inicio{flex-direction:row;justify-content:space-between;align-items:flex-start}#inicio h1{width:56vw;margin:5vh 0 0}#inicio .txt{width:400px;margin:auto 5vw auto 0}}
 #errIni{margin-top:12px;background:#fff;color:var(--rojo);border-radius:10px;padding:10px 14px;font-weight:500}
 .nota{font-size:15px;margin-top:14px;color:#d5e3dc}
 
@@ -138,7 +139,7 @@ body.lucha #msg{bottom:auto;top:calc(232px + env(safe-area-inset-top))}#mHab{pos
 .donde{display:grid;justify-items:center;align-content:end;text-align:center}.donde b{display:block;padding:3px 9px;border-radius:9px;background:#17382f;color:#fff;font:700 14px/1.15 Inter,system-ui,sans-serif;white-space:nowrap}.donde.cab b{background:#6b3f22}.donde small{display:block;font-size:12px;font-weight:500;color:#ffe08a}.donde span{position:relative;display:grid;place-items:center;width:64px;height:44px}.donde span::before{content:"";position:absolute;width:56px;height:56px;border-radius:50%;background:#ffd35c55;box-shadow:0 0 0 3px #ffd35c;animation:late 1.6s ease-out infinite}.donde span svg{position:relative;width:60px}@keyframes late{from{transform:scale(.6);opacity:1}to{transform:scale(1.35);opacity:0}}@media (prefers-reduced-motion:reduce){.donde span::before{animation:none}}
 #hab svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#hab #hComer{background:#3f7a3d}#hab #hComer svg{stroke:none}#hab b{position:absolute;right:9px;bottom:3px;text-shadow:0 1px 2px #000}
 #dano{position:fixed;inset:0;z-index:830;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px #b01000}#dano.ve{animation:dano .5s}@keyframes dano{0%{opacity:.75}100%{opacity:0}}
-#carga{background:var(--bosque);color:#fff;display:grid;place-items:center;text-align:center;z-index:1800;transition:opacity .5s}#carga.va{opacity:0;pointer-events:none}#carga div{width:min(300px,80vw)}#carga b{font:600 32px/1.1 "Grenze Gotisch",Georgia,serif}#carga p{margin:8px 0 18px;min-height:2.8em}#carga i{display:block;height:6px;border-radius:3px;background:#fff2;overflow:hidden}#carga i span{display:block;height:100%;width:40%;background:#ffd35c;border-radius:3px;animation:va 1.3s ease-in-out infinite alternate}@keyframes va{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
+#carga{background:linear-gradient(#1c120b99,#1c120bd9),#4a2f1c url(portada.jpg?v=1) 50% 0/cover;color:#fff3dc;display:grid;place-items:center;text-align:center;z-index:1800;transition:opacity .5s}#carga.va{opacity:0;pointer-events:none}#carga div{width:min(300px,80vw)}#carga b{font:600 32px/1.1 "Grenze Gotisch",Georgia,serif}#carga p{margin:8px 0 18px;min-height:2.8em}#carga i{display:block;height:10px;border-radius:5px;background:#120b06;box-shadow:0 0 0 2px var(--laton);overflow:hidden}#carga i span{display:block;height:100%;width:40%;background:#ffd35c;border-radius:3px;animation:va 1.3s ease-in-out infinite alternate}@keyframes va{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
 #hX:empty{display:none}#hX.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}#hX.chips button{min-height:54px;padding:4px;font-size:14px;line-height:1.15;font-weight:500;background:#ffffff1c;color:#fff}#hX.chips .pri{background:var(--rojo);font-weight:700}
 #inv{position:fixed;inset:0;margin:auto;max-width:560px;background:#1d1712 radial-gradient(120% 60% at 50% 18%,#4a3a2a,#1d1712 75%);color:#f3ead6;overflow:auto;padding:6px 12px calc(10px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #inv header{display:flex;align-items:center;justify-content:space-between}#inv h2{font-size:30px}#iX{width:46px;min-height:44px;padding:0;background:none;color:inherit;font-size:28px}
@@ -167,6 +168,90 @@ i.sube{position:absolute;right:4px;bottom:4px;border:6px solid transparent;borde
 #rotulos .bicho{position:absolute;left:0;top:0;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap}#rotulos .bicho i{display:block;width:46px;height:5px;margin:1px auto;background:#000a;border-radius:3px;overflow:hidden}#rotulos .bicho i u{display:block;height:100%;background:#e24a36}
 #rotulos .crit{color:#ffd84d;font-size:23px}#rotulos .malo2{color:#ff8a78;font-size:19px}
 
+/* ===== Piel: roble, hierro y cintas heráldicas ===== */
+:root{--roble:#2a1d13;--roble2:#3d2b1c;--veta:#543b26;--laton:#c99a45;--laton2:#f0cf86;--hueso:#f1e6cd;--ceniza:#c4b393;--lacre:#a92b22;--lacre2:#7c1a15;--musgo:#5f8f4a;
+ --marco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M4 4h64v64H4z' fill='none' stroke='%23120b06' stroke-width='6'/%3E%3Cpath d='M4 4h64v64H4z' fill='none' stroke='%238a6a3a' stroke-width='2.5'/%3E%3Cg fill='%23555b5a' stroke='%23120b06' stroke-width='1.5'%3E%3Cpath d='M1 1h24l-4 8H9v12l-8 4zM71 1H47l4 8h12v12l8 4zM1 71h24l-4-8H9V51l-8-4zM71 71H47l4-8h12V51l8-4z'/%3E%3C/g%3E%3Cg fill='%23c3c9c4'%3E%3Ccircle cx='6' cy='6' r='2'/%3E%3Ccircle cx='66' cy='6' r='2'/%3E%3Ccircle cx='6' cy='66' r='2'/%3E%3Ccircle cx='66' cy='66' r='2'/%3E%3C/g%3E%3C/svg%3E")}
+.pri{background:linear-gradient(#bf3529,var(--lacre) 45%,var(--lacre2));box-shadow:inset 0 0 0 1.500px #e58a6b66,inset 0 1px 0 #ffb59a88,0 2px 0 #3d0b08}
+.sec{background:linear-gradient(#4a3523,#33241700),var(--roble2);color:var(--hueso);box-shadow:inset 0 0 0 1.500px #8a6a3a99,inset 0 1px 0 #ffe9b733,0 2px 0 #0e0805}
+.lin{box-shadow:inset 0 0 0 1.500px #8a6a3a;color:var(--hueso)}
+button:not(:disabled):active{filter:brightness(1.18)}
+button:focus-visible,input:focus-visible{outline-color:var(--laton2)}
+
+/* Menús: la barra de abajo queda a la vista para saltar de uno a otro */
+body:has(#fondo:not([hidden])):not(:has(#pelea:not([hidden]))):not(:has(#abajo[hidden])) #abajo{z-index:2150;opacity:1}
+body:not(:has(#pelea:not([hidden]))):not(:has(#abajo[hidden])) #fondo{bottom:calc(var(--panel,72px) - 8px)}
+#fondo{background:rgba(12,8,4,.62)}
+#hoja{background:var(--tx-madera,none) var(--roble);color:var(--hueso);border:18px solid transparent;border-image:var(--marco) 25 / 18px;border-bottom-width:0;border-radius:0;padding:4px 6px 22px;max-height:calc(100% - 26px);box-shadow:0 -10px 40px #000a;scrollbar-width:thin;scrollbar-color:var(--veta) transparent}
+#hoja h2,#inv h2{position:relative;width:max-content;max-width:calc(100% - 40px);margin:0 0 12px -18px;padding:7px 44px 9px 22px;font-size:29px;color:#fff3dc;background:linear-gradient(#bd3428,#8c1f19);clip-path:polygon(0 0,100% 0,calc(100% - 17px) 50%,100% 100%,0 100%);text-shadow:0 2px 0 #4d0f0b}
+#hP{line-height:1.38;color:#e6d8bb;padding:0 4px}
+#bCerrar,#iX{color:var(--hueso)}#bCerrar{right:-4px;top:0;z-index:2;background:#1a110ad9;border-radius:50%;width:42px;min-height:42px;font-size:24px;box-shadow:inset 0 0 0 1.500px #8a6a3a}
+#hoja .ops{grid-template-columns:1fr 1fr;gap:9px}#hoja .ops>*{grid-column:span 2}
+#hoja .ops .sec{background:linear-gradient(#4c3825,#38281a);color:var(--hueso)}
+#hoja .ops button{border-radius:7px}.rica{gap:12px;padding:9px 13px 9px 9px}
+.rica>svg{box-sizing:content-box;padding:8px;border-radius:6px;background:#150d08b3;box-shadow:inset 0 0 0 1.500px #7a5c35aa,inset 0 3px 8px #000a;color:var(--laton2)}
+.pri.rica>svg{background:#4d0f0b99;box-shadow:inset 0 0 0 1.500px #f0b49066,inset 0 3px 8px #0006;color:#fff0d6}
+.rica b{font-size:18px}.rica small{opacity:1;color:var(--ceniza)}.pri.rica small{color:#ffdcc9}.rica>span{flex:1}
+#hoja .dato{background:#0f090555;box-shadow:inset 0 0 0 1px #6b4f2f66;color:var(--hueso)}#hoja button:disabled:not(.dato){opacity:.5}
+#hoja .ops>.los{grid-column:span 1;display:grid;justify-items:center;align-content:start;text-align:center;gap:7px;padding:13px 8px 12px;min-height:122px}.los>svg{width:38px!important;height:38px!important;padding:9px!important}.los small{font-size:14px!important}
+.reqs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.req{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;border-radius:5px;background:#0006;font-size:15px;font-weight:700;color:#ffb6a3;font-variant-numeric:tabular-nums}.req svg{width:21px;height:21px;flex:none}.req.si{color:#c9efb0}.pri .req{background:#3d0b0899}
+.prog{display:block;height:7px;margin-top:8px;border-radius:4px;background:#0009;box-shadow:inset 0 0 0 1px #0008;overflow:hidden}.prog u{display:block;height:100%;background:linear-gradient(#ffe39a,#d39a35)}
+#hA:empty{display:none}#hA{position:relative;margin:-4px -6px -20px;height:172px;overflow:hidden;background:radial-gradient(90% 120% at 70% 0,#e7a65a,#8a4f36 48%,#2f2119 100%)}#hA::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,var(--roble) 97%),linear-gradient(90deg,#1a100a88,#0000 45%)}#hA img,#hA>svg{position:absolute;right:0;bottom:4px;height:178px;width:auto;max-width:none}#hA::after{pointer-events:none}#hA canvas{position:absolute;right:6px;bottom:-92px;height:268px}#hA{box-shadow:0 0 0 2px #120b06,0 0 0 3.5px #8a6a3a;border-radius:3px}#hA:has(canvas)::after{background:linear-gradient(#0000 62%,var(--roble) 99%)}.hacer{background:linear-gradient(#5b442d,#3f2d1d)!important;box-shadow:inset 0 0 0 2px #c99a45,0 2px 0 #0e0805!important}.hacer.rica>svg{background:#150d08b3;color:var(--laton2);box-shadow:inset 0 0 0 1.500px #7a5c35aa}.hacer.rica small{color:var(--ceniza)}
+#datos{gap:8px}#datos>div{background:#0f090566;border-radius:6px;padding:8px 4px;text-align:center;box-shadow:inset 0 0 0 1px #6b4f2f66}#datos b{font-size:22px;color:var(--laton2)}#datos span{color:var(--ceniza)}#hoja #datos.bolso div,.bolso div{background:#0f090566;border-radius:6px}
+#hX.chips button{background:#0f090577;color:var(--ceniza);border-radius:6px;box-shadow:inset 0 0 0 1px #6b4f2f88}#hX.chips .pri{background:linear-gradient(#bf3529,var(--lacre2));color:#fff}
+
+/* Barra de abajo */
+#abajo{background:var(--tx-madera,none) var(--roble);border-top:3px solid #6f7675;box-shadow:0 -1px 0 #120b06,0 -6px 18px #0009,inset 0 2px 0 #120b06;padding:3px 4px calc(3px + env(safe-area-inset-bottom))}.anda #abajo{opacity:.55}
+#abajo button{position:relative;color:var(--ceniza);min-height:56px;border-radius:0;font-size:13.500px;font-weight:700}#abajo button+button{box-shadow:-1px 0 0 #120b06,-2px 0 0 #ffffff12}#abajo svg{width:29px;height:29px;color:var(--hueso)}
+body:has(#fondo:not([hidden]))[data-menu=bModo] #bModo,body:has(#fondo:not([hidden]))[data-menu=bMision] #bMision,body:has(#fondo:not([hidden]))[data-menu=bBase] #bBase,body:has(#fondo:not([hidden]))[data-menu=bMochila] #bMochila,body:has(#fondo:not([hidden]))[data-menu=bHeroe] #bHeroe{background:linear-gradient(#bd3428,#7c1a15);color:#fff}
+#abajo [data-aviso]::before{content:attr(data-aviso);position:absolute;top:1px;left:calc(50% + 8px);width:max-content;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:var(--laton2);color:#2a1406;font:700 13px/19px "Alegreya Sans",sans-serif;box-shadow:0 0 0 2px var(--roble)}
+
+/* HUD */
+#estado{width:186px;min-height:58px;gap:0;padding:0 12px 0 0;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#1c120bf0 20%,#1c120bb0);box-shadow:inset 0 0 0 1.500px #8a6a3a88,0 2px 8px #0006;margin-left:4px}
+#nivel{width:48px;height:58px;margin:-3px 9px -5px -4px;border:0;border-radius:0;background:linear-gradient(#d2412f,#8b1f18);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:9px;font-size:27px;color:#fff5e0;text-shadow:0 2px 0 #4d0f0b;position:relative}#nivel::after{content:"";position:absolute;inset:3px;border:1.500px solid #f0cf86;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);border-bottom:0}
+#barraVida{position:relative;height:15px;border-radius:3px;background:#0b0604;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #7a5c3566;margin-top:2px}#vida{background:linear-gradient(#f0644c,#b8281d 60%,#8e1c14)}#barraVida::after{content:attr(data-v);position:absolute;inset:0;font:700 12.500px/15px "Alegreya Sans",sans-serif;text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
+#barraXp{height:5px;margin-top:3px;background:#0b0604}#modo{font-size:16px;text-shadow:0 1px 2px #000}
+#izq{top:calc(76px + env(safe-area-inset-top));left:12px;gap:0}
+#obj{border-radius:3px 9px 9px 3px;background:linear-gradient(90deg,#1c120bf0,#1c120baa);border-left:4px solid var(--laton);padding:7px 12px 8px 10px;box-shadow:0 2px 8px #0006}#obj>span{font-weight:700;color:#fff6e3}#obj small{color:var(--laton2)}#obj i{height:5px;background:#0009}#oB{background:linear-gradient(#ffe39a,#d39a35)}#obj.va{border-left-color:#ffe39a;box-shadow:inset 0 0 0 1.500px #ffe39acc,0 2px 8px #0006}
+#bAuto{min-height:36px;margin:5px 0 0;border-radius:3px 9px 9px 3px;background:#1c120bcc;border-left:4px solid #7a8280;font-size:14.500px;padding:0 13px 0 9px}#bAuto[data-e=si]{background:linear-gradient(#ffe39a,#d9a441);border-left-color:#fff6e3}#gana{margin-top:7px}
+#mini{width:102px;height:102px;right:10px;border:0;background:#120b06;box-shadow:0 0 0 2px #120b06,0 0 0 5px #8a6a3a,0 0 0 6.500px #f0cf8699,0 0 0 8px #120b06,0 4px 12px #0009;overflow:visible;top:calc(16px + env(safe-area-inset-top));right:16px}#mini canvas{border-radius:50%}#mini::before{content:"N";position:absolute;left:50%;top:-13px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--lacre);color:#fff3dc;font:700 13px/20px "Alegreya Sans",sans-serif;box-shadow:0 0 0 1.500px #f0cf86,0 0 0 3px #120b06}
+#bCab,#bSuc{right:12px;min-height:36px;border-radius:6px;background:linear-gradient(#5a3a22,#3f2716);border:1.500px solid #c99a4599;box-shadow:0 0 0 1.500px #120b06,0 3px 8px #0007;top:calc(132px + 42px*var(--fila,0) + env(safe-area-inset-top))}#bCab{--fila:0}#bSuc{background:linear-gradient(#a8541c,#7a340e);border-color:#f0cf86}#bSuc.va{background:linear-gradient(#ffe39a,#d9a441)}
+#bZona,#cUsar{border:0;border-radius:8px;padding:9px 20px 10px 10px;min-height:60px;box-shadow:inset 0 0 0 2px #f0cf86,inset 0 0 0 4px #5a120e,0 0 0 2px #120b06,0 6px 16px #0009}#bZona svg,#cUsar svg{padding:6px;border-radius:5px;background:#4d0f0b99;width:30px;height:30px;box-sizing:content-box}#bZona.sec{background:linear-gradient(#4c3825,#2f2014);box-shadow:inset 0 0 0 2px #c99a45,inset 0 0 0 4px #1a100a,0 0 0 2px #120b06,0 6px 16px #0009}#bZona.sec svg{background:#150d08b3;color:var(--laton2)}#bZona small{color:#ffe3cf}
+#hab #hUsar{border:0;border-radius:8px;background:linear-gradient(#f4e6c4,#d8bf8b);box-shadow:inset 0 0 0 2px #8a6a3a,0 0 0 2px #120b06,0 4px 12px #0008}
+.habs button,#hab button:not(#hUsar){border:0!important;box-shadow:inset 0 0 0 2px #f0cf86,inset 0 0 0 4px #0005,inset 0 -10px 16px #0005,inset 0 6px 10px #ffffff2b,0 0 0 2px #120b06,0 4px 10px #0008}
+#msg{background:linear-gradient(#f3e5c3,#dcc593);color:#2f1d0e;font-weight:500;border-radius:4px;box-shadow:inset 0 0 0 1.500px #a37c43,0 0 0 1.500px #120b06,0 6px 18px #0009}
+#guia{background:#1c120be6;border-color:var(--laton2)}#rotulos span{background:#1c120be0}#rotulos .hito{background:linear-gradient(#bd3428,#8c1f19)}#rotulos .sube,#rotulos .habla{background:none}#rotulos .habla{background:#f3e5c3f5}#rotulos .foco{background:#1c120be0}
+#osm{background:#1c120b99;color:#e6d8bb;padding:1px 6px;bottom:calc(var(--panel,72px) + 2px)}#osm a{color:#ffe3a3}
+.red{background:#1c120be6;box-shadow:inset 0 0 0 1.500px #c99a45,0 0 0 1.500px #120b06}
+
+#hoja{overflow-x:hidden}body:has(#inv:not([hidden])) #msg{bottom:calc(var(--panel,72px) + 12px)}#hoja #bCerrar{right:0;margin-right:0}#izq{width:min(236px,calc(100% - 138px))}@media(max-width:360px){#inv h2{font-size:23px;padding:6px 30px 8px 18px}#iM{font-size:15px;padding:4px 7px}#iM .mon{gap:3px}#iM .oro~.cobre{display:none}#iX{flex:none;width:42px}}
+@media(max-height:520px){#hA{height:104px}#hA img,#hA>svg{height:122px}#hA canvas{height:180px;bottom:-66px}}
+/* Mapa del reino */
+#mUI{position:fixed;inset:0;z-index:860;pointer-events:none;box-shadow:inset 0 0 90px #2a1606b0,inset 0 0 0 5px #3b2614,inset 0 0 0 7px #c99a45}#mUI button{pointer-events:auto}
+#mUI h2{position:absolute;left:0;top:calc(16px + env(safe-area-inset-top));padding:8px 46px 10px 22px;font-size:30px;color:#fff3dc;background:linear-gradient(#bd3428,#8c1f19);clip-path:polygon(0 0,100% 0,calc(100% - 17px) 50%,100% 100%,0 100%);text-shadow:0 2px 0 #4d0f0b}
+#mD{position:absolute;left:16px;top:calc(72px + env(safe-area-inset-top));padding:4px 12px;background:#1c120be0;color:var(--hueso);border-radius:4px;font-size:15.500px;font-weight:500}
+#mX{position:absolute;right:18px;top:calc(18px + env(safe-area-inset-top));width:48px;min-height:48px;padding:0;border-radius:50%;background:#1c120bf0;color:var(--hueso);font-size:27px;box-shadow:inset 0 0 0 2px #c99a45,0 0 0 2px #120b06}
+#mB{position:absolute;right:16px;bottom:calc(var(--panel,72px) + 54px);display:grid;gap:9px}#mB button{width:56px;min-height:56px;padding:9px;border-radius:9px;background:linear-gradient(#4c3825,#2f2014);color:var(--laton2);box-shadow:inset 0 0 0 2px #c99a45,0 0 0 2px #120b06,0 4px 10px #0008}#mB svg{width:100%;height:100%;display:block}#mB button[hidden]{display:none}
+#mL{position:absolute;left:14px;right:14px;bottom:calc(var(--panel,72px) + 10px);margin:0;padding:7px 10px;list-style:none;display:flex;justify-content:space-between;gap:4px 10px;background:#1c120be6;color:var(--hueso);border-radius:6px;font-size:14.500px;font-weight:500;box-shadow:inset 0 0 0 1.500px #8a6a3a}#mL li{filter:drop-shadow(0 0 1px #f1e6cd);display:flex;align-items:center;gap:6px;white-space:nowrap}#mL i{width:14px;height:14px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+body.mapa #izq,body.mapa #arriba,body.mapa #mini,body.mapa #bCab,body.mapa #bSuc,body.mapa #bZona,body.mapa #bCentrar,body.mapa #lugar{display:none!important}body.mapa .leaflet-control-attribution{margin-bottom:46px;background:#1c120b88;color:#e6d8bb}body.mapa .leaflet-control-attribution a{color:#ffe3a3}
+.donde b{font-family:"Alegreya Sans",sans-serif;font-size:15px;background:#1c120bf0;border-radius:5px;box-shadow:inset 0 0 0 1.500px #c99a45aa}.donde.cab b{background:#5a3a22}.donde.suc b{background:#8a3d12}
+
+/* Inventario */
+#inv{bottom:0;background:var(--tx-cuero,none) #1d140d;padding:8px 12px 12px;border:0;box-shadow:inset 0 0 60px #000c}
+#inv header{min-height:52px}#inv h2{margin:0 0 0 -12px;font-size:28px}#iM{background:#0b0604b0;border-radius:6px;padding:5px 10px;box-shadow:inset 0 0 0 1px #7a5c35aa;margin-right:4px}
+#iTab{gap:4px;margin-top:8px;border-bottom:3px solid #8a6a3a}#iTab button{background:linear-gradient(#3b2a1b,#241810);color:var(--ceniza);border-radius:7px 7px 0 0;box-shadow:inset 0 0 0 1px #6b4f2f88}#iTab [aria-selected=true]{background:linear-gradient(#b98a45,#8a6a3a);color:#fff8e8;text-shadow:0 1px 2px #000a}
+.muneco{position:relative;border-radius:8px;background:radial-gradient(42% 60% at 50% 48%,#8a5f38,#0000 100%),radial-gradient(30% 9% at 50% 93%,#0009,#0000)}
+.gri{border:3px solid #6b4f2f;border-radius:5px;background-color:#120c07;box-shadow:0 0 0 1.500px #0a0604,inset 0 0 18px #000;background-image:linear-gradient(#4b382566 1px,transparent 1px),linear-gradient(90deg,#4b382566 1px,transparent 1px)}
+#inv .it{border-radius:5px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--r) 52%,#241a12),color-mix(in srgb,var(--r) 14%,#100b07) 78%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--r) 82%,#000),inset 0 0 0 3px #0007,inset 0 -8px 12px #0006}
+#inv .hue{border-radius:7px}#inv .hue:not(.it){background:#0d0805a6;box-shadow:inset 0 0 0 1.500px #7a5c3599,inset 0 4px 14px #000b}
+.nums{margin:7px 0;padding:7px 4px;background:#0d080588;border-radius:7px;box-shadow:inset 0 0 0 1px #6b4f2f77}.nums b{color:var(--laton2);font-size:18px}
+#inv .acc button{background:linear-gradient(#5b442d,#3d2c1c);border-radius:7px;box-shadow:inset 0 0 0 1.500px #8a6a3a99,0 2px 0 #0a0604}#inv .acc .pri{background:linear-gradient(#bf3529,var(--lacre2))}
+#inv .mat{border-radius:7px;background:radial-gradient(circle at 50% 30%,#4a3522,#120c07 80%);box-shadow:inset 0 0 0 1.500px #7a5c35,inset 0 -8px 14px #0008}.mat svg{filter:drop-shadow(0 2px 2px #000a)}.mat i{height:5px;background:linear-gradient(#ffe39a,#d39a35)}
+#ficha{background:var(--tx-cuero,none) #1a110b;border-radius:7px;box-shadow:0 0 0 2px #0a0604,0 10px 30px #000d}
+
+/* Refugio, batalla y espera, con los mismos materiales */
+#cSup button,#pSalir{background:linear-gradient(#4c3825,#2f2014);border:0;border-radius:8px;box-shadow:inset 0 0 0 1.500px #c99a45,0 0 0 1.500px #120b06}#cDeco{background:var(--tx-madera,none) var(--roble);border-top:3px solid #6f7675;border-radius:0}#cLista button{background:linear-gradient(#f3e5c3,#d8bf8b);border-radius:7px;box-shadow:inset 0 0 0 1.500px #8a6a3a}#cAcc b{background:#1c120be6;border-radius:7px}#cAcc button{border-radius:8px}
+#pBarra{border-color:#c99a45;border-radius:5px;background:#0b0604}#pVida{background:linear-gradient(#f0644c,#b8281d 60%,#8e1c14)}#pQuedan{background:#1c120be6;border-radius:6px}#pElige button{background:linear-gradient(#4c3825,#2f2014);color:var(--hueso);border:0;border-radius:9px;box-shadow:inset 0 0 0 2px #c99a45,0 0 0 2px #120b06}#pElige button svg{padding:7px;border-radius:6px;background:#150d08b3;box-sizing:content-box;color:var(--laton2)}#pElige button small{color:var(--ceniza)}
+
 /* Firma de Emprendher */
 .emp-firma{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:26px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;color:rgba(255,255,255,.85)}
 .emp-marca{display:inline-flex;align-items:center;gap:9px;text-decoration:none;transition:opacity .2s}
@@ -191,7 +276,10 @@ i.sube{position:absolute;right:4px;bottom:4px;border:6px solid transparent;borde
 </div>
 <div id="izq"><button id="obj" hidden><span><span id="oT"></span><span id="oN"></span></span><i><span id="oB"></span></i><small id="oG"></small></button><button id="bAuto" hidden></button>
 <div id="gana" aria-live="polite"></div></div>
-<button id="mini" aria-label="Abrir o cerrar el mapa" hidden><canvas width="216" height="216"></canvas></button>
+<div id="mUI" hidden><h2>Tu reino</h2><p id="mD"></p><button id="mX" aria-label="Volver al juego">×</button>
+  <div id="mB"><button id="mYo"></button><button id="mCab"></button><button id="mBase"></button></div>
+  <ul id="mL"><li><i style="background:#c2382c"></i>Tuyas</li><li><i style="background:#3b322c"></i>Bandidos</li><li><i style="background:#f3e7c4"></i>Libres</li><li><i style="background:#ccb585"></i>Sin descubrir</li></ul></div>
+<button id="mini" aria-label="Abrir el mapa" hidden><canvas width="216" height="216"></canvas></button>
 <p id="lugar" aria-hidden="true"><b></b><span></span></p>
 <button class="red" id="bCentrar" aria-label="Volver a mi personaje" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 <div id="palanca" role="application" aria-label="Palanca para mover al personaje" hidden><i></i></div>
@@ -214,25 +302,14 @@ i.sube{position:absolute;right:4px;bottom:4px;border:6px solid transparent;borde
 <div id="carga" class="capa" hidden><div><b>Levantando tus tierras</b><p id="cT">Buscando los caminos de tu barrio…</p><i><span></span></i></div></div>
 
 <main id="inicio" class="capa">
-  <svg class="dib" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <rect width="800" height="360" fill="#e9b872"/><circle cx="560" cy="150" r="62" fill="#fff1cf"/>
-    <path d="M0 230 130 150 250 215 380 130 520 220 660 160 800 225V360H0Z" fill="#8fa77c"/>
-    <path d="M0 270Q180 210 400 255T800 240V360H0Z" fill="#4c7a5c"/>
-    <g fill="#f7f4e6"><path d="M335 245V165h14v10h12v-10h14v10h50v-10h14v10h12v-10h14v80Z"/><path d="M322 245V140h10v10h9v-10h10v105ZM449 245V140h10v10h9v-10h10v105Z"/></g>
-    <path d="M388 245v-30q12-18 24 0v30Z" fill="#17382f"/>
-    <path d="M336 140V104M464 140V104" stroke="#17382f" stroke-width="3"/><path d="M336 104l28 9-28 9ZM464 104l28 9-28 9Z" fill="#b52f27"/>
-    <path d="M0 318Q220 268 400 300T800 290V360H0Z" fill="#17382f"/>
-    <path d="M400 245Q385 275 425 292T390 360H480Q500 310 450 288T412 245Z" fill="#d9c08a"/>
-  </svg>
+  <h1>Conquistá tu barrio</h1>
   <div class="txt">
-    <h1>Conquistá tu barrio</h1>
-    <p>Tu reino empieza con 500 metros alrededor tuyo. Para descubrir más tierras, viajá en la vida real.</p>
     <label for="nombre">Nombre del personaje</label>
     <input id="nombre" maxlength="16" autocomplete="off" placeholder="Ej.: Hernán">
     <button class="pri" id="bCrear">Crear acá, con mi ubicación</button>
     <button class="lin" id="bDemo">Probar la demo sin GPS</button>
     <p id="errIni" role="alert" hidden></p>
-    <p class="nota">Tu recorrido se guarda solo en este celular. El mapa se pide a OpenStreetMap, que recibe la zona que estás mirando.</p>
+    <p class="nota">Arrancás con 500 metros a la redonda y descubrís el resto viajando de verdad. Tu recorrido queda solo en este celular; OpenStreetMap recibe la zona que mirás.</p>
     <div class="firma"></div>
   </div>
 </main>
@@ -258,7 +335,7 @@ i.sube{position:absolute;right:4px;bottom:4px;border:6px solid transparent;borde
 </div>
 
 <div id="fondo" class="capa" hidden><div id="hoja" role="dialog" aria-modal="true" aria-labelledby="hT"><button id="bCerrar" aria-label="Cerrar">×</button>
-  <h2 id="hT"></h2><p id="hP"></p><div id="datos" hidden></div><div id="hX"></div><div class="ops" id="hO"></div><div class="firma" id="hF" hidden></div>
+  <div id="hA" aria-hidden="true"></div><h2 id="hT"></h2><p id="hP"></p><div id="datos" hidden></div><div id="hX"></div><div class="ops" id="hO"></div><div class="firma" id="hF" hidden></div>
 </div>
 <section id="inv" role="dialog" aria-modal="true" aria-labelledby="iT" hidden><header><h2 id="iT">Inventario</h2><span id="iM"></span><button id="iX" aria-label="Cerrar">×</button></header>
   <div id="iTab" role="tablist"><button role="tab" data-t="yo">Equipo</button><button role="tab" data-t="baul">Baúl</button><button role="tab" data-t="mat">Materiales</button></div>
@@ -360,7 +437,14 @@ function recontar(){
 }
 const km2 = () => celdas.size*0.0025;
 
-/* ===== Mapa y niebla ===== */
+/* ===== Mapa y niebla =====
+   Lo que no conocés es pergamino en blanco, con apenas unos bocetos */
+let perg=null;
+function pergamino(){
+  if(perg) return perg; const c=perg=document.createElement('canvas'), n=360; c.width=c.height=n; const x=c.getContext('2d'), h=(i,k)=>azar(i,k,411); x.fillStyle='#ccb585'; x.fillRect(0,0,n,n); for(let i=0;i<420;i++){ const a=h(i,1)*n,b=h(i,2)*n,q=h(i,3); x.fillStyle=i%2?`rgba(120,86,40,${.03+q*.06})`:`rgba(255,240,205,${.03+q*.07})`; for(const [u,v] of [[0,0],[n,0],[0,n],[-n,0],[0,-n]]){ x.beginPath(); x.ellipse(a+u,b+v,6+q*30,3+q*15,q*6,0,7); x.fill(); } }
+  x.strokeStyle='rgba(104,72,34,.38)'; x.lineWidth=1.500; x.lineJoin=x.lineCap='round'; const m=(a,b,s)=>{ x.beginPath(); x.moveTo(a-s,b); x.lineTo(a-s*.1,b-s*1.05); x.lineTo(a+s*.25,b-s*.62); x.lineTo(a+s*.5,b-s*.85); x.lineTo(a+s*1.200,b); x.stroke(); x.beginPath(); x.moveTo(a-s*.1,b-s*1.05); x.lineTo(a-s*.02,b-s*.3); x.moveTo(a+s*.12,b-s*.8); x.lineTo(a+s*.2,b-s*.25); x.stroke(); }, t=(a,b,s)=>{ x.beginPath(); x.moveTo(a,b); x.lineTo(a,b-s*.4); x.moveTo(a-s*.45,b-s*.4); x.lineTo(a,b-s*1.300); x.lineTo(a+s*.45,b-s*.4); x.closePath(); x.stroke(); };
+  m(70,92,24); m(112,100,17); t(236,84,17); t(256,92,14); t(218,94,12); m(278,262,22); t(92,248,15); t(110,256,17); t(74,258,12); for(const [a,b] of [[176,186],[30,190],[318,160]]){ x.beginPath(); for(let i=0;i<3;i++){ x.moveTo(a+i*13,b+(i%2)*6); x.quadraticCurveTo(a+5+i*13,b-5+(i%2)*6,a+10+i*13,b+(i%2)*6); } x.stroke(); } return c;
+}
 let mapa, niebla, terreno, pj, linea, sigue = true;
 const Niebla = L.Layer.extend({
   onAdd(m){ this.m=m; this.c=L.DomUtil.create('canvas','',m.getPane('overlayPane')); this.c.style.cssText='position:absolute;pointer-events:none';
@@ -371,8 +455,8 @@ const Niebla = L.Layer.extend({
     if (c.width!==Math.round(s.x*q) || c.height!==Math.round(s.y*q)) { c.width=Math.round(s.x*q); c.height=Math.round(s.y*q); c.style.width=s.x+'px'; c.style.height=s.y+'px'; }
     L.DomUtil.setPosition(c, m.containerPointToLayerPoint([0,0]));
     x.setTransform(q,0,0,q,0,0); x.globalCompositeOperation='source-over'; x.clearRect(0,0,s.x,s.y);
-    x.fillStyle='rgba(23,56,47,.94)'; x.fillRect(0,0,s.x,s.y);
-    const pt=p=>m.latLngToContainerPoint(p), i=pt(S.inicio), ppm=Math.abs(pt([S.inicio[0]+.01,S.inicio[1]]).y-i.y)/(.01*MLAT);
+    const pt=p=>m.latLngToContainerPoint(p), i=pt(S.inicio); { const g=x.createPattern(pergamino(),'repeat'); g.setTransform?.(new DOMMatrix().translate(i.x%360,i.y%360)); x.fillStyle=g; x.fillRect(0,0,s.x,s.y); }
+    const ppm=Math.abs(pt([S.inicio[0]+.01,S.inicio[1]]).y-i.y)/(.01*MLAT);
     x.lineCap=x.lineJoin='round';
     const pasada=(extra,color,op)=>{
       x.globalCompositeOperation=op; x.fillStyle=x.strokeStyle=color;
@@ -380,7 +464,7 @@ const Niebla = L.Layer.extend({
       x.lineWidth=2*(R.franja*ppm+extra);
       for (const v of S.viajes) { x.beginPath(); v.forEach((p,n)=>{ const a=pt(p); if(!n) x.moveTo(a.x,a.y); x.lineTo(a.x,a.y); }); x.stroke(); }
     };
-    pasada(3,'#f7f4e6','source-over');
+    pasada(13,'#6b4a2224','source-over'); pasada(8,'#6b4a2238','source-over'); pasada(3,'#4a2f15','source-over');
     pasada(0,'#000','destination-out');
     dibujarZonas(x,m,s);
   }
@@ -520,19 +604,20 @@ function pintar(t, co, mapa_, suelo3){
   px.putImageData(im,0,0); x.imageSmoothingEnabled=true; x.drawImage(piso,1,1,F,F,0,0,L_,L_);
   if (cerca) for(let i=Math.floor(x0/CE)-1;i<=x1/CE+1;i++) for(let j=Math.floor(y0/CE)-1;j<=y1/CE+1;j++) {
     const c=clima((i+.5)*CE,(j+.5)*CE), op=(1-suave(.3,.37,c.hum))*(1-suave(.62,.69,c.roca));
-    if (op>.02) { x.globalAlpha=op; x.lineWidth=.5*e; for(let n=0;n<3;n++){ const y=Y((j+(n+.5)/3)*CE); x.strokeStyle=n%2?'#e3c266':'#b58f35'; x.beginPath(); x.moveTo(X(i*CE),y); x.lineTo(X((i+1)*CE),y); x.stroke(); } x.globalAlpha=1; }
+    if (op>.02) { for(let n=0;n<4;n++){ const g=azar(i*4+n,j,36); if(g<.22) continue; const y=Y((j+(n+.2+g*.6)/4)*CE), a=X((i+azar(i,j*4+n,37)*.35)*CE), b=X((i+.7+g*.45)*CE); x.globalAlpha=op*(.26+g*.3); x.lineWidth=(.22+g*.22)*e; x.strokeStyle=n%2?'#f0d27c':'#a88130'; x.beginPath(); x.moveTo(a,y); x.quadraticCurveTo((a+b)/2,y+(g-.5)*.7*e,b,y); x.stroke(); } x.globalAlpha=1; }
     const h=azar(i,j,30); if(h<.5&&op<.5){ x.fillStyle=h<.25?'#ffffff1f':'#1d2a1020'; x.beginPath(); x.ellipse(X((i+azar(i,j,31))*CE),Y((j+azar(i,j,32))*CE),(1+h*3.5)*e,(1+h*2)*e,h*9,0,7); x.fill(); }
   }
   if (co.z>=20) for(let i=Math.floor(x0/3)-1;i<=x1/3+1;i++) for(let j=Math.floor(y0/3)-1;j<=y1/3+1;j++) { // matas de pasto
     const h=azar(i,j,33); if(h>.55) continue; const a=X((i+azar(i,j,34))*3), b=Y((j+azar(i,j,35))*3), c=clima(i*3,j*3); if(c.hum<.36&&c.roca<.62) continue;
     x.strokeStyle=c.roca>.67?'#6f6a55':h<.28?'#4d6b30':'#b4c777'; x.lineWidth=.16*e; x.beginPath(); for(const d of [-.35,0,.35]){ x.moveTo(a+d*.5*e,b); x.lineTo(a+d*1.3*e,b-(.55+h)*e); } x.stroke(); }
-  for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.fillStyle=TERRENO.plaza[1]; x.fill(); }
+  for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.fillStyle=TERRENO.plaza[1]; x.fill(); x.save(); x.clip(); const [a,b,c,d]=[x0,y0,x1,y1].map(v=>Math.floor(v/6)); for(let i=a-1;i<=c+1;i++) for(let j=b-1;j<=d+1;j++){ const g=azar(i,j,611), u=X((i+azar(i,j,612))*6), v=Y((j+azar(i,j,613))*6); x.globalAlpha=.06+g*.07; x.fillStyle=g<.5?'#5f8338':'#c3cf78'; x.beginPath(); x.ellipse(u,v,(1.5+g*4)*e,(1+g*2)*e,g*3,0,7); x.fill(); if(g>.45){ x.globalAlpha=.5; x.strokeStyle='#567a30'; x.lineWidth=.22*e; x.beginPath(); for(const k of [-.6,0,.6]){ x.moveTo(u+k*e,v); x.lineTo(u+k*1.700*e,v-(1.300-Math.abs(k)*.5)*e); } x.stroke(); } } x.restore(); }
   for (const p of m.plazas) if(toca(p.b)){ trazo(p.P,1); x.strokeStyle='#e4dcc0'; x.lineWidth=1.6*e; x.setLineDash([1.6*e,1.9*e]); x.stroke(); x.setLineDash([]); }
   for (const v of m.rios) if(toca(v.b)){ trazo(v.P); x.strokeStyle='#d6c48d'; x.lineWidth=(v.w+3)*e; x.stroke(); }
   for (const v of m.rios) if(toca(v.b)){ trazo(v.P); x.strokeStyle='#4f93a8'; x.lineWidth=v.w*e; x.stroke(); }
   for (const v of m.rios) if(toca(v.b)){ trazo(v.P); x.strokeStyle='#8cc3cf'; x.lineWidth=.5*e; x.setLineDash([4*e,7*e]); x.stroke(); x.setLineDash([]); }
   const cs=m.calles.filter(c=>toca(c.b));
   if (suelo3) { // camino gastado, con bordes irregulares que se mezclan con el pasto
+    for (const c of cs){ trazo(c.P); x.globalAlpha=.16; x.strokeStyle='#4d3a1c'; x.lineWidth=(c.w+4.6)*e; x.stroke(); }
     for (const [k,op] of [[3,.16],[1.8,.24],[.7,.42],[-.6,1]]) for (const c of cs){ trazo(c.P); x.globalAlpha=op; x.strokeStyle=c.w>=11?'#cdb27e':'#bfa06a'; x.lineWidth=Math.max(1,c.w+k)*e; x.stroke(); }
     for (const c of cs) if(!c.fina){ trazo(c.P); x.globalAlpha=.2; x.strokeStyle='#7d5f35'; x.lineWidth=3.6*e; x.stroke(); trazo(c.P); x.globalAlpha=.75; x.strokeStyle=c.w>=11?'#cdb27e':'#bfa06a'; x.lineWidth=2.1*e; x.stroke(); } x.globalAlpha=1;
     for (const s of m.seg.caja(x0-M,y0-M,x1+M,y1+M)) if(s.w>=4&&!s.rio){ const l=Math.hypot(s.bx-s.ax,s.by-s.ay)||1; for(let k=0;k<26;k++){ const u=azar(s.ax,s.ay,200+k),w=azar(s.ax,s.ay,240+k),la=k<16?(k%2?1:-1)*(s.w/2+(w-.55)*2.4):(w-.5)*s.w*.85,a=s.ax+(s.bx-s.ax)*u-(s.by-s.ay)/l*la,b=s.ay+(s.by-s.ay)*u+(s.bx-s.ax)/l*la; if(k<16){ const q=suelo(clima(a,b)); x.globalAlpha=.8; bola(X(a),Y(b),(.35+w*.8)*e,`rgb(${q.map(v=>v|0)})`); } else { x.globalAlpha=.7; bola(X(a),Y(b),(.12+w*.26)*e,k%3?'#dcc899':'#8b6d3f'); } } } x.globalAlpha=1;
@@ -628,8 +713,8 @@ const esquina3 = (a,b) => { const l=mapa.unproject([a*256,b*256],Z3); return aM(
 const tesela3 = (x,y) => { const p=mapa.project(aLL(x,y),Z3); return [p.x/256,p.y/256]; };
 function pintarSuelo(t, a, b){
   pintarMapa(t,{x:a,y:b,z:Z3},mapa,true); const n=t.width, [x0,y1]=esquina3(a,b), [x1]=esquina3(a+1,b), e=n/(x1-x0), pt=p=>{ const [u,v]=aM(p); return [(u-x0)*e,(y1-v)*e]; }, f=document.createElement('canvas'); f.width=f.height=n; const x=f.getContext('2d');
-  x.fillStyle='#17382f'; x.fillRect(0,0,n,n); x.lineCap=x.lineJoin='round'; const i=pt(S.inicio);
-  for (const [k,c,op] of [[1.2,'#f7f4e6','source-over'],[0,'#000','destination-out']]) { x.globalCompositeOperation=op; x.fillStyle=x.strokeStyle=c; x.beginPath(); x.arc(i[0],i[1],(R.radioInicial+k)*e,0,7); x.fill(); x.lineWidth=2*(R.franja+k)*e; for(const v of S.viajes){ x.beginPath(); v.forEach((p,j)=>{ const q=pt(p); if(!j) x.moveTo(...q); x.lineTo(...q); }); x.stroke(); } }
+  x.fillStyle='#bfa878'; x.fillRect(0,0,n,n); { const g=x.createPattern(pergamino(),'repeat'); x.globalAlpha=.9; x.fillStyle=g; x.fillRect(0,0,n,n); x.globalAlpha=1; } x.lineCap=x.lineJoin='round'; const i=pt(S.inicio);
+  for (const [k,c,op] of [[4,'#6b4a2230','source-over'],[2.2,'#6b4a2244','source-over'],[.9,'#4a2f15','source-over'],[0,'#000','destination-out']]) { x.globalCompositeOperation=op; x.fillStyle=x.strokeStyle=c; x.beginPath(); x.arc(i[0],i[1],(R.radioInicial+k)*e,0,7); x.fill(); x.lineWidth=2*(R.franja+k)*e; for(const v of S.viajes){ x.beginPath(); v.forEach((p,j)=>{ const q=pt(p); if(!j) x.moveTo(...q); x.lineTo(...q); }); x.stroke(); } }
   const g=t.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.drawImage(f,0,0);
 }
 const Terreno = L.GridLayer.extend({
@@ -856,7 +941,7 @@ function viajar(){
   hoja('Tu caballo','Tu caballo va siempre con tu celular: donde estás vos, está él. Tu personaje puede andar por otro lado.'+(c?'\n'+(d<12?'Lo tenés al lado':'Está a '+lejos(d)+' de tu personaje')+(cabViejo()?'. Última señal: '+hace(c.t):'')+'.':''),[
     ['Montar','pri',montar,false,!c||d<70?'Tu recorrido real descubre mapa nuevo':'Tu personaje aparece montado donde estás vos','viajar'],
     ...(d>30?[['Ver dónde está','sec',verCabMapa,false,'El mapa muestra a los dos y el camino entre ustedes','ojo']]:[]),
-    [S.base?'Volver a mi base':'Volver al punto de inicio','sec',volver,false,'Al instante, las veces que quieras','base']]);
+    [S.base?'Volver a mi base':'Volver al punto de inicio','sec',volver,false,'Al instante, las veces que quieras','base']]); arteH('caballo',CABALLO);
 }
 
 /* ===== Zonas: hexágonos fijos de 250 m, iguales para todos ===== */
@@ -887,7 +972,7 @@ const salasG = f => f<10?3:f<16?4:5;
 function centroCampo(id){ const g=mundo?.guar.get(id); return g&&libre(aLL(g.x,g.y))?[g.x,g.y-2]:centroHex(...partes(id)); }
 const guaridaLista = id => (S.guar?.[id]||0)+20*3600e3-Date.now(); // cuánto falta para que una guarida tuya se vuelva a llenar
 function entrarGuarida(id,f,ahi,piso,repe){
-  const G=GUARIDA[temaG(id)], n=salasG(f); parar(); hoja(G.n,G.d+'.\n'+n+' salas distintas cada vez, y '+G.jefe+' al final. Fuerza '+f+' · '+dificultad(f)+'.\nEntre sala y sala elegís una mejora. Si salís antes o caés, te quedás con lo de las salas que superaste.'+(repe?'\nVolvieron a meterse bandidos. La zona sigue siendo tuya.':!ahi?'\nTu caballo no está en esta zona: ganás botín, pero para tomarla tenés que ir.':''),[['Entrar','pri',()=>pelear(id,f,ahi,piso,repe),false,'Con '+curas()+' curaciones'+(S.tropa?.g+S.tropa?.c?' y '+(S.tropa.g+S.tropa.c)+' soldados':''),temaG(id)],['Todavía no','lin']]);
+  const G=GUARIDA[temaG(id)], n=salasG(f); parar(); hoja(G.n,G.d+'.\n'+n+' salas distintas cada vez, y '+G.jefe+' al final. Fuerza '+f+' · '+dificultad(f)+'.\nEntre sala y sala elegís una mejora. Si salís antes o caés, te quedás con lo de las salas que superaste.'+(repe?'\nVolvieron a meterse bandidos. La zona sigue siendo tuya.':!ahi?'\nTu caballo no está en esta zona: ganás botín, pero para tomarla tenés que ir.':''),[['Entrar','pri',()=>pelear(id,f,ahi,piso,repe),false,'Con '+curas()+' curaciones'+(S.tropa?.g+S.tropa?.c?' y '+(S.tropa.g+S.tropa.c)+' soldados':''),temaG(id)],['Todavía no','lin']]); arteH(temaG(id),ENTRADA(temaG(id),0));
 }
 const MEJORA={
   filo:['Filo','+25 % de daño','espada',g=>{ g.st.dano*=1.25; }],
@@ -950,8 +1035,8 @@ function dibujarZonas(x, m, s){ // se pinta por debajo de la niebla
   for(let r=r0-1;r<=r1+1;r++){ const q0=Math.floor(A[0]/250-r/2)-1,q1=Math.ceil(B[0]/250-r/2)+1; for(let q=q0;q<=q1;q++) if(conocidas.has(q+','+r)) L_.push([q,r]); }
   const via=(q,r,k)=>{ const c=centroHex(q,r); x.beginPath(); for(let i=0;i<6;i++){ const t=Math.PI/3*i+Math.PI/6; x.lineTo((c[0]+HX*k*Math.cos(t)-A[0])*e,(A[1]-c[1]-HX*k*Math.sin(t))*e); } x.closePath(); };
   for (const [q,r] of L_) { const id=q+','+r, yo=mia(id), dis=enDisputa(id), f=yo?0:bandidos(id); via(q,r,.975);
-    x.setLineDash(dis?[10,8]:yo||f?[]:[7,8]); x.strokeStyle=dis?'#e8791f':yo?'#b52f27':f?'#2b2320cc':'#fffbe899'; x.lineWidth=yo?5:f?2.5:1.5; x.stroke(); x.setLineDash([]);
-    if(yo||f){ x.fillStyle=dis?'#e8791f2e':yo?'#b52f2726':'#2b232026'; x.fill(); } }
+    x.setLineDash(dis?[10,8]:yo||f?[]:[7,8]); x.strokeStyle=dis?'#e8791f':yo?'#a92b22':f?'#2b2320bb':'#fffbe8aa'; x.lineWidth=yo?4.5:f?2:1.5; x.stroke(); x.setLineDash([]);
+    if(yo||f){ x.fillStyle=dis?'#e8791f2e':yo?'#c2382c45':'#2b232030'; x.fill(); if(yo&&!dis){ via(q,r,.93); x.strokeStyle='#ffd98a99'; x.lineWidth=1.500; x.stroke(); } } }
 }
 
 /* ===== Marcas en el mapa: campamentos, estandartes, castillo y patrullas ===== */
@@ -979,21 +1064,21 @@ function marcar(){
 /* Minimapa: 280 m alrededor del personaje */
 function minimapa(){
   if (!S||S.modo!=='pie'||combate) return; const x=$('mini').firstElementChild.getContext('2d'), n=216, R_=280, e=n/2/R_, [cx,cy]=aM(S.pos), X=a=>n/2+(a-cx)*e, Y=b=>n/2-(b-cy)*e, pt=p=>{ const [a,b]=aM(p); return [X(a),Y(b)]; };
-  x.globalCompositeOperation='source-over'; x.clearRect(0,0,n,n); x.fillStyle=x.strokeStyle='#d9cfa0'; x.lineCap=x.lineJoin='round';
-  const i=pt(S.inicio); x.beginPath(); x.arc(i[0],i[1],R.radioInicial*e,0,7); x.fill(); x.lineWidth=2*R.franja*e;
-  for (const v of S.viajes) { x.beginPath(); v.forEach((p,k)=>{ const a=pt(p); if(!k) x.moveTo(...a); x.lineTo(...a); }); x.stroke(); }
-  x.globalCompositeOperation='source-atop';
-  if (mundo) { const c=mundo.seg.caja(cx-R_,cy-R_,cx+R_,cy+R_); for (const p of mundo.plazas) { x.fillStyle='#6f9a4a'; x.beginPath(); p.P.forEach(q=>x.lineTo(X(q[0]),Y(q[1]))); x.fill(); }
-    for (const rio of [1,0]) { x.strokeStyle=rio?'#4f93a8':'#8a6b3f'; for (const w of [0,10]) { x.lineWidth=rio?5:w?4.5:2.5; x.beginPath(); for (const s of c) if(!!s.rio===!!rio&&s.w>4.5&&(s.w>10)===(w>0)) { x.moveTo(X(s.ax),Y(s.ay)); x.lineTo(X(s.bx),Y(s.by)); } x.stroke(); } } }
+  x.globalCompositeOperation='source-over'; x.clearRect(0,0,n,n); x.fillStyle=x.strokeStyle='#fff'; x.lineCap=x.lineJoin='round';
+  const i=pt(S.inicio), forma=k=>{ x.beginPath(); x.arc(i[0],i[1],R.radioInicial*e+k,0,7); x.fill(); x.lineWidth=2*(R.franja*e+k); for (const v of S.viajes) { x.beginPath(); v.forEach((p,j)=>{ const a=pt(p); if(!j) x.moveTo(...a); x.lineTo(...a); }); x.stroke(); } }; forma(0);
+  x.globalCompositeOperation='source-atop'; // el color de cada tierra, como en el mapa grande
+  { const N=22, g=Math.round(cx/14)+','+Math.round(cy/14); if(minimapa.g!==g){ minimapa.g=g; const c=minimapa.c??=document.createElement('canvas'); c.width=c.height=N; const y=c.getContext('2d'), im=y.createImageData(N,N); for(let q=0;q<N*N;q++){ const k=suelo(clima(cx+(q%N+.5-N/2)*2*R_/N,cy-(Math.floor(q/N)+.5-N/2)*2*R_/N)); im.data.set([k[0]*1.06,k[1]*1.06,k[2]*1.06,255],q*4); } y.putImageData(im,0,0); } x.imageSmoothingEnabled=true; x.drawImage(minimapa.c,0,0,n,n); }
+  if (mundo) { const c=mundo.seg.caja(cx-R_,cy-R_,cx+R_,cy+R_); for (const p of mundo.plazas) { x.fillStyle='#6f9a4a'; x.beginPath(); p.P.forEach(q=>x.lineTo(X(q[0]),Y(q[1]))); x.fill(); x.strokeStyle='#efe6c8'; x.lineWidth=2; x.closePath(); x.stroke(); }
+    for (const [rio,col,ex] of [[1,'#d6c48d',3],[1,'#4f93a8',0],[0,'#6b4f2a',2.4],[0,'#e8cf98',0]]) { x.strokeStyle=col; for (const w of [0,10]) { x.lineWidth=(rio?6:w?7:4)+ex; x.beginPath(); for (const s of c) if(!!s.rio===!!rio&&s.w>4.5&&(s.w>10)===(w>0)) { x.moveTo(X(s.ax),Y(s.ay)); x.lineTo(X(s.bx),Y(s.by)); } x.stroke(); } } }
   const punto=(a,b,r,c)=>{ x.fillStyle=c; x.strokeStyle='#fff'; x.lineWidth=2.5; x.beginPath(); x.arc(X(a),Y(b),r,0,7); x.fill(); x.stroke(); };
-  for (const id of conocidas) { const [a,b]=centroHex(...partes(id)); if(Math.hypot(a-cx,b-cy)>R_+150) continue; if(mia(id)){ x.fillStyle='#b52f2755'; x.beginPath(); for(let k=0;k<6;k++) x.lineTo(X(a+HX*Math.cos(k*Math.PI/3+Math.PI/6)),Y(b+HX*Math.sin(k*Math.PI/3+Math.PI/6))); x.fill(); } else if(bandidos(id)) punto(a,b,7,'#241a13'); }
+  for (const id of conocidas) { const [a,b]=centroHex(...partes(id)); if(Math.hypot(a-cx,b-cy)>R_+150) continue; if(mia(id)){ x.fillStyle='#b52f2755'; x.beginPath(); for(let k=0;k<6;k++) x.lineTo(X(a+HX*Math.cos(k*Math.PI/3+Math.PI/6)),Y(b+HX*Math.sin(k*Math.PI/3+Math.PI/6))); x.fill(); } else if(bandidos(id)){ const c=centroCampo(id), u=X(c[0]), v=Y(c[1]); x.fillStyle='#241a13'; x.strokeStyle='#f1e6cd'; x.lineWidth=2; x.beginPath(); if(esGuarida(id)) x.arc(u,v,9,Math.PI,0); else { x.moveTo(u-10,v+8); x.lineTo(u,v-10); } x.lineTo(u+(esGuarida(id)?9:10),v+8); if(esGuarida(id)) x.lineTo(u-9,v+8); x.closePath(); x.fill(); x.stroke(); } }
   if (mundo) for (const o of mundo.planta.caja(cx-95,cy-95,cx+95,cy+95)) if((o.rec==='hierro'||o.gr)&&!agotado(o)&&libre(aLL(o.x,o.y))){ x.fillStyle={madera:'#2f7a34',piedra:'#fff',hierro:'#ff8a2b',hierbas:'#a03fd0',lino:'#2f78e0',trigo:'#c98a00'}[o.rec]; x.fillRect(X(o.x)-3.500,Y(o.y)-3.500,7,7); }
   for (const f of fieras) if(!f.fin){ x.fillStyle=FIERA[f.t].dano?'#d0221a':'#7a4a1c'; x.beginPath(); x.arc(X(f.x),Y(f.y),4.500,0,7); x.fill(); }
   x.globalCompositeOperation='source-over'; if (S.base) { let [a,b]=aM(S.base.p); const d=Math.hypot(a-cx,b-cy), m=R_*.86; if(d>m){ a=cx+(a-cx)*m/d; b=cy+(b-cy)*m/d; } const u=X(a),v=Y(b); x.fillStyle='#b52f27'; x.strokeStyle='#fff'; x.lineWidth=3; x.fillRect(u-9,v-8,18,16); x.strokeRect(u-9,v-8,18,16); }
   for (const m of gentes) punto(m.x,m.y,m.fav&&!S.favor?7:4,m.fav&&!S.favor?'#ffe36a':'#f3ead6'); for (const m of mercas) punto(m.x,m.y,8,'#ffc22e'); if(favorG&&S.favor&&Math.hypot(favorG.x-cx,favorG.y-cy)<R_) punto(favorG.x,favorG.y,8,'#59d66a');
   for(const s of sucVivos()){ let [a,b]=aM(s.t==='cofre'&&!s.visto?s.z:s.p); const d=Math.hypot(a-cx,b-cy), m=R_*.86; if(d>m){ a=cx+(a-cx)*m/d; b=cy+(b-cy)*m/d; } punto(a,b,11,'#e8641b'); x.fillStyle='#fff'; x.fillRect(X(a)-1.8,Y(b)-6.5,3.6,7.5); x.fillRect(X(a)-1.8,Y(b)+3,3.6,3.6); }
   if(cabG){ let a=cabG.x,b=cabG.y; const d=Math.hypot(a-cx,b-cy), m=R_*.84; if(d>m){ a=cx+(a-cx)*m/d; b=cy+(b-cy)*m/d; } x.globalCompositeOperation='source-over'; punto(a,b,12,'#6b3f22'); x.fillStyle='#fff'; x.beginPath(); x.arc(X(a),Y(b),5.500,.5,2.64,true); x.arc(X(a),Y(b),3,2.64,.5); x.fill(); }
-  punto(cx,cy,8,'#2f6fd0'); x.globalCompositeOperation='destination-over'; x.fillStyle='#17382f'; x.fillRect(0,0,n,n);
+  { x.save(); x.translate(n/2,n/2); x.rotate(Math.atan2(mx_,my_)); x.fillStyle='#fff'; x.strokeStyle='#1c120b'; x.lineWidth=3; x.beginPath(); x.moveTo(0,-15); x.lineTo(10,11); x.lineTo(0,5); x.lineTo(-10,11); x.closePath(); x.stroke(); x.fill(); x.restore(); } x.globalCompositeOperation='destination-over'; x.fillStyle=x.strokeStyle='#4a2f15'; forma(3); x.fillStyle='#ccb585'; x.fillRect(0,0,n,n); x.globalCompositeOperation='source-over'; { const s=x.createRadialGradient(n/2,n/2,n*.36,n/2,n/2,n*.5); s.addColorStop(0,'#0000'); s.addColorStop(1,'#1c120b99'); x.fillStyle=s; x.fillRect(0,0,n,n); }
 }
 function patrullar(t){ for(const p of patrulla){ const a=p.f+t/14000; p.m.setLatLng(aLL(p.c[0]+Math.cos(a)*p.rad,p.c[1]+Math.sin(a)*p.rad)); } }
 function cambio(){ m3?.sucio(); niebla.dibujar(); marcar(); bolsa(); zona(true); hud(); guardar(); }
@@ -1117,11 +1202,12 @@ let tres=null, m3=null, bajando=null, alejado=false, ver3=false, antes3=0;
 const en2D = () => { try{ return localStorage.getItem('conquista-2d')==='1'; }catch(e){ return false; } };
 const guiones={}, URL3='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js', PIEZAS='piezas3d.js?v=12';
 const guion = u => guiones[u] ??= new Promise((si,no)=>{ const e=document.createElement('script'); e.src=u; e.onload=si; e.onerror=x=>{ delete guiones[u]; no(x); }; document.head.append(e); });
-function cargar3D(){ return bajando ??= guion(URL3).then(()=>Promise.all([PIEZAS,'refugio3d.js?v=1'].map(guion)).then(()=>Promise.all(['combate3d.js?v=12','mapa3d.js?v=16'].map(guion)))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,enDisputa,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,esGuarida,GUARIDA,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,FIERA,herr,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
+function cargar3D(){ return bajando ??= guion(URL3).then(()=>Promise.all([PIEZAS,'refugio3d.js?v=1'].map(guion)).then(()=>Promise.all(['combate3d.js?v=12','mapa3d.js?v=18'].map(guion)))).then(()=>{ tres=Combate3D($('p3d'),{TIPOS,LADO}); m3=Mapa3D($('m3d'),{aM,aLL,azar,clima,libre,agotado,bandidos,mia,enDisputa,partes,centroHex,zonaDe,HX,pintarSuelo,esquina3,tesela3,rotulos:$('rotulos'),enCalle,esGuarida,GUARIDA,terreno:(x,y)=>mundo.terreno(x,y),mundo:()=>mundo,partida:()=>S,FIERA,herr,conocidas:()=>conocidas}); vista(); return tres; }).catch(e=>{ console.warn('Sin 3D',e); bajando=null; }); }
 /* Elige entre mapa 3D (a pie y de cerca) y mapa plano */
 function vista(){
   const v=!!(m3&&mundo&&S&&S.modo==='pie'&&!alejado&&!en2D()); $('m3d').hidden=$('osm').hidden=!v; $('palanca').hidden=v||alejado||!S||S.modo==='viaje'; if(!v) $('rotulos').replaceChildren();
   if(v&&!ver3) m3.renovar(); else if(!v&&ver3) mapa.setView(S.pos,S.modo==='viaje'?15:alejado?17:20,{animate:false}); ver3=v;
+  const g=!v&&alejado&&S?.modo==='pie'; document.body.classList.toggle('mapa',!!g); $('mUI').hidden=!g; if(g){ const z=misZonas().length; $('mD').textContent=z+(z===1?' zona':' zonas')+' · '+num(km2(),2)+' km² descubiertos'; $('mCab').hidden=!S.cab; $('mBase').hidden=!S.base; }
 }
 let fallas3=0;
 function mostrar3(t){
@@ -1349,7 +1435,7 @@ function oficio_(f,t){
   const T=TALLER[f], o=ofi(f); t??=[3,2,1,0].find(i=>puedeR(f,i))??0; const ok=puedeR(f,t), aca=cerca_(20), tope=topeO(f);
   hoja(T.n+' '+o.n,(o.n>=tope?'Llegaste al máximo'+(S.ofp===f?'.':' por no ser tu oficio principal.'):'Faltan '+(xpOfi(o.n)-o.x)+' para subir.')+(!ok?'':aca?' Si te falta material, tocá la prenda y te llevo a buscarlo.':' Estás lejos de la base: tocá una prenda y te llevo.'),[
     ...(!ok?[['Todavía no podés','dato',null,true,'Pide '+T.n+' '+NIV_R[t]+' y '+BASES[BASE_R[t]].n.toLowerCase(),T.ic]]:Object.keys(RANURA).map(k=>{ const c=costoR(f,k,t), fa=faltaR(c), a=S.equipo[k], it={k,f,t,r:0,v:k==='arma'?[4,8,14,21][t]*{herreria:1,peleteria:.85,sastreria:.8}[f]:RANURA[k][2]*[6,12,20,30][t]};
-      return [nomItem(it),!a&&!fa.length?'pri':'sec',()=>{ if(!fa.length&&aca) return fabricar(f,k,t); S.receta={f,k,t}; seguir('receta'); },S.modo!=='pie',dichoA(it)+'\n'+listaReq(Object.entries(c).map(([q,n])=>({t:RECURSOS[q],v:tengo(q),n}))),RANURA[k][1],fa.length?'#b9b3a2':'#3f9a57']; })),
+      return [nomItem(it),!a&&!fa.length?'pri hacer':'sec',()=>{ if(!fa.length&&aca) return fabricar(f,k,t); S.receta={f,k,t}; seguir('receta'); },S.modo!=='pie',dichoA(it)+'\n'+listaReq(Object.entries(c).map(([q,n])=>({t:RECURSOS[q],v:tengo(q),n}))),RANURA[k][1],fa.length?'#b9b3a2':'#3f9a57']; })),
     ...(S.ofp!==f?[[S.ofp?'Cambiar a oficio principal':'Elegir como oficio principal','lin',()=>{ if(S.ofp){ S.bolsa.gema-=3; const v=ofi(S.ofp); if(v.n>25){ v.n=25; v.x=0; } } S.ofp=f; son('nivel'); guardar(); oficio_(f,t); },!!S.ofp&&tengo('gema')<3,S.ofp?'Cuesta 3 gemas. '+TALLER[S.ofp].n+' baja a 25 si la pasó':'Sube hasta 50 en vez de 25',T.ic]]:[]),
     ['Ver los otros talleres','lin',talleres]]);
   const x=$('hX'); x.className='chips'; x.innerHTML=T.de.map((d,i)=>`<button class="${i===t?'pri':''}">${puedeR(f,i)?'':'Nivel '+NIV_R[i]+'<br>'}${d.replace(/^de(l)? /,'')}</button>`).join(''); [...x.children].forEach((b,i)=>b.onclick=()=>{ son('clic'); oficio_(f,i); });
@@ -1393,12 +1479,12 @@ const listaG = l => l==='b'?S.baul:l==='s'?stock():S.ropa;
 const casilla = (o,l) => { const [w,h]=TAM[o.k], m=o.v>(S.equipo[o.k]?.v||0); return `<button class="it${inv.sel===o?' sel':''}${l==='s'&&cuestaP(o)>(S.mon||0)?' caro':''}" data-l="${l}" data-i="${listaG(l).indexOf(o)}" aria-label="${nombreC(o)}" style="--r:${RAREZA[o.r][1]};left:${o.x*C_}px;top:${o.y*C_}px;width:${w*C_}px;height:${h*C_}px">${figuraDe(o)}${m?'<i class="sube"></i>':''}${o.nu?'<i class="nuevo"></i>':''}</button>`; };
 const grilla = (l,items) => `<div class="gri" data-g="${l}" style="width:${GW*C_}px;height:${GH*C_}px">${items.map(o=>casilla(o,l)).join('')}</div>`;
 const hueco = k => { const o=S.equipo[k]; return `<button class="hue h-${k}${o?' it':''}${inv.sel===o&&o?' sel':''}" data-l="e" data-k="${k}" aria-label="${RANURA[k][0]}: ${o?nombreC(o):RANURA[k][3]}" ${o?`style="--r:${RAREZA[o.r][1]}"`:''}>${o?figuraDe(o):ico(RANURA[k][1])+'<small>'+RANURA[k][0]+'</small>'}</button>`; };
-function abrirInv(tab='yo',t=null){ inv={tab,t,pag:0,sel:null}; $('hoja').hidden=true; $('inv').hidden=false; $('fondo').hidden=false; cargarArte(); pintarInv(); $('iX').focus({preventScroll:true}); if(!giroT) giroT=requestAnimationFrame(girar); }
+function abrirInv(tab='yo',t=null){ if(!menuDe) document.body.dataset.menu=t?'':'bMochila'; inv={tab,t,pag:0,sel:null}; $('hoja').hidden=true; $('inv').hidden=false; $('fondo').hidden=false; cargarArte(); pintarInv(); $('iX').focus({preventScroll:true}); if(!giroT) giroT=requestAnimationFrame(girar); }
 function cerrarInv(){ if($('inv').hidden) return; $('inv').hidden=true; $('hoja').hidden=false; soltarArr(); if(S) for(const o of [...S.ropa,...S.baul]) delete o.nu; avisoInv(); }
 function girar(t){ giroT=0; if($('inv').hidden) return; const l=$('retrato'); if(arte&&l&&t-(girar.t||0)>40){ girar.t=t; try{ arte.retrato(l,traje(),giroR+Math.sin(t/1600)*.3); }catch(e){ console.warn(e); arte=null; } } giroT=requestAnimationFrame(girar); }
 const n1_ = v => String(Math.round(v*10)/10).replace('.',',');
 function pintarInv(){
-  if(!S||$('inv').hidden) return; const w=Math.min(innerWidth,560), h=heroeStats(), s=sumaRopa(), en=cerca_(20)&&nBase(); C_=Math.max(34,Math.min(54,Math.floor((w-24)/GW),Math.floor((innerHeight-232)/12))); $('inv').style.setProperty('--c',C_+'px'); $('invT').className='t-'+inv.tab;
+  if(!S||$('inv').hidden) return; const w=Math.min(innerWidth,560), h=heroeStats(), s=sumaRopa(), en=cerca_(20)&&nBase(); C_=Math.max(32,Math.min(54,Math.floor((w-24)/GW),Math.floor((innerHeight-($('abajo').offsetHeight||66)-272)/12))); $('inv').style.setProperty('--c',C_+'px'); $('invT').className='t-'+inv.tab;
   const pes=inv.t?[['tienda','Armas y ropa'],['mat','Materiales']]:[['yo','Equipo'],['baul','Baúl'],['mat','Materiales']]; $('iTab').innerHTML=pes.map(([k,t])=>`<button role="tab" data-t="${k}" aria-selected="${k===inv.tab}">${t}</button>`).join(''); $('iT').textContent=inv.t?MERCADER[inv.t].n:'Inventario'; $('iM').innerHTML=monedas(S.mon||0);
   let a='', ab='';
   if(inv.tab==='mat') a=`<p class="nota">${inv.t?'Tocá un material para comprar o vender.':'Entran '+topeR('madera')+' de cada cosa.'+(nBase()<5?' Al mejorar tu base entran más.':'')}</p><div class="mats">${Object.keys(RECURSOS).map(k=>`<button class="mat${tengo(k)||inv.t&&puesto(inv.t).mat[k]?'':' cero'}${inv.sel===k?' sel':''}" data-m="${k}">${ico(k)}<b>${tengo(k)}</b><span>${inv.t?(puesto(inv.t).mat[k]?'Vende '+puesto(inv.t).mat[k]:RECURSOS[k]):RECURSOS[k]}</span><i style="width:${k==='gema'?0:Math.min(100,tengo(k)/topeR(k)*100)}%"></i></button>`).join('')}</div>`;
@@ -1467,13 +1553,15 @@ function iniciarInv(){
   $('iX').onclick=cerrar; addEventListener('resize',pintarInv);
 }
 
+/* Retrato del héroe en la cabecera, con lo que lleva puesto */
+function retratoH(){ cargarArte(); const ver=(n=0)=>{ if($('fondo').hidden||!$('hT').textContent.startsWith(S.nombre)) return; if(!arte){ if(n<40) setTimeout(()=>ver(n+1),150); return; } const c=document.createElement('canvas'); c.width=420; c.height=440; c.className='alto'; $('hA').replaceChildren(c); try{ arte.retrato(c,traje(),.35); }catch(e){ $('hA').replaceChildren(); } }; ver(); }
 function heroe(){
   const h=heroeStats(), s=sumaRopa(), n1=n1_;
-  hoja(S.nombre+', nivel '+h.n,'Te faltan '+(xpPara(h.n)-(S.xp||0))+' de experiencia para el próximo nivel.',[
-    ['Inventario','pri',()=>abrirInv(),false,'Tu equipo, lo que juntaste y el baúl','mochila'],['Talleres','sec',talleres,nBase()<2,nBase()<2?'Se habilitan con la choza':'Herrería, peletería y sastrería','yunque'],
-    ['Reputación: '+nivRep().n.toLowerCase(),'sec',reputacion,false,multa()?'Podés pagar una multa':'Cómo te ve la gente','habla'],
-    ['Oficios','sec',oficios,false,'Tala, minería, herboristería y desuello','hacha'],['Habilidades','sec',habilidades,false,'Tenés '+HAB.filter(q=>q[2]<=h.n).length+' de '+HAB.length,'espada'],['Ajustes','lin',ajustes,false,'Sonido, gráficos, ayuda y partida','ojo']],true); $('hF').hidden=true;
-  $('hP').insertAdjacentHTML('beforeend','<br>Tenés '+monedas(S.mon||0)); $('datos').innerHTML=[[h.vida,'de vida'],[Math.round(h.dano),'de daño'],[n1(15+s.crit)+'%','crítico'],[(s.vel?'+':'')+n1(s.vel)+'%','velocidad'],[(s.prisa?'−':'')+n1(s.prisa)+'%','espera'],[misZonas().length,'zonas']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
+  hoja(S.nombre+', nivel '+h.n,'Te faltan '+(xpPara(h.n)-(S.xp||0))+' de experiencia para el próximo nivel.'+(descansado()?' Estás descansado: ganás 10 % más.':''),[
+    ['Talleres','sec los',talleres,nBase()<2,nBase()<2?'Se habilitan con la choza':'Herrería, peletería y sastrería','yunque'],
+    ['Reputación: '+nivRep().n.toLowerCase(),'sec los',reputacion,false,multa()?'Podés pagar una multa':'Cómo te ve la gente','habla'],
+    ['Oficios','sec los',oficios,false,'Lo que aprendés juntando','hacha'],['Habilidades','sec los',habilidades,false,'Tenés '+HAB.filter(q=>q[2]<=h.n).length+' de '+HAB.length,'espada'],['Ajustes','lin',ajustes,false,'Sonido, gráficos, ayuda y partida','ojo']],true); $('hF').hidden=true;
+  $('hP').insertAdjacentHTML('beforeend','<br>Tenés '+monedas(S.mon||0)); retratoH(); $('datos').innerHTML=[[h.vida,'de vida'],[Math.round(h.dano),'de daño'],[n1(15+s.crit)+'%','crítico'],[(s.vel?'+':'')+n1(s.vel)+'%','velocidad'],[(s.prisa?'−':'')+n1(s.prisa)+'%','espera'],[misZonas().length,'zonas']].map(d=>`<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
 }
 const GRANDES={tala:['robles viejos','árboles ancestrales'],mineria:['rocas macizas y vetas ricas','monolitos y vetas profundas'],herboristeria:['flor de luna y lino fino','raíz dorada y lino real']};
 const oficios = () => hoja('Oficios','Suben usándolos. Cada 6 niveles juntás uno más por vez.',[...Object.keys(OFICIO).map(k=>{ const o=ofi(k); return [OFICIO[k][0]+' '+o.n,'dato',null,true,'Faltan '+(xpOfi(o.n)-o.x)+' para subir'+(k==='desuello'?'. Más nivel, más chance de cuero extra':o.n<5?'. En nivel 5, '+GRANDES[k][0]:o.n<15?'. En nivel 15, '+GRANDES[k][1]:''),{tala:'hacha',mineria:'pico',herboristeria:'hierbas',desuello:'cuchillo'}[k]]; }),['Volver','lin',heroe]]);
@@ -1515,13 +1603,14 @@ function base(){
   if (b) { const ok=cumple(i+1); ops.push([ok?(i===4?'Fundar el castillo':'Construir '+b.n.toLowerCase()):'Conseguir lo que falta para '+b.n.toLowerCase(),'pri',ok?(i===4&&!sitioCastillo(...aM(S.pos))?()=>seguir('base'):aca?construir:()=>seguir('base')):()=>seguir('base'),false,listaReq(requisitos(i+1)),ok?'base':'ir']); }
   if (b&&i>1&&!cumple(i+1)&&(S.mon||0)>=60&&!asesino()&&requisitos(i+1).some(q=>q.v<q.n&&PRECIO[q.k])) ops.push(['Comprar materiales','sec',()=>seguir('merca'),false,'Con '+dichoM(S.mon)+' un comerciante te vende parte de lo que falta','bolsa']);
   if (i>1&&!enCasa()&&cerca_(20)&&S.modo==='pie') ops.push(['Entrar','sec',entrarCasa,false,'Tu refugio, con tus mesas de trabajo','hogar']);
-  if (i) ops.push(['Cocinar carne','sec',cocinar,!cerca_(20)||!tengo('carne')||!tengo('madera'),!cerca_(20)?'Tenés que estar en tu base':'Usa carne y madera. Comer te cura en el campo','asado'],
-    ['Herramientas','sec',herramientas,!cerca_(20),cerca_(20)?'Hacha, pico y cuchillo':'Tenés que estar en tu base','pico'],
-    ['Talleres','sec',talleres,i<2,i<2?'Se habilitan con la choza':'Fabricá armas y ropa','yunque'],
-    ['Tropas','sec',tropas,i<3,i<3?'Se desbloquean con la casa':'Guardias y caballeros','escudo']);
+  if (i) ops.push(['Cocinar carne','sec los',cocinar,!cerca_(20)||!tengo('carne')||!tengo('madera'),!cerca_(20)?'Tenés que estar en tu base':'Usa carne y madera','asado'],
+    ['Herramientas','sec los',herramientas,!cerca_(20),cerca_(20)?'Hacha, pico y cuchillo':'Tenés que estar en tu base','pico'],
+    ['Talleres','sec los',talleres,i<2,i<2?'Se habilitan con la choza':'Fabricá armas y ropa','yunque'],
+    ['Tropas','sec los',tropas,i<3,i<3?'Se desbloquean con la casa':'Guardias y caballeros','escudo']);
   if (i&&!cerca_(20)&&S.modo==='pie') ops.push(['Volver a la base','sec',volver,false,'Al instante, con la piedra de hogar','hogar']);
   if (i&&i<5&&!cerca_(60)&&S.modo==='pie') ops.push(['Mudar la base acá','lin',()=>{ if(enCalle(S.pos)) return decir('En medio del camino no. Alejate unos pasos.'); S.bolsa.madera-=10; S.base.p=S.pos.slice(); cambio(); decir('Tu '+BASES[i].n.toLowerCase()+' ahora está acá.'); },tengo('madera')<10,'Cuesta 10 de madera','ir']);
   hoja(i?'Tu '+BASES[i].n.toLowerCase():'Todavía no tenés base',b?'Próximo paso: '+b.n.toLowerCase()+'. '+b.d+'.':'Llegaste a lo más alto. Ahora, a conquistar.',ops);
+  if(i) arteH(['','fogata','choza','casa','fuerte','castillo'][i],[,FOGATA,CHOZA,CASA2,FUERTE,CASTILLO][i]);
 }
 function castillo(){ base(); }
 function volver(){ parar(); guiando=null; sigue=true; poner((S.base?.p||S.inicio).slice()); fieras=[]; entrarModo(); guardar(); }
@@ -1756,7 +1845,7 @@ function fichaCab(){
   marcaCab.setLatLng(S.cab.p); marcaYo.setLatLng(S.pos); lineaCab.setLatLngs([S.pos,S.cab.p]); const lj=d>60; marcaYo.setOpacity(lj?1:0);
 }
 function verCabMapa(){
-  parar(); guiando=null; pausar(); alejado=true; vista(); sigue=false; mapa.fitBounds([S.pos,S.cab.p],{paddingTopLeft:[70,190],paddingBottomRight:[70,170],maxZoom:17,animate:false}); fichaCab(); hud(); decir('La línea va de tu personaje a tu caballo. Tocá el minimapa para volver.',7000);
+  parar(); guiando=null; pausar(); alejado=true; vista(); sigue=false; mapa.fitBounds([S.pos,S.cab.p],{paddingTopLeft:[70,190],paddingBottomRight:[70,170],maxZoom:17,animate:false}); fichaCab(); hud(); decir('');
 }
 
 /* ===== Sucesos: cosas que pasan en tierra que ya conocés ===== */
@@ -2191,8 +2280,9 @@ function guiar(t){
   const fin=ruta.length&&aM(ruta.at(-1)), px=d.x-(d.x-x)/k*(d.para||2), py=d.y-(d.y-y)/k*(d.para||2); if(fin&&Math.hypot(fin[0]-px,fin[1]-py)<(d.movil?2.2:4)) return;
   const g=guiando; caminar(aLL(px,py)); guiando=g;
 }
+const ICO_M = k => { const e=S.enc?.[k]; return !e?'ir':e.k==='rec'?e.q:e.k==='caza'?'huella':e.k==='prenda'?'yunque':e.k==='campo'?'espada':e.k==='zona'?'bandera':e.k==='suceso'?'cofre':'viajar'; };
 function misiones(){
-  const m=principal(), s=S.seg??'p', fila=(t,v,n,k,xp,p)=>[t,s===k?'pri':'sec',()=>seguir(k),false,(n>1?Math.floor(Math.min(v,n))+' de '+n+' · ':'')+(p||'+'+xp+' de experiencia'),k==='p'?'mision':'ir'];
+  const m=principal(), s=S.seg??'p', fila=(t,v,n,k,xp,p)=>[t,s===k?'pri':'sec',()=>seguir(k),false,(n>1?Math.floor(Math.min(v,n))+' de '+n+' · ':'')+(p||'+'+xp+' de experiencia'),k==='p'?'mision':ICO_M(k),undefined,n>1||v?v/n:undefined];
   hoja('Misiones','Tocá una y tu personaje va solo. Arrastrá el dedo para retomar el control.',[fila(m[0],m[1](),m[3]==='base'?1:m[2],'p',10+((S.meta||0)+1)*4,'Misión principal'),...(S.favor?[[S.favor.ti,s==='f'?'pri':'sec',()=>seguir('f'),false,'Favor · '+(S.favor.t==='carta'?'':Math.min(favorVa(),S.favor.n)+' de '+S.favor.n+' · ')+dichoM(S.favor.mon)+' y +'+S.favor.rep+' de reputación','habla'],['Abandonar el favor','lin',soltarFavor]]:[]),...(S.enc||[]).map((e,i)=>fila(e.ti,Math.max(0,cuenta(e)-e.b),e.n,i,e.xp)),...sucVivos().map(filaSuc),...(nBase()?[['Lugares descubiertos: '+(S.lug||[]).length,'sec',verLugares,false,'Plazas y estaciones reales que visitaste','mapa']]:[]),...(!nBase()?[['Encargos','dato',null,true,'Aparecen cuando enciendas tu fogata','mision']]:[])]);
 }
 
@@ -2267,6 +2357,13 @@ const IC = {
   calavera:'<path d="M12 3a8 8 0 0 0-5 14v4h10v-4a8 8 0 0 0-5-14z" fill="#f4ecd8" stroke="#231a12" stroke-width="1.300"/><circle cx="9" cy="11.500" r="2" fill="#231a12"/><path d="M13 9l5 4M12 16v2" stroke="#231a12" stroke-width="2"/>',
   ir:'<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>'
 };
+/* Texturas dibujadas una sola vez: vetas de roble y cuero */
+function texturas(){
+  const lienzo=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); return 'url('+c.toDataURL('image/jpeg',.82)+')'; }, al=(i,n)=>{ const s=Math.sin(i*127.1+n*311.7)*43758.5453; return s-Math.floor(s); }, e=document.documentElement.style;
+  e.setProperty('--tx-madera',lienzo(420,336,(x,w,h)=>{ for(let k=0;k<4;k++){ const y=k*84, t=[42,46,39,44][k]; x.fillStyle=`rgb(${t+8},${t-9},${t-21})`; x.fillRect(0,y,w,84); for(let i=0;i<46;i++){ const v=y+al(i,k)*84, a=al(i,k+9); x.strokeStyle=i%3?`rgba(12,6,2,${.1+a*.22})`:`rgba(190,140,80,${.05+a*.09})`; x.lineWidth=.6+a*1.6; x.beginPath(); for(let u=0;u<=w;u+=14) x.lineTo(u,v+Math.sin(u/w*6.283*(1+i%3)+k*2+i)*(1.2+a*2.6)); x.stroke(); } if(k%2){ const u=90+k*70, v=y+42; for(let j=6;j;j--){ x.strokeStyle='rgba(14,7,2,.28)'; x.lineWidth=1.4; x.beginPath(); x.ellipse(u,v,j*4.2,j*2,.1,0,7); x.stroke(); } } x.fillStyle='rgba(0,0,0,.6)'; x.fillRect(0,y,w,2); x.fillStyle='rgba(255,214,150,.09)'; x.fillRect(0,y+2,w,1.500); } }));
+  e.setProperty('--tx-cuero',lienzo(220,220,(x,w,h)=>{ x.fillStyle='#22170f'; x.fillRect(0,0,w,h); for(let i=0;i<1500;i++){ const a=al(i,1)*w,b=al(i,2)*h,q=al(i,3); x.fillStyle=i%2?`rgba(0,0,0,${.08+q*.16})`:`rgba(200,150,95,${.02+q*.05})`; x.beginPath(); x.ellipse(a,b,1+q*3.4,.7+q*1.8,q*6,0,7); x.fill(); } }));
+}
+texturas();
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 document.querySelectorAll('[data-ico]').forEach(e=>e.insertAdjacentHTML('afterbegin',ico(e.dataset.ico)));
 
@@ -2294,7 +2391,7 @@ function anunciar(t,sub=''){ if(!t||t===lugarA) return; const ya=Date.now(); lug
 
 let usar=null;
 function hud(){
-  const v=S.modo==='viaje', n=S.nivel||1, st=heroeStats(), V=S.vida??st.vida; $('nivel').textContent=n; $('modo').textContent=v?'A caballo':S.nombre; $('info').hidden=!v; $('info').textContent=v?num(S.metros/1000)+' km · '+num(km2(),2)+' km²':''; $('barraVida').hidden=v; $('vida').style.width=100*V/st.vida+'%'; $('xp').classList.toggle('desc',descansado()); $('xp').style.width=Math.min(100,100*(S.xp||0)/xpPara(n))+'%';
+  const v=S.modo==='viaje', n=S.nivel||1, st=heroeStats(), V=S.vida??st.vida; $('nivel').textContent=n; $('modo').textContent=v?'A caballo':S.nombre; $('info').hidden=!v; $('info').textContent=v?num(S.metros/1000)+' km · '+num(km2(),2)+' km²':''; $('barraVida').hidden=v; $('vida').style.width=100*V/st.vida+'%'; $('barraVida').dataset.v=Math.ceil(V)+' / '+Math.round(st.vida); { const q=sucVivos().length, b=$('bMision'); if(q&&!v) b.dataset.aviso=q; else delete b.dataset.aviso; } $('xp').classList.toggle('desc',descansado()); $('xp').style.width=Math.min(100,100*(S.xp||0)/xpPara(n))+'%';
   pintarAuto(); fichaCab(); fichaSuc(); hudRep(); $('bCentrar').hidden=ver3||sigue; objetivo(); contexto();
   if(!v&&mundo&&!combate){ const pl=enCombate(), p=pl||acechado(), u=pl?null:alAlcance(), as=tengo('asado'), h=as&&V<st.vida*.75; $('hab').hidden=alejado||pl||!h&&!u; { const hs=alejado||!(pl||p&&!u&&$('bZona').hidden), q=curas(); $('mHab').hidden=hs; if(!hs){ $('mGrito').hidden=n<HABIL.grito.niv; $('mSalto').hidden=n<HABIL.salto.niv; $('mPocion').querySelector('b').textContent=q; $('mPocion').disabled=!q; } } { const b=$('hUsar'); b.hidden=!u; usar=u?.[2]; const k=u?u[0]+u[1]:''; if(u&&b.dataset.k!==k){ b.dataset.k=k; b.innerHTML=ico(u[1])+'<span>'+u[0]+'</span>'; } } $('hComer').hidden=!h; $('hComer').querySelector('b').textContent=as; document.body.classList.toggle('lucha',p);
     const [x,y]=aM(S.pos), l=lugar(); if(cerca_(16)) anunciar('Tu '+BASES[nBase()].n.toLowerCase()); else if(mundo.enPlaza(x,y)) anunciar(mundo.carteles.filter(c=>c.hito).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.t||'Plaza'); else if(enCalle(S.pos)) anunciar(l.calle); else anunciar(l.suelo); } else $('hab').hidden=true;
@@ -2331,23 +2428,28 @@ function contexto(){
 }
 
 /* ----- Paneles ----- */
+let menuDe=0; const RES_ICO={Madera:'madera',Piedra:'piedra',Hierro:'hierro',Trigo:'trigo',Hierbas:'hierbas',Lino:'lino',Cuero:'cuero',Carne:'carne',Gemas:'gema',Gema:'gema',Nivel:'heroe',Zonas:'bandera'};
+/* Ilustración de cabecera: el mismo modelo que se ve en el mapa */
+function arteH(k,alt,cl=''){ const u=m3?.foto?.(k); if(u||alt) $('hA').innerHTML=u?`<img class="${cl}" src="${u}" alt="">`:alt; }
 function hoja(t,p,ops,menu){
-  cerrarInv();   $('hT').textContent=t; $('hP').textContent=p; $('hP').hidden=!p; $('datos').hidden=$('hF').hidden=!menu; $('hO').replaceChildren(); $('datos').className=''; $('hX').className=''; $('hX').replaceChildren(); $('hT').style.color='';
-  for (const [txt,cl,fn,off,sub,ic,co] of ops){ const b=document.createElement('button'); b.className=cl+(sub||ic?' rica':''); if(sub||ic){ b.innerHTML=(ic?ico(ic):'')+'<span><b></b><small></small></span>'; b.querySelector('b').textContent=txt; b.querySelector('small').textContent=sub||''; } else b.textContent=txt; b.disabled=!!off; if(co) b.style.borderLeft='6px solid '+co; b.onclick=()=>{ son('clic'); cerrar(); fn?.(); }; $('hO').append(b); }
+  cerrarInv();   $('hT').textContent=t; $('hP').textContent=p; $('hP').hidden=!p; $('datos').hidden=$('hF').hidden=!menu; $('hO').replaceChildren(); $('datos').className=''; $('hX').className=''; $('hX').replaceChildren(); $('hT').style.color=''; $('hA').replaceChildren(); let m_=document.body.dataset; if(!menuDe) delete m_.menu;
+  for (const [txt,cl,fn,off,sub,ic,co,pr] of ops){ const b=document.createElement('button'); b.className=cl+(sub||ic?' rica':''); if(sub||ic){ b.innerHTML=(ic?ico(ic):'')+'<span><b></b><small></small></span>'; b.querySelector('b').textContent=txt; { const e=b.querySelector('small'), l=(sub||'').split('\n'), q=l.at(-1); if(/\d+\/\d+/.test(q)&&!/ de |·\s*\+/.test(q)){ e.textContent=l.slice(0,-1).join('\n'); const c=document.createElement('span'); c.className='reqs'; for(const p of q.split(' · ')){ const si=p.startsWith('✓'), n=p.replace('✓','').replace(/\u00a0/g,' ').trim(), k=RES_ICO[n.replace(/ \d+\/\d+$/,'')], d=document.createElement('span'); d.className='req'+(si?' si':''); d.title=n; d.innerHTML=(k?ico(k):'')+'<span></span>'; d.lastChild.textContent=k?n.match(/\d+\/\d+$/)[0]:n; c.append(d); } e.after(c); b.dataset.ok=q.split('·').every(p=>p.includes('✓'))?1:0; } else e.textContent=sub||''; if(pr!==undefined){ const g=document.createElement('i'); g.className='prog'; g.innerHTML='<u></u>'; g.firstChild.style.width=Math.max(0,Math.min(100,pr*100))+'%'; e.after(g); } } } else b.textContent=txt; b.disabled=!!off; if(co) b.style.borderLeft='6px solid '+co; b.onclick=()=>{ son('clic'); const m=document.body.dataset.menu; cerrar(); menuDe=1; fn?.(); menuDe=0; if(m&&!$('fondo').hidden) document.body.dataset.menu=m; }; $('hO').append(b); }
   $('hoja').scrollTop=0; $('fondo').hidden=false; $('hO').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
 }
 const cerrar=()=>{ $('fondo').hidden=true; cerrarInv(); }; iniciarInv();
 $('fondo').onclick=e=>{ if(e.target===$('fondo')) cerrar(); }; $('bCerrar').onclick=cerrar;
 addEventListener('keydown',e=>{ if(e.key==='Escape') cerrar(); });
 $('bCentrar').onclick=()=>{ sigue=true; mapa.setView(S.pos,mapa.getZoom(),{animate:false}); hud(); };
-const verMapa = () => { son('clic'); sigue=true; alejado=!alejado; vista(); if(!ver3) mapa.setView(S.pos,alejado?17:20,{animate:false}); if(alejado&&!ver3&&sucVivos().length){ sigue=false; mapa.fitBounds([S.pos,...sucVivos().map(s=>s.p)],{paddingTopLeft:[80,200],paddingBottomRight:[80,190],maxZoom:17,animate:false}); } if(alejado) decir('Mapa: rojo es tuyo, las carpas son bandidos y las bocas oscuras, guaridas. Tocá el minimapa para volver.',5000); };
-$('mini').onclick=verMapa;
-$('bBase').onclick=()=>{ son('clic'); base(); }; $('bMision').onclick=()=>{ son('clic'); misiones(); }; $('bMochila').onclick=()=>{ son('clic'); abrirInv(); };
+const verMapa = () => { son('clic'); sigue=true; alejado=!alejado; vista(); if(!ver3) mapa.setView(S.pos,alejado?17:20,{animate:false}); if(alejado&&!ver3&&sucVivos().length){ sigue=false; mapa.fitBounds([S.pos,...sucVivos().map(s=>s.p)],{paddingTopLeft:[80,200],paddingBottomRight:[80,190],maxZoom:17,animate:false}); } decir(''); };
+$('mini').onclick=$('mX').onclick=verMapa; { const ir=(p,z=17)=>{ son('clic'); sigue=false; mapa.setView(p,z,{animate:false}); }; $('mYo').innerHTML=ico('heroe'); $('mYo').setAttribute('aria-label','Ver mi personaje'); $('mYo').onclick=()=>ir(S.pos); $('mCab').innerHTML=CABALLO; $('mCab').setAttribute('aria-label','Ver mi caballo'); $('mCab').onclick=()=>ir(S.cab.p); $('mBase').innerHTML=ico('base'); $('mBase').setAttribute('aria-label','Ver mi base'); $('mBase').onclick=()=>ir(S.base.p); }
+/* Tocar otra pestaña cambia de menú; tocar la misma lo cierra */
+const irMenu=(id,f)=>{ son('clic'); const d=document.body.dataset; if(!$('fondo').hidden&&d.menu===id) return cerrar(); menuDe=1; if(!$('fondo').hidden) cerrar(); f(); menuDe=0; d.menu=id; };
+$('bBase').onclick=()=>irMenu('bBase',base); $('bMision').onclick=()=>irMenu('bMision',misiones); $('bMochila').onclick=()=>irMenu('bMochila',()=>abrirInv());
 $('bZona').onclick=()=>{ son('clic'); accion?.[3](); };
-$('bHeroe').onclick=$('estado').onclick=()=>{ son('clic'); heroe(); };
+$('bHeroe').onclick=$('estado').onclick=()=>irMenu('bHeroe',heroe);
 $('obj').onclick=()=>{ son('clic'); if(S.modo==='viaje') return decir($('oT').textContent); if(guiando){ guiando=null; parar(); pausar(); objetivo(); } else seguir(S.seg??'p'); };
 const HAB = [['Torbellino','Girás y dañás todo lo que te rodea',1],['Embestida','Atravesás al grupo y esquivás cualquier golpe',1],['Grito de guerra','Aturde a los que te rodean',3],['Salto sísmico','Caés sobre el grupo y lo hacés volar',5]];
-$('bModo').onclick=viajar;
+$('bModo').onclick=()=>irMenu('bModo',viajar);
 const ayuda = () => hoja('Cómo se juega','Tu barrio real es el tablero. Conquistalo zona por zona.',[
   ['Moverte','dato',null,true,'Arrastrá el dedo, o tocá un punto y tu personaje va solo','bota'],['Misiones','dato',null,true,'Tocá la misión y tu personaje la hace solo. Con el automático, sigue con la próxima','mision'],['Juntar recursos','dato',null,true,'Tocá un árbol, una roca, una flor o un animal, o usá el botón que aparece al lado','madera'],
   ['Conquistar','dato',null,true,'Andá al lugar y vencé a los saqueadores, o plantá un estandarte al pasar galopando','bandera'],['Ropa','dato',null,true,'Fabricala en Talleres, ganala en los campamentos o comprala','pecho'],['Gente','dato',null,true,'Tocá a quien tenga un "!" para hacerle un favor. Los puntos dorados son comerciantes','habla'],['Pelear','dato',null,true,'Los golpes salen solos. Un círculo rojo avisa un golpe fuerte: salí de ahí, embestí o saltá','espada'],

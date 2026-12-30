@@ -2,7 +2,6 @@
 
 | Fase | Qué trae |
 |---|---|
-| 2.16 | Campamentos como mazmorra simple y procedural |
 | 2.17 | Refugio: entrar a la casa, estar a salvo, mesas de trabajo y decoración |
 | 2.18 | Postas en las estaciones reales |
 | 3 | Servidor propio, cuentas y otros jugadores |

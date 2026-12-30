@@ -11,14 +11,56 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
   const comp = (m,x,y,z,rx,ry,rz,s=1) => m.compose(v1.set(x,y,z), qu.setFromEuler(eu.set(rx,ry,rz,'YXZ')), v2.set(s,s,s));
   const tanda = (geo, n, ma = mat, sombra = true) => { const i = new T.InstancedMesh(geo, ma, n); i.instanceMatrix.setUsage(T.DynamicDrawUsage); i.frustumCulled = false; i.castShadow = sombra; i.count = 0; esc.add(i); return i; };
 
-  function iniciar({suelo, palos, tipo, color, traje}) {
-    if (esc) esc.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.propio) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
+  let sala = null, movil = null, luces = [];
+  /* ----- Interior de una guarida: paredes, columnas y lo que se mueve ----- */
+  function interior(Z, propio) {
+    const {tema, lim:L, pil, cosas} = Z, x0 = L.x0*U, x1 = L.x1*U, z0 = L.y0*U, z1 = L.y1*U, cx = M/2, R = (() => { let s = 11+Z.v*37+Math.round(L.x0); return () => (s = (s*16807)%2147483647)/2147483647; })();
+    const t1 = (g,l,ma,so) => { const i = tanda(g,Math.max(1,l.length),ma,so); l.forEach((p,j) => { comp(m4,p[0],p[1],p[2],p[4]||0,p[3]||0,p[5]||0,p[6]||1); i.setMatrixAt(j,m4); }); i.count = l.length; return i; };
+    const borde = []; for (let x = x0-1; x <= x1+1.01; x += 1.9) borde.push([x,z0-.75,0]); for (let z = z0+.6; z <= z1+.6; z += 1.9) borde.push([x0-.95,z,1],[x1+.95,z,1]); const frente = []; for (let x = x0-1; x <= x1+1.01; x += 1.9) frente.push([x,z1+1,0]);
+    if (tema === 'cripta') {
+      const muro = unir([[B(1.88,2.9,1), '#77736b', [0,1.45,0]], [B(1.8,.9,1.06), '#8a867c', [0,.55,0]], [B(1.8,.06,1.08), '#4c4944', [0,1.05,0]], [B(1.8,.06,1.08), '#4c4944', [0,2,0]], [B(2,.3,1.25), '#9a958a', [0,2.98,0]]]);
+      t1(muro,borde.map(([x,z,l]) => [x,0,z,l ? Math.PI/2 : 0])); t1(unir([[B(1.88,.45,.9), '#6d6961', [0,.2,0]]]),frente.map(([x,z]) => [x,0,z]));
+      t1(unir([[C(.62,.7,.35,8), '#9a958a', [0,.17,0]], [C(.46,.52,2.7,8), '#8a867c', [0,1.6,0]], [B(1.3,.3,1.3), '#9a958a', [0,3,0]]]),pil.map(p => [p.x*U,0,p.y*U]));
+      const S_ = []; for (let i = 0; i < 4; i++) S_.push([i%2 ? x1-1 : x0+1,0,z0+2.4+i*1.9+R(),Math.PI/2]); t1(unir([[B(1.9,.7,.95), '#8f8a80', [0,.35,0]], [B(2.05,.18,1.1), '#a7a297', [0,.78,0]], [B(1.2,.06,.3), '#6d6961', [0,.9,0]]]),S_);
+    } else {
+      const mina = tema === 'mina', a = mina ? ['#6a5848','#7d6a57','#57483b'] : ['#5b6056','#6d7266','#494e46'], roca = unir([[E(1.35), a[0], [0,.7,0], [.3,.4,0]], [E(1.05), a[1], [.55,1.7,-.1], [1,.2,.5]], [E(.85), a[2], [-.6,2,-.2], [.5,1,0]], [E(.6), a[1], [-.75,.35,.45], [1,1,0]]]);
+      t1(roca,borde.map(([x,z]) => [x,-.1,z-.15,R()*6.28,0,0,.95+R()*.3])); t1(unir([[E(.6), a[0], [0,.1,0], [.3,.6,0]], [E(.42), a[1], [.6,.1,.1]]]),frente.map(([x,z]) => [x,0,z,R()*6]));
+      if (mina) { const post = []; for (let x = x0+2; x < x1-1; x += 4.4) post.push([x,0,z0+.35]); t1(unir([[B(.36,3.1,.36), '#8a5c30', [-1.5,1.55,0]], [B(.36,3.1,.36), '#8a5c30', [1.5,1.55,0]], [B(3.7,.38,.42), '#9a6a38', [0,3.05,0]]]),post); t1(unir([[B(.5,2.9,.5), '#8a5c30', [0,1.45,0]], [B(1.7,.35,.5), '#9a6a38', [0,2.9,0]], [B(1.15,.75,1.15), '#7a4f2a', [.2,.37,.25]], [B(1.2,.09,1.2), '#5a3a1e', [.2,.7,.25]]]),pil.map(p => [p.x*U,0,p.y*U,R()*1.5]));
+        const v = []; for (let i = 0; i < 9; i++) v.push([i%2 ? x1-.1 : x0+.1,.5+R(),z0+1+R()*(z1-z0-2),R()*6]); t1(unir([[K(.16,.6,5), '#ffb14d', [0,.3,0]], [K(.12,.45,5), '#ff8a2b', [.18,.2,.05], [0,0,-.6]], [K(.11,.4,5), '#ffd08a', [-.16,.2,0], [0,0,.6]]]),v,new T.MeshBasicMaterial({vertexColors:true})); }
+      else { t1(unir([[K(.95,3.3,7), '#646a5e', [0,1.65,0]], [K(.5,1.7,6), '#777d70', [.65,.85,.2]], [K(.4,1.2,6), '#565b51', [-.6,.6,.3]]]),pil.map(p => [p.x*U,0,p.y*U,R()*6]));
+        const h = []; for (let i = 0; i < 16; i++) h.push([i%2 ? x1-.4-R() : x0+.4+R(),0,z0+.8+R()*(z1-z0-1.5),R()*6,0,0,.7+R()*.8]); t1(unir([[C(.07,.1,.42,6), '#d7e8d8', [0,.2,0]], [E(.26,1), '#58e0b8', [0,.46,0]], [C(.05,.07,.26,6), '#d7e8d8', [.3,.13,.1]], [E(.17,1), '#58e0b8', [.3,.3,.1]]]),h,new T.MeshBasicMaterial({vertexColors:true})); }
+    }
+    // Antorchas contra la pared del fondo
+    const an = [x0+1.6,x1-1.6]; t1(unir([[C(.07,.05,.9,5), '#5a3a1e', [0,1.55,.3], [.35,0,0]]]),an.map(x => [x,0,z0+.1])); const fu = t1(unir([[K(.2,.62,6), '#ffae3b', [0,2.25,.48]], [K(.11,.36,6), '#ffe9a0', [0,2.16,.56]]]),an.map(x => [x,0,z0+.1]),new T.MeshBasicMaterial({vertexColors:true}),false);
+    luces = an.map(x => { const l = new T.PointLight('#ff9a48',1.5,15); l.position.set(x,2.5,z0+1.3); esc.add(l); return l; }); const mia = new T.PointLight('#ffd9a0',1.05,13); mia.position.set(cx,3.4,z1); esc.add(mia); luces.push(mia);
+    // Trampas, puertas, cofre, fuente y prisionero
+    const placa = C(1,1,.05,20), luz = (c,o) => new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, depthWrite:false});
+    movil = { fu, placa:tanda(unir([[C(1.52,1.56,.06,18), '#3b3530', [0,.03,0]], ...[0,1,2,3,4,5,6].map(i => { const r = i ? .86 : 0, k = i*1.047; return [C(.13,.13,.04,8), '#0c0a09', [Math.cos(k)*r,.07,Math.sin(k)*r]]; })]),16,mat,false), pua:tanda(unir([0,1,2,3,4,5,6].map(i => { const r = i ? .86 : 0, k = i*1.047; return [K(.13,1,5), '#d3d9d6', [Math.cos(k)*r,.5,Math.sin(k)*r]]; })),16), aviso:tanda(new T.CircleGeometry(1,28).rotateX(-Math.PI/2),16,luz('#ff3a1e',.45),false), roca:tanda(unir([[E(.75), '#8a7a68', [0,0,0]], [E(.45), '#a08d78', [.5,.2,.2]]]),8),
+      puerta:tanda(unir([[B(2.5,3,.5), '#0a0807', [0,1.5,0]], [B(.42,3.3,.8), tema === 'cripta' ? '#a7a297' : '#9a6a38', [-1.4,1.65,.1]], [B(.42,3.3,.8), tema === 'cripta' ? '#a7a297' : '#9a6a38', [1.4,1.65,.1]], [B(3.4,.5,.9), tema === 'cripta' ? '#b5b0a4' : '#a8743c', [0,3.4,.1]]]),2), brillo:tanda(new T.PlaneGeometry(2.3,3.2).rotateX(-Math.PI/2),2,luz('#ffb14d',.4),false), flecha:tanda(unir([[K(.5,.9,4), '#ffd35c', [0,0,0], [Math.PI,.78,0]]]),2,new T.MeshBasicMaterial({vertexColors:true}),false),
+      cofre:tanda(unir([[B(1.5,.75,1), '#7a4a24', [0,.4,0]], [C(.52,.52,1.5,8), '#8f5a2c', [0,.78,0], [0,0,Math.PI/2]], [B(.14,1.25,1.08), '#d9a441', [-.55,.62,0]], [B(.14,1.25,1.08), '#d9a441', [.55,.62,0]], [B(.3,.36,.12), '#ffe08a', [0,.75,.54]]]),1), cofreA:tanda(unir([[B(1.5,.75,1), '#7a4a24', [0,.4,0]], [B(1.3,.1,.8), '#ffd35c', [0,.78,0]], [E(.16), '#58c7d8', [-.25,.88,0]], [B(1.5,.9,.16), '#8f5a2c', [0,1.18,-.6], [-.35,0,0]]]),1),
+      fuente:tanda(unir([[C(1.55,1.75,.6,12), '#9a958a', [0,.3,0]], [C(1.32,1.32,.1,12), '#4fb0c8', [0,.6,0]], [C(.22,.34,1.2,8), '#a7a297', [0,.9,0]], [E(.3,1), '#8fe0f0', [0,1.6,0]]]),1), jaula:tanda(unir([...[-.8,-.4,0,.4,.8].flatMap(x => [[C(.05,.05,2.3,5), '#2c2a28', [x,1.15,.8]], [C(.05,.05,2.3,5), '#2c2a28', [x,1.15,-.8]]]), [B(1.8,.12,1.8), '#3a3734', [0,2.3,0]], [B(1.8,.08,1.8), '#3a3734', [0,.04,0]]]),1) };
+  }
+  function moverSala(g, t, dt) {
+    const Z = g.maz, m = movil, h = g.h, f = 1+Math.sin(performance.now()*.017)*.12; luces.forEach((l,i) => l.intensity = i < 2 ? 1.5*f : 1.05); luces[2].position.set(h.x*U,3.4,h.y*U+.8);
+    const ll = (q,l,fn) => { const n = Math.min(l.length,q.instanceMatrix.count); for (let i = 0; i < n; i++) { fn(l[i],i); q.setMatrixAt(i,m4); } q.count = n; q.instanceMatrix.needsUpdate = true; }, fij = Z.tr.filter(q => !q.una), una = Z.tr.filter(q => q.una);
+    ll(m.placa,fij,q => comp(m4,q.x*U,0,q.y*U,0,0,0)); ll(m.pua,fij,q => { const k = q.t >= 2.9 ? Math.min(1,(q.t-2.9)*12) : q.t < .25 ? 1-q.t*4 : 0; m4.makeScale(1,Math.max(.01,k),1).setPosition(q.x*U,k > 0 ? 0 : -3,q.y*U); });
+    ll(m.aviso,Z.tr.filter(q => q.una ? q.t > 0 && q.t < .9 : q.t >= 2.2 && q.t < 2.9),q => { const k = q.una ? q.t/.9 : (q.t-2.2)/.7, R = q.r*U*(.35+.65*k); comp(m4,q.x*U,.1,q.y*U,0,0,0,R); });
+    ll(m.roca,una.filter(q => q.t > .35),q => { const k = Math.min(1,(q.t-.35)/.55); comp(m4,q.x*U,.5+9*(1-k*k),q.y*U,k*3,k*2,0,q.t > .9 ? Math.max(.01,1-(q.t-.9)*6) : 1); });
+    ll(m.puerta,Z.pu,p => comp(m4,p.x*U,0,p.y*U-.2,0,0,0)); ll(m.brillo,Z.pu,p => comp(m4,p.x*U,.06,p.y*U+1.4,0,0,0,1+Math.sin(t*4)*.05)); ll(m.flecha,Z.pu,p => comp(m4,p.x*U,1.7+Math.sin(t*5)*.2,p.y*U+1.2,0,t*2,0));
+    const c = k => Z.cosas.filter(q => q.k === k); ll(m.cofre,c('cofre').filter(q => !q.ab),q => comp(m4,q.x*U,0,q.y*U,0,0,0)); ll(m.cofreA,c('cofre').filter(q => q.ab),q => comp(m4,q.x*U,0,q.y*U,0,0,0)); ll(m.fuente,c('fuente'),q => comp(m4,q.x*U,0,q.y*U,0,0,0)); ll(m.jaula,c('preso').filter(q => !q.ab),q => comp(m4,q.x*U,0,q.y*U,0,0,0));
+    for (const q of c('preso')) if (!q.ab) figura('guardia',q.f ??= {tipo:'guardia',x:q.x,y:q.y},dt,h,{enemigo:1});
+  }
+
+  function iniciar({suelo, palos, tipo, color, traje, sala:Z = null}) {
+    sala = Z; movil = null; luces = [];
+    if (esc) esc.traverse(o => { if (o.isInstancedMesh) { o.dispose(); o.geometry.dispose(); } if (o.userData.propio) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
     esc = new T.Scene(); const fondo = new T.Color(`rgb(${color.map(v => v*.6|0)})`).convertSRGBToLinear(); esc.background = fondo; esc.fog = new T.Fog(fondo, 38, 74);
-    esc.add(new T.HemisphereLight('#e9efff', '#7a6a4a', .85)); sol = new T.DirectionalLight('#ffdca0', 1.2); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target);
+    esc.add(new T.HemisphereLight(Z ? '#aab4d8' : '#e9efff', Z ? '#4a3c30' : '#7a6a4a', Z ? .74 : .85)); sol = new T.DirectionalLight(Z ? '#c8d0ff' : '#ffdca0', Z ? .42 : 1.2); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target);
     const propio = m => { m.userData.propio = 1; esc.add(m); return m; };
     const tx = new T.CanvasTexture(suelo); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
     const piso = propio(new T.Mesh(new T.PlaneGeometry(M,M), new T.MeshLambertMaterial({map:tx}))); piso.rotation.x = -Math.PI/2; piso.position.set(M/2,0,M/2); piso.receiveShadow = true;
     const lejos = propio(new T.Mesh(new T.PlaneGeometry(220,220), new T.MeshLambertMaterial({color:new T.Color(`rgb(${color.join()})`).convertSRGBToLinear()}))); lejos.rotation.x = -Math.PI/2; lejos.position.set(M/2,-.03,M/2); lejos.receiveShadow = true;
+    if (Z) { lejos.position.y = -.4; interior(Z,propio); } else {
     // Entorno: árboles o rocas, hierba o trigo, carpas y fogata
     const roca = tipo === 'cantera' || tipo === 'mina', az = (() => { let s = 7; return () => (s = (s*16807)%2147483647)/2147483647; })();
     const L = palos.map(p => { const x = p[0]*U-M/2, z = p[1]*U-M/2, k = Math.max(Math.abs(x),Math.abs(z)) > M*.42 ? 1.13 : 1; return [M/2+x*k, M/2+z*k, p[2]]; }); for (let i = 0; i < 150; i++) { const a = az()*6.283, r = M*.72+az()*20; L.push([M/2+Math.cos(a)*r, M/2+Math.sin(a)*r, 1+az()*.8]); }
@@ -31,6 +73,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     for (let i = 0; i < 6; i++) { const a = -2.6+i*.42, r = M*.42; comp(m4, M/2+Math.cos(a)*r,0,M/2+Math.sin(a)*r, 0,Math.atan2(-Math.cos(a),-Math.sin(a)),0, 1+i%2*.2); carpa.setMatrixAt(i,m4); } carpa.count = 6;
     const fx = M/2, fz = M*.15, lena = tanda(unir([0,1,2,3].map(i => [C(.09,.09,1.1,5), '#4b3322', [0,.14,0], [1.35,i*.8,0]])), 1); comp(m4,fx,0,fz,0,0,0); lena.setMatrixAt(0,m4); lena.count = 1;
     llama = propio(new T.Mesh(K(.36,1.1,6), new T.MeshBasicMaterial({color:'#ffae3b'}))); llama.position.set(fx,.65,fz); luzFuego = new T.PointLight('#ff9340', 1.3, 13); luzFuego.position.set(fx,1.6,fz); esc.add(luzFuego);
+    }
     // Personajes: una tanda por pieza, así 60 figuras son pocas llamadas de dibujo
     P = {}; for (const k in FORMAS) { if (k !== 'heroe' && !TIPOS[k]) continue; const f = k === 'heroe' ? (traje ? vestir(traje.q) : FORMAS.heroe) : FORMAS[k], c = k === 'heroe' ? 1 : 46; P[k] = {f, n:0, c, esc:(k === 'heroe' ? 58 : TIPOS[k].alto)*U/2, cuerpo:tanda(f.cuerpo,c), pierna:tanda(f.pierna,c*2), brazoD:tanda(f.brazoD,c), brazoI:tanda(f.brazoI,c)}; for (const p of ['cuerpo','pierna','brazoD','brazoI']) { const i = P[k][p]; for (let j = 0; j < i.instanceMatrix.count; j++) i.setColorAt(j, col.setRGB(1,1,1)); i.instanceColor.setUsage(T.DynamicDrawUsage); } }
     const luz = (c,o,extra) => new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:T.DoubleSide, depthWrite:false, ...extra}), plano = g => g.rotateX(-Math.PI/2);
@@ -65,10 +108,10 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     if (dtReal > 0 && dtReal < .2) { medio = medio*.96+dtReal*1000*.04; if (++cuenta > 70 && medio > 27 && calidad > 0) { calidad--; cuenta = 0; medio = 18; if (!calidad) { sol.castShadow = false; } W0 = 0; } }
     const q = calidad > 1 ? Math.min(2,dpr) : Math.min(1.15,dpr); if (W !== W0 || H !== H0 || q !== q0) { W0 = W; H0 = H; q0 = q; ren.setPixelRatio(q); ren.setSize(W,H,false); cam.aspect = W/H; cam.updateProjectionMatrix(); }
     const dt = Math.max(0,Math.min(.06,g.t-ultimo)); ultimo = g.t; const h = g.h, t = g.t;
-    const tv = Math.tan(cam.fov*Math.PI/360), dis = Math.max(4.9/(tv*cam.aspect), 8/tv), tem = quieto ? 0 : g.temblor*.022, cx = Math.max(5,Math.min(M-5,h.x*U)), cz = Math.max(5,Math.min(M-4,h.y*U)), an = .93;
+    const tv = Math.tan(cam.fov*Math.PI/360), dis = Math.max(4.9/(tv*cam.aspect), 8/tv), tem = quieto ? 0 : g.temblor*.022, cx = Math.max(5,Math.min(M-5,h.x*U)), cz = sala ? h.y*U-1.2 : Math.max(5,Math.min(M-4,h.y*U)), an = .93;
     esc.fog.near = dis+7; esc.fog.far = dis+34; cam.position.set(cx+(Math.random()-.5)*tem, Math.sin(an)*dis+(Math.random()-.5)*tem, cz+Math.cos(an)*dis+1.2); cam.lookAt(cx,.4,cz+1.2);
     sol.target.position.set(cx,0,cz); sol.position.set(cx-13,25,cz+9);
-    for (const k in P) P[k].n = 0;
+    for (const k in P) P[k].n = 0; if (sala && g.maz) moverSala(g,t,dt);
     // Los que cayeron en este cuadro siguen un momento en el suelo
     const ya = new Set([...g.en,...g.al]); for (const [o] of vistos) if (!ya.has(o)) { vistos.delete(o); if (o.muerto) caidos.push({o,t:0}); } for (const o of ya) vistos.set(o,1);
     for (const e of g.en) figura(e.tipo,e,dt,h,{enemigo:1, mira:e.carga > 0 ? Math.atan2(e.cx-e.x,e.cy-e.y) : undefined}); for (const a of g.al) figura(a.tipo,a,dt,h);
@@ -83,9 +126,9 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     const cg = g.en.filter(e => e.carga > 0); pools.disco.forEach((d,i) => { const e = cg[i], b = pools.borde[i]; d.visible = b.visible = !!e; if (e) { const r = TIPOS[e.tipo].golpe*U, k = 1-e.carga/.62; d.position.set(e.cx*U,.05,e.cy*U); d.scale.set(r*k,1,r*k); b.position.set(e.cx*U,.07,e.cy*U); b.scale.set(r,1,r); } });
     pools.onda.forEach((m,i) => { const o = g.ondas[i]; m.visible = !!o; if (o) { const k = 1-o.v/.3, r = o.r*U*(.6+k*.8); m.position.set(o.x*U,.1+k*.3,o.y*U); m.scale.set(r,1,r); m.material.opacity = 1-k; } });
     const A = pools.arco; A.visible = h.golpeT > 0 && !(h.giro > 0) && !g.fin; if (A.visible) { const k = 1-h.golpeT/.16; A.position.set(h.x*U,.95,h.y*U); A.rotation.y = -h.dir+(h.lado||1)*(.9-1.8*k); A.material.opacity = .9*(1-k*.7); }
-    for (const [m,v] of [[pools.giro,-24],[pools.giro2,-19]]) { m.visible = h.giro > 0; m.position.set(h.x*U,1,h.y*U); m.rotation.y = -v*t; }
+    for (const [m,v] of [[pools.giro,-24],[pools.giro2,-19]]) { m.visible = h.giro > 0; m.position.set(h.x*U,1,h.y*U); m.rotation.y = -v*t; m.scale.setScalar(g.mGiro||1); }
     const es = pools.estela; es.visible = h.dash > 0; if (es.visible) { es.position.set((h.x-h.dx*70)*U,.6,(h.y-h.dy*70)*U); es.rotation.y = Math.atan2(h.dx,h.dy); }
-    const fu = 1+Math.sin(performance.now()*.017)*.14+Math.sin(performance.now()*.031)*.1; llama.scale.set(fu,fu*1.1,fu); luzFuego.intensity = 1.3*fu;
+    const fu = 1+Math.sin(performance.now()*.017)*.14+Math.sin(performance.now()*.031)*.1; if (!sala) { llama.scale.set(fu,fu*1.1,fu); luzFuego.intensity = 1.3*fu; }
     ren.render(esc,cam);
     return (x,y,alto) => { v1.set(x*U,alto*U,y*U).project(cam); return [(v1.x+1)*W/2,(1-v1.y)*H/2]; };
   }

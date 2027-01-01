@@ -2,22 +2,13 @@
 window.Piezas3D = function () {
   const T = THREE;
   /* ----- Piezas low poly: se unen varias formas de color en una sola malla ----- */
-  const col = new T.Color();
-  function unir(partes) {
-    const pos = [], cl = [];
-    for (const [g, c, p = [0,0,0], r = [0,0,0]] of partes) {
-      const h = g.index ? g.toNonIndexed() : g.clone(); h.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(new T.Euler(...r)), new T.Vector3(1,1,1)));
-      const a = h.attributes.position; col.set(c).convertSRGBToLinear(); for (let i = 0; i < a.count; i++) { pos.push(a.getX(i), a.getY(i), a.getZ(i)); cl.push(col.r, col.g, col.b); }
-    }
-    const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); o.computeVertexNormals(); return o;
-  }
-  const B = (w,h,d) => new T.BoxGeometry(w,h,d), C = (a,b,h,n=7) => new T.CylinderGeometry(a,b,h,n), K = (r,h,n=7) => new T.ConeGeometry(r,h,n), E = (r,d=0) => new T.IcosahedronGeometry(r,d);
+  const L = Luz3D(), unir = L.unir, B = L.caja, C = (a,b,h,n=7) => new T.CylinderGeometry(a,b,h,n < 6 ? n : n+3), K = (r,h,n=7) => new T.ConeGeometry(r,h,n < 6 ? n : n+3), E = (r,d) => new T.IcosahedronGeometry(r,d ?? (r > .3 ? 2 : 1));
   const acero = '#c3ccca', oscuro = '#23282a', cuero = '#4b3322', piel = '#d9a57c';
   /* Cada personaje: cuerpo fijo + piernas y brazos que giran en su articulación. Miran hacia +z */
   function persona(o) {
     const a = o.ancho || 1, mano = -.5;
     return {
-      cuerpo: unir([[B(.62*a,.64,.4*a), o.ropa, [0,.9,0]], [B(.66*a,.12,.44*a), o.cinto||cuero, [0,.66,0]], [B(.44,.42,.42), o.piel||piel, [0,1.45,0]], ...(o.extra||[])]),
+      cuerpo: unir([[B(.62*a,.64,.4*a), o.ropa, [0,.9,0]], [B(.66*a,.12,.44*a), o.cinto||cuero, [0,.66,0]], [B(.44,.42,.42), o.piel||piel, [0,1.45,0]], ...(/^#(d9a57c|c08a62)$/.test(o.piel||piel) ? [[B(.065,.07,.03),'#241a14',[-.1,1.48,.21]],[B(.065,.07,.03),'#241a14',[.1,1.48,.21]],[B(.07,.12,.08),'#c98f68',[0,1.41,.225]],[B(.13,.03,.03),'#4a2f1d',[-.1,1.55,.215]],[B(.13,.03,.03),'#4a2f1d',[.1,1.55,.215]]] : []), ...(o.extra||[])]),
       pierna: unir([[B(.23*a,.5,.27*a), o.pantalon||cuero, [0,-.25,0]], [B(.25*a,.14,.36*a), o.bota||oscuro, [0,-.52,.04]], ...(o.cana ? [[B(.27*a,.24,.31*a), o.cana, [0,-.38,0]]] : [])]),
       brazoD: unir([[B(.19*a,.5,.21*a), o.manga||o.ropa, [0,-.22,0]], [B((o.guante ? .21 : .17)*a,o.guante ? .24 : .14,(o.guante ? .23 : .19)*a), o.guante||o.piel||piel, [0,mano+(o.guante ? .04 : 0),0]], ...(o.arma||[])]),
       brazoV: unir([[B(.19*a,.5,.21*a), o.manga||o.ropa, [0,-.22,0]], [B((o.guante ? .21 : .17)*a,o.guante ? .24 : .14,(o.guante ? .23 : .19)*a), o.guante||o.piel||piel, [0,mano+(o.guante ? .04 : 0),0]]]),
@@ -71,5 +62,5 @@ window.Piezas3D = function () {
     }
     return persona({ropa:pe ? c('pecho') : '#a08a5f', manga:pe ? (pe.f === 'herreria' ? d('pecho') : c('pecho')) : piel, pantalon:c('piernas')||'#6b573c', cinto:pe ? d('pecho') : '#6b4a2b', bota:q.pies ? d('pies') : '#c9966e', cana:q.pies && c('pies'), guante:c('manos'), extra:x, arma, otra});
   }
-  return {vestir, unir, B, C, K, E, FORMAS, acero, oscuro, cuero};
+  return {L, vestir, unir, B, C, K, E, FORMAS, acero, oscuro, cuero};
 };

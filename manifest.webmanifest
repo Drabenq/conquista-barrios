@@ -1,0 +1,19 @@
+{
+  "id": "/conquista-barrios/",
+  "name": "Conquistá tu barrio",
+  "short_name": "Conquistá",
+  "description": "Un juego medieval sobre el mapa real de tu barrio. Descubrí tierras viajando de verdad.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c120b",
+  "theme_color": "#1c120b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "iconos/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

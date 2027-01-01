@@ -1,15 +1,16 @@
 /* Dibujo 3D del combate con Three.js. Las reglas están en index.html (pasoPelea); acá solo se muestra el estado. */
-window.Combate3D = function (lienzo, {TIPOS, LADO}) {
+window.Combate3D = function (lienzo, {TIPOS, LADO, calidad:nivel, fija, bajo}) {
   const T = THREE, U = 1/30, M = LADO*U;                     // 30 px del motor = 1 unidad
+  const PZ = Piezas3D(), LU = PZ.L.nuevas();
   const ren = new T.WebGLRenderer({canvas:lienzo, antialias:true, powerPreference:'high-performance'});
-  ren.outputEncoding = T.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
-  const cam = new T.PerspectiveCamera(42, 1, 1, 160), mat = new T.MeshLambertMaterial({vertexColors:true});
-  let esc, sol, P = {}, luzFuego, llama, pools, caidos, vistos, W0 = 0, H0 = 0, q0 = 0, calidad = 2, medio = 16, cuenta = 0, ultimo = 0;
+  ren.outputEncoding = T.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.05;
+  const cam = new T.PerspectiveCamera(42, 1, 1, 160), mat = PZ.L.objeto(LU), matHoja = PZ.L.objeto(LU,{hoja:true,viento:.03}), matYuyo = PZ.L.objeto(LU,{hoja:true,viento:.2});
+  let esc, sol, P = {}, luzFuego, llama, pools, caidos, vistos, W0 = 0, H0 = 0, q0 = 0, calidad = Math.min(2,nivel?.() ?? 2), medio = 14, cuenta = 0, ultimo = 0;
 
-  const {vestir, unir, B, C, K, E, FORMAS, acero, cuero} = Piezas3D(), col = new T.Color();
+  const {L:LZ, vestir, unir, B, C, K, E, FORMAS, acero, cuero} = PZ, col = new T.Color();
   const m4 = new T.Matrix4(), base = new T.Matrix4(), art = new T.Matrix4(), eu = new T.Euler(), qu = new T.Quaternion(), v1 = new T.Vector3(), v2 = new T.Vector3(1,1,1);
   const comp = (m,x,y,z,rx,ry,rz,s=1) => m.compose(v1.set(x,y,z), qu.setFromEuler(eu.set(rx,ry,rz,'YXZ')), v2.set(s,s,s));
-  const tanda = (geo, n, ma = mat, sombra = true) => { const i = new T.InstancedMesh(geo, ma, n); i.instanceMatrix.setUsage(T.DynamicDrawUsage); i.frustumCulled = false; i.castShadow = sombra; i.count = 0; esc.add(i); return i; };
+  const tanda = (geo, n, ma = mat, sombra = true) => { const i = new T.InstancedMesh(geo, ma, n); i.instanceMatrix.setUsage(T.DynamicDrawUsage); i.frustumCulled = false; i.castShadow = sombra; i.receiveShadow = sombra && calidad > 1; i.count = 0; if (ma === matYuyo) i.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3); esc.add(i); return i; };
 
   let sala = null, movil = null, luces = [];
   /* ----- Interior de una guarida: paredes, columnas y lo que se mueve ----- */
@@ -79,20 +80,20 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     sala = Z; hogar = Q; muebles = null; movil = null; luces = [];
     if (esc) esc.traverse(o => { if (o.isInstancedMesh) { o.dispose(); o.geometry.dispose(); } if (o.userData.propio) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } });
     esc = new T.Scene(); const fondo = new T.Color(`rgb(${color.map(v => v*.6|0)})`).convertSRGBToLinear(); esc.background = fondo; esc.fog = new T.Fog(fondo, 38, 74);
-    esc.add(new T.HemisphereLight(Q ? '#ffeedd' : Z ? '#aab4d8' : '#e9efff', Z ? '#4a3c30' : '#7a6a4a', Q ? .66 : Z ? .74 : .85)); sol = new T.DirectionalLight(Z ? '#c8d0ff' : '#ffdca0', Q ? .5 : Z ? .42 : 1.2); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target);
+    esc.add(new T.HemisphereLight(Q ? '#ffeedd' : Z ? '#aab4d8' : '#e9efff', Z ? '#4a3c30' : '#7a6a4a', Q ? .6 : Z ? .7 : .55)); sol = new T.DirectionalLight(Z ? '#c8d0ff' : '#ffdca0', Q ? .7 : Z ? .8 : 1.6); sol.castShadow = calidad > 0; sol.shadow.mapSize.set(1024,1024); const sc = sol.shadow.camera; sc.left = sc.bottom = -17; sc.right = sc.top = 17; sc.near = 5; sc.far = 70; sol.shadow.bias = -.002; sol.shadow.normalBias = .04; esc.add(sol, sol.target); LU.uCielo.value.set(Q ? '#8a6a48' : Z ? '#4a5470' : '#b9cdea'); LU.uSolC.value.copy(sol.color);
     const propio = m => { m.userData.propio = 1; esc.add(m); return m; };
     const tx = new T.CanvasTexture(suelo); tx.encoding = T.sRGBEncoding; tx.anisotropy = 4;
-    const piso = propio(new T.Mesh(new T.PlaneGeometry(M,M), new T.MeshLambertMaterial({map:tx}))); piso.rotation.x = -Math.PI/2; piso.position.set(M/2,0,M/2); piso.receiveShadow = true;
-    const lejos = propio(new T.Mesh(new T.PlaneGeometry(220,220), new T.MeshLambertMaterial({color:new T.Color(`rgb(${color.join()})`).convertSRGBToLinear()}))); lejos.rotation.x = -Math.PI/2; lejos.position.set(M/2,-.03,M/2); lejos.receiveShadow = true;
+    const piso = propio(new T.Mesh(new T.PlaneGeometry(M,M), LZ.suelo(LU,{map:tx,firme:true,liviano:calidad < 2}))); piso.rotation.x = -Math.PI/2; piso.position.set(M/2,0,M/2); piso.receiveShadow = true; piso.renderOrder = 8;
+    const lejos = propio(new T.Mesh(new T.PlaneGeometry(220,220), LZ.suelo(LU,{liviano:true,color:new T.Color(`rgb(${color.join()})`).convertSRGBToLinear()}))); lejos.rotation.x = -Math.PI/2; lejos.position.set(M/2,-.03,M/2); lejos.receiveShadow = true; lejos.renderOrder = 9;
     if (Q) { lejos.position.y = -.4; casa(Q,propio); } else if (Z) { lejos.position.y = -.4; interior(Z,propio); } else {
     // Entorno: árboles o rocas, hierba o trigo, carpas y fogata
     const roca = tipo === 'cantera' || tipo === 'mina', az = (() => { let s = 7; return () => (s = (s*16807)%2147483647)/2147483647; })();
     const L = palos.map(p => { const x = p[0]*U-M/2, z = p[1]*U-M/2, k = Math.max(Math.abs(x),Math.abs(z)) > M*.42 ? 1.13 : 1; return [M/2+x*k, M/2+z*k, p[2]]; }); for (let i = 0; i < 150; i++) { const a = az()*6.283, r = M*.72+az()*20; L.push([M/2+Math.cos(a)*r, M/2+Math.sin(a)*r, 1+az()*.8]); }
-    const g1 = roca ? unir([[E(.75), '#8b867a', [0,.45,0], [.3,.5,0]], [E(.45), '#a9a496', [.6,.25,.3], [1,0,.4]], ...(tipo==='mina' ? [[E(.16), '#ff9a4d', [.1,.95,.42]], [E(.13), '#ff9a4d', [-.45,.6,.4]]] : [])]) : unir([[C(.14,.22,1.2,6), '#6b4729', [0,.6,0]], [E(.95), '#3c6b38', [0,1.75,0]], [E(.7), '#548044', [.35,2.4,.1], [.4,1,0]], [E(.5), '#6d9a4e', [-.3,2.75,.15], [1,.4,0]]]);
-    const g2 = roca ? unir([[K(.8,1.900,5), '#77736a', [0,.9,0], [0,.4,.08]], [K(.45,1.100,5), '#9b9688', [.65,.5,.2], [0,0,-.2]]]) : unir([[C(.13,.2,.9,6), '#5d3f25', [0,.45,0]], [K(1.05,1.5,7), '#2f5a35', [0,1.45,0]], [K(.8,1.3,7), '#3b6b3c', [0,2.2,0]], [K(.5,1,7), '#4d7f46', [0,2.95,0]]]);
-    for (const [g, par] of [[g1,0],[g2,1]]) { const l = L.filter((_,i) => i%2 === par), t = tanda(g, l.length); l.forEach((p,i) => { comp(m4, p[0],0,p[1], 0,az()*6.28,0, p[2]*(.85+az()*.3)); t.setMatrixAt(i,m4); }); t.count = l.length; t.userData.fijo = 1; }
-    const trigo = tipo === 'trigal', n = trigo ? 900 : 420, h = tanda(trigo ? unir([[K(.07,.85,4), '#d9ae45', [0,.42,0]], [K(.06,.7,4), '#edc965', [.13,.35,.05], [0,0,-.25]], [K(.06,.65,4), '#c4973a', [-.12,.32,0], [0,0,.25]]]) : unir([[K(.06,.42,4), roca ? '#8a8a5a' : '#5f8a3e', [0,.2,0]], [K(.05,.34,4), roca ? '#9a9668' : '#7aa64c', [.09,.16,0], [0,0,-.35]], [K(.05,.32,4), roca ? '#7d7a50' : '#4f7a36', [-.09,.15,0], [0,0,.35]]]), n, mat, false);
-    for (let i = 0; i < n; i++) { let x, z; do { x = az()*M*1.3-M*.15; z = az()*M*1.3-M*.15; } while (Math.hypot(x-M/2,z-M/2) < 8.5); comp(m4, x,0,z, 0,az()*6.28,0, .8+az()*.7); h.setMatrixAt(i,m4); } h.count = n;
+    const g1 = roca ? unir([[E(.75), '#8b867a', [0,.45,0], [.3,.5,0]], [E(.45), '#a9a496', [.6,.25,.3], [1,0,.4]], ...(tipo==='mina' ? [[E(.16), '#ff9a4d', [.1,.95,.42]], [E(.13), '#ff9a4d', [-.45,.6,.4]]] : [])]) : LZ.roble(undefined,.42);
+    const g2 = roca ? unir([[K(.8,1.900,5), '#77736a', [0,.9,0], [0,.4,.08]], [K(.45,1.100,5), '#9b9688', [.65,.5,.2], [0,0,-.2]]]) : LZ.pino(.38);
+    for (const [g, par] of [[g1,0],[g2,1]]) { const l = L.filter((_,i) => i%2 === par), t = tanda(g, l.length, roca ? mat : matHoja); l.forEach((p,i) => { comp(m4, p[0],0,p[1], 0,az()*6.28,0, p[2]*(.85+az()*.3)); t.setMatrixAt(i,m4); }); t.count = l.length; t.userData.fijo = 1; }
+    const trigo = tipo === 'trigal', n = trigo ? 1300 : roca ? 300 : 900, tn = new T.Color(`rgb(${color.join()})`).convertSRGBToLinear().multiplyScalar(1.75), h = tanda(trigo ? LZ.mata(3,1.25,1,1,'#f0cd76') : LZ.mata(2,1.05,.62,1,'#ffffff'), n, matYuyo, false);
+    for (let i = 0; i < n; i++) { let x, z; do { x = az()*M*1.3-M*.15; z = az()*M*1.3-M*.15; } while (Math.hypot(x-M/2,z-M/2) < 8.5); comp(m4, x,0,z, 0,(az()-.5)*.9,0, .8+az()*.7); h.setMatrixAt(i,m4); h.setColorAt(i,col.copy(tn).multiplyScalar(.8+az()*.35)); } h.count = n;
     const carpa = tanda(unir([[K(1.7,2.3,5), '#a88a5c', [0,1.15,0]], [K(.62,1.35,3), '#2b2018', [0,.62,1.05], [-.35,Math.PI,0]], [C(.05,.05,.7,5), cuero, [0,2.45,0]], [B(.5,.3,.03), '#a3261d', [.25,2.65,0]]]), 6);
     for (let i = 0; i < 6; i++) { const a = -2.6+i*.42, r = M*.42; comp(m4, M/2+Math.cos(a)*r,0,M/2+Math.sin(a)*r, 0,Math.atan2(-Math.cos(a),-Math.sin(a)),0, 1+i%2*.2); carpa.setMatrixAt(i,m4); } carpa.count = 6;
     const fx = M/2, fz = M*.15, lena = tanda(unir([0,1,2,3].map(i => [C(.09,.09,1.1,5), '#4b3322', [0,.14,0], [1.35,i*.8,0]])), 1); comp(m4,fx,0,fz,0,0,0); lena.setMatrixAt(0,m4); lena.count = 1;
@@ -100,7 +101,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     }
     // Personajes: una tanda por pieza, así 60 figuras son pocas llamadas de dibujo
     P = {}; for (const k in FORMAS) { if (k !== 'heroe' && !TIPOS[k]) continue; const f = k === 'heroe' ? (traje ? vestir(traje.q) : FORMAS.heroe) : FORMAS[k], c = k === 'heroe' ? 1 : 46; P[k] = {f, n:0, c, esc:(k === 'heroe' ? 58 : TIPOS[k].alto)*U/2, cuerpo:tanda(f.cuerpo,c), pierna:tanda(f.pierna,c*2), brazoD:tanda(f.brazoD,c), brazoI:tanda(f.brazoI,c)}; for (const p of ['cuerpo','pierna','brazoD','brazoI']) { const i = P[k][p]; for (let j = 0; j < i.instanceMatrix.count; j++) i.setColorAt(j, col.setRGB(1,1,1)); i.instanceColor.setUsage(T.DynamicDrawUsage); } }
-    const luz = (c,o,extra) => new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:T.DoubleSide, depthWrite:false, ...extra}), plano = g => g.rotateX(-Math.PI/2);
+    const luz = (c,o,extra) => new T.MeshBasicMaterial({color:c, transparent:true, opacity:o, side:T.DoubleSide, depthWrite:false, toneMapped:false, ...extra}), plano = g => g.rotateX(-Math.PI/2);
     pools = {
       flecha: tanda(unir([[B(.06,.06,.9), '#7a5430'], [K(.09,.25,5), '#eef2f0', [0,0,.52], [1.57,0,0]], [B(.2,.02,.2), '#f7f4e6', [0,0,-.4]]]), 40), bot: tanda(new T.OctahedronGeometry(.27), 60, new T.MeshLambertMaterial({emissive:'#443a20'})), par: tanda(B(1,1,1), 170, new T.MeshBasicMaterial(), false),
       disco: [], borde: [], onda: [], arco: propio(new T.Mesh(plano(new T.RingGeometry(1.15,2.15,18,1,-.75,1.5)), luz('#ffffff',.85))), giro: propio(new T.Mesh(plano(new T.RingGeometry(1.9,3.25,30,1,0,2.1)), luz('#fff0b8',.8))), giro2: propio(new T.Mesh(plano(new T.RingGeometry(1.5,3.05,30,1,Math.PI,2.1)), luz('#ffd84d',.65))), estela: propio(new T.Mesh(plano(new T.PlaneGeometry(1.1,4.6)), luz('#ffffff',.45)))
@@ -129,8 +130,8 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
 
   function dibujar(g, W, H, dpr, quieto, dtReal) {
     // Si el celular no da abasto, baja resolución y después sombras
-    if (dtReal > 0 && dtReal < .2) { medio = medio*.96+dtReal*1000*.04; if (++cuenta > 70 && medio > 27 && calidad > 0) { calidad--; cuenta = 0; medio = 18; if (!calidad) { sol.castShadow = false; } W0 = 0; } }
-    const q = calidad > 1 ? Math.min(2,dpr) : Math.min(1.15,dpr); if (W !== W0 || H !== H0 || q !== q0) { W0 = W; H0 = H; q0 = q; ren.setPixelRatio(q); ren.setSize(W,H,false); cam.aspect = W/H; cam.updateProjectionMatrix(); }
+    if (dtReal > 0 && dtReal < .2) { medio = medio*.96+dtReal*1000*.04; if (!fija?.() && ++cuenta > 70 && medio > 25 && calidad > 0) { calidad--; cuenta = 0; medio = 18; if (!calidad) { sol.castShadow = false; } W0 = 0; } }
+    const q = Math.min([1,1.25,1.8][calidad],dpr); if (W !== W0 || H !== H0 || q !== q0) { W0 = W; H0 = H; q0 = q; ren.setPixelRatio(q); ren.setSize(W,H,false); cam.aspect = W/H; cam.updateProjectionMatrix(); }
     const dt = Math.max(0,Math.min(.06,g.t-ultimo)); ultimo = g.t; const h = g.h, t = g.t;
     const tv = Math.tan(cam.fov*Math.PI/360), dis = Math.max(4.9/(tv*cam.aspect), 8/tv)*(hogar ? 1.38 : 1), tem = quieto ? 0 : g.temblor*.022, cx = hogar ? Math.max(Math.min(M/2,hogar.lim.x0*U+6),Math.min(Math.max(M/2,hogar.lim.x1*U-6),h.x*U)) : Math.max(5,Math.min(M-5,h.x*U)), cz = hogar ? Math.max(Math.min((hogar.lim.y0+hogar.lim.y1)/2*U,hogar.lim.y0*U+5.5),Math.min(Math.max((hogar.lim.y0+hogar.lim.y1)/2*U,hogar.lim.y1*U-6),h.y*U))-.6+(g.casa.deco ? 2.6 : 0) : sala ? h.y*U-1.2 : Math.max(5,Math.min(M-4,h.y*U)), an = .93;
     esc.fog.near = dis+7; esc.fog.far = dis+34; cam.position.set(cx+(Math.random()-.5)*tem, Math.sin(an)*dis+(Math.random()-.5)*tem, cz+Math.cos(an)*dis+1.2); cam.lookAt(cx,.4,cz+1.2);
@@ -153,7 +154,7 @@ window.Combate3D = function (lienzo, {TIPOS, LADO}) {
     for (const [m,v] of [[pools.giro,-24],[pools.giro2,-19]]) { m.visible = h.giro > 0; m.position.set(h.x*U,1,h.y*U); m.rotation.y = -v*t; m.scale.setScalar(g.mGiro||1); }
     const es = pools.estela; es.visible = h.dash > 0; if (es.visible) { es.position.set((h.x-h.dx*70)*U,.6,(h.y-h.dy*70)*U); es.rotation.y = Math.atan2(h.dx,h.dy); }
     const fu = 1+Math.sin(performance.now()*.017)*.14+Math.sin(performance.now()*.031)*.1; if (!sala && !hogar) { llama.scale.set(fu,fu*1.1,fu); luzFuego.intensity = 1.3*fu; }
-    ren.render(esc,cam);
+    LU.uT.value = t; if (sol) LU.uSol.value.copy(sol.position).sub(sol.target.position).normalize(); ren.render(esc,cam);
     return (x,y,alto) => { v1.set(x*U,alto*U,y*U).project(cam); return [(v1.x+1)*W/2,(1-v1.y)*H/2]; };
   }
   // Punto del piso bajo el dedo, en puntos del motor

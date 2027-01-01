@@ -1,0 +1,8 @@
+{
+  "appId": "online.emprendher.conquista",
+  "appName": "Conquistá tu barrio",
+  "webDir": "www",
+  "backgroundColor": "#1c120b",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
